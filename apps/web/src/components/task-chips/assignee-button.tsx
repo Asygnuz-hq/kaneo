@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import TaskAssigneePopover from "@/components/task/task-assignee-popover";
 import { AssigneeAvatar } from "@/components/task/properties/assignee-avatar";
+import { summarizeAssignees } from "@/components/task/assignee-summary";
 import type Task from "@/types/task";
 import { stopCardEvents } from "./stop-card-events";
 
@@ -22,8 +23,9 @@ export function AssigneeButton({
   avatarFallbackClassName,
 }: AssigneeButtonProps) {
   const { t } = useTranslation();
-  const label = task.userId
-    ? name || t("tasks:assignee.label")
+  const assigned = summarizeAssignees(task, { name, image });
+  const label = assigned.assigned
+    ? assigned.names.join(", ") || t("tasks:assignee.label")
     : t("tasks:assignee.unassigned");
 
   return (
@@ -36,9 +38,9 @@ export function AssigneeButton({
         {...stopCardEvents}
       >
         <AssigneeAvatar
-          name={name}
-          image={image}
-          assigned={Boolean(task.userId)}
+          name={assigned.name}
+          image={assigned.image}
+          assigned={assigned.assigned}
           className={avatarClassName}
           fallbackClassName={avatarFallbackClassName}
         />

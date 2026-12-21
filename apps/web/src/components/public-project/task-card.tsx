@@ -36,6 +36,17 @@ export function PublicTaskCard({
   const taskIsCompleted = isCompleted ?? isTaskCompleted(task.status);
   const labels = task.labels || [];
   const externalLinks = task.externalLinks || [];
+  const assignees = task.assignees?.length
+    ? task.assignees
+    : task.assigneeName
+      ? [
+          {
+            id: task.assigneeId ?? task.assigneeName,
+            name: task.assigneeName,
+            image: task.assigneeImage ?? null,
+          },
+        ]
+      : [];
   const touchStartRef = useRef<{ x: number; y: number; time: number } | null>(
     null,
   );
@@ -82,20 +93,24 @@ export function PublicTaskCard({
           {projectSlug}-{task.number}
         </div>
 
-        {task.assigneeName && (
-          <div className="flex items-center gap-1.5 mb-2">
-            <Avatar className="h-5 w-5">
-              <AvatarImage
-                src={task.assigneeImage ?? ""}
-                alt={task.assigneeName ?? ""}
-              />
-              <AvatarFallback className="text-[10px] font-medium border border-border/30">
-                {getInitials(task.assigneeName)}
-              </AvatarFallback>
-            </Avatar>
-            <span className="text-[10px] text-muted-foreground font-medium truncate">
-              {task.assigneeName}
-            </span>
+        {assignees.length > 0 && (
+          <div className="flex items-center gap-1.5 mb-2 flex-wrap">
+            {assignees.map((assignee) => (
+              <div key={assignee.id} className="flex items-center gap-1.5">
+                <Avatar className="h-5 w-5">
+                  <AvatarImage
+                    src={assignee.image ?? ""}
+                    alt={assignee.name ?? ""}
+                  />
+                  <AvatarFallback className="text-[10px] font-medium border border-border/30">
+                    {getInitials(assignee.name || "")}
+                  </AvatarFallback>
+                </Avatar>
+                <span className="text-[10px] text-muted-foreground font-medium truncate">
+                  {assignee.name}
+                </span>
+              </div>
+            ))}
           </div>
         )}
 

@@ -7,6 +7,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
 import {
+  taskAssigneeTable,
   taskTable,
   userTable,
   projectTable,
@@ -56,8 +57,19 @@ async function getTask(taskId: string, board = false, userId?: string) {
     });
   }
 
+  const assignees = await db
+    .select({
+      id: userTable.id,
+      name: userTable.name,
+      image: userTable.image,
+    })
+    .from(taskAssigneeTable)
+    .innerJoin(userTable, eq(taskAssigneeTable.userId, userTable.id))
+    .where(eq(taskAssigneeTable.taskId, taskId));
+
   const found = {
     ...task[0],
+    assignees,
     executedPct:
       task[0].issueType === "requirement"
         ? await computeExecutedPct(task[0].id)

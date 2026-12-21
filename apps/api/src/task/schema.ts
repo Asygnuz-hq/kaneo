@@ -30,6 +30,11 @@ export const ticketIdQuery = z.object({
   }),
 });
 
+export const taskAssigneeParam = z.object({
+  id: z.string(),
+  userId: z.string(),
+});
+
 export const projectIdParam = z.object({ projectId: z.string() });
 
 export const assignedTasksQuery = z.object({

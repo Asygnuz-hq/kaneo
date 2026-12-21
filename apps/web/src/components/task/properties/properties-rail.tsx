@@ -6,6 +6,7 @@ import { cn } from "@/lib/cn";
 import { formatDateShort } from "@/lib/format";
 import { getPriorityLabel } from "@/lib/i18n/domain";
 import { getPriorityIcon } from "@/lib/priority";
+import { summarizeAssignees } from "../assignee-summary";
 import { TaskBlockedToggle } from "../task-blocked-toggle";
 import { TaskCustomFieldRows } from "../custom-fields/task-custom-field-rows";
 import TaskAssigneePopover from "../task-assignee-popover";
@@ -41,6 +42,11 @@ export function PropertiesRail({
     useTaskProperties(taskId, projectId, workspaceId);
 
   if (!task) return null;
+
+  const assigned = summarizeAssignees(task, {
+    name: assignee?.user?.name || task.assigneeName,
+    image: assignee?.user?.image,
+  });
 
   const ProjectIcon =
     icons[project?.icon as keyof typeof icons] || icons.Layout;
@@ -88,19 +94,19 @@ export function PropertiesRail({
           <TaskAssigneePopover task={task} workspaceId={workspaceId}>
             <PropertyValue data-task-action="assignee" shortcutId="assignTask">
               <AssigneeAvatar
-                name={assignee?.user?.name || task.assigneeName}
-                image={assignee?.user?.image}
-                assigned={Boolean(task.userId)}
+                name={assigned.name}
+                image={assigned.image}
+                assigned={assigned.assigned}
               />
               <span
                 className={cn(
                   "truncate",
-                  !task.userId && "text-muted-foreground",
+                  !assigned.assigned && "text-muted-foreground",
                 )}
               >
-                {assignee?.user?.name ||
-                  task.assigneeName ||
-                  t("tasks:popover.assignee.unassigned")}
+                {assigned.assigned
+                  ? `${assigned.name ?? ""}${assigned.extra > 0 ? ` +${assigned.extra}` : ""}`
+                  : t("tasks:popover.assignee.unassigned")}
               </span>
             </PropertyValue>
           </TaskAssigneePopover>

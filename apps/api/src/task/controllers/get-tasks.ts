@@ -20,6 +20,7 @@ import {
   externalLinkTable,
   labelTable,
   projectTable,
+  taskAssigneeTable,
   taskTable,
   taskRelationTable,
   userTable,
@@ -283,6 +284,32 @@ async function getTasksPage(
           .offset(relatedOffset)
       : [];
 
+  // ASYGNUZ: every assignee of a task (the legacy task.userId stays the primary).
+  const assigneesData =
+    taskIds.length > 0
+      ? await db
+          .select({
+            taskId: taskAssigneeTable.taskId,
+            id: userTable.id,
+            name: userTable.name,
+            image: userTable.image,
+          })
+          .from(taskAssigneeTable)
+          .innerJoin(userTable, eq(taskAssigneeTable.userId, userTable.id))
+          .where(inArray(taskAssigneeTable.taskId, taskIds))
+      : [];
+
+  const taskAssigneesMap = new Map<
+    string,
+    Array<{ id: string; name: string | null; image: string | null }>
+  >();
+  for (const { taskId, ...assignee } of assigneesData) {
+    taskAssigneesMap.set(taskId, [
+      ...(taskAssigneesMap.get(taskId) ?? []),
+      assignee,
+    ]);
+  }
+
   const taskLabelsMap = new Map<
     string,
     Array<{ id: string; name: string; color: string }>
@@ -458,6 +485,7 @@ async function getTasksPage(
   ) => ({
     ...task,
     subtaskCounts: subtaskCounts.get(task.id) ?? { completed: 0, total: 0 },
+    assignees: taskAssigneesMap.get(task.id) ?? [],
     labels: taskLabelsMap.get(task.id) ?? [],
     externalLinks: taskExternalLinksMap.get(task.id) ?? [],
   });

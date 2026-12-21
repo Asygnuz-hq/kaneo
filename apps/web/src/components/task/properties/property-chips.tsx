@@ -8,6 +8,7 @@ import { formatDateShort } from "@/lib/format";
 import { getPriorityLabel } from "@/lib/i18n/domain";
 import { getPriorityIcon } from "@/lib/priority";
 import { TaskCustomFieldChips } from "../custom-fields/task-custom-field-chips";
+import { summarizeAssignees } from "../assignee-summary";
 import TaskAssigneePopover from "../task-assignee-popover";
 import TaskDueDatePopover from "../task-due-date-popover";
 import TaskLabelsPopover from "../task-labels-popover";
@@ -47,6 +48,11 @@ export function PropertyChips({
 
   if (!task) return null;
 
+  const assigned = summarizeAssignees(task, {
+    name: assignee?.user?.name || task.assigneeName,
+    image: assignee?.user?.image,
+  });
+
   const ProjectIcon =
     icons[project?.icon as keyof typeof icons] || icons.Layout;
   const projectContent = (
@@ -80,19 +86,19 @@ export function PropertyChips({
             className={cn(chip, "pl-1.5")}
           >
             <AssigneeAvatar
-              name={assignee?.user?.name || task.assigneeName}
-              image={assignee?.user?.image}
-              assigned={Boolean(task.userId)}
+              name={assigned.name}
+              image={assigned.image}
+              assigned={assigned.assigned}
             />
             <span
               className={cn(
                 "max-w-32 truncate",
-                !task.userId && "text-muted-foreground",
+                !assigned.assigned && "text-muted-foreground",
               )}
             >
-              {assignee?.user?.name ||
-                task.assigneeName ||
-                t("tasks:popover.assignee.unassigned")}
+              {assigned.assigned
+                ? `${assigned.name ?? ""}${assigned.extra > 0 ? ` +${assigned.extra}` : ""}`
+                : t("tasks:popover.assignee.unassigned")}
             </span>
           </button>
         </TaskAssigneePopover>
