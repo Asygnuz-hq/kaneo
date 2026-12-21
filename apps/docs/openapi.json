@@ -986,6 +986,17 @@
           "lastTaskNumber": {
             "type": "number",
             "description": "Highest task number issued in this project; the next task gets this plus one."
+          },
+          "budgetCents": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Contracted budget in cents. Null if not set."
+          },
+          "currency": {
+            "type": "string",
+            "description": "ISO 4217 currency code the budget is denominated in."
           }
         },
         "required": [
@@ -1000,7 +1011,9 @@
           "isPublic",
           "archivedAt",
           "position",
-          "lastTaskNumber"
+          "lastTaskNumber",
+          "budgetCents",
+          "currency"
         ]
       },
       "ProjectListItem": {
@@ -2358,6 +2371,23 @@
           "updatedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "billable": {
+            "type": "boolean"
+          },
+          "hourlyRateCentsSnapshot": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "The logger's cost rate at the moment this entry was created, in cents. Null if no rate was set in the workspace yet, or redacted for a viewer without workspace:manage_settings — payroll-adjacent data."
+          },
+          "billRateCentsSnapshot": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "The logger's client-bill rate at the moment this entry was created, in cents. Null if no rate was set in the workspace yet, or redacted for a viewer without workspace:manage_settings."
           }
         },
         "required": [
@@ -2369,7 +2399,10 @@
           "endTime",
           "duration",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "billable",
+          "hourlyRateCentsSnapshot",
+          "billRateCentsSnapshot"
         ]
       },
       "Label": {
@@ -5173,6 +5206,66 @@
           "averageDeviationDays"
         ]
       },
+      "ProjectBudget": {
+        "type": "object",
+        "properties": {
+          "budgetCents": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Contracted budget in cents, agreed with the client. Null if not set."
+          },
+          "currency": {
+            "type": "string"
+          },
+          "costCents": {
+            "type": "number",
+            "description": "Internal cost of billable time logged so far (hours x each logger's cost rate, snapshotted on their entries) — what this work costs the company."
+          },
+          "billedCents": {
+            "type": "number",
+            "description": "What should be invoiced to the client for billable time logged so far (hours x each logger's bill rate, snapshotted on their entries). Compared against budgetCents."
+          },
+          "marginCents": {
+            "type": "number",
+            "description": "billedCents minus costCents."
+          },
+          "billableSeconds": {
+            "type": "number"
+          },
+          "nonBillableSeconds": {
+            "type": "number"
+          },
+          "unratedCostSeconds": {
+            "type": "number",
+            "description": "Billable seconds logged by someone with no cost rate set — not included in costCents, since there's no rate to cost them with."
+          },
+          "unratedBillSeconds": {
+            "type": "number",
+            "description": "Billable seconds logged by someone with no bill rate set — not included in billedCents."
+          },
+          "projectedBilledCents": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Simple burn-rate projection (billed so far / % complete). Null until the project has some completed work to project from."
+          }
+        },
+        "required": [
+          "budgetCents",
+          "currency",
+          "costCents",
+          "billedCents",
+          "marginCents",
+          "billableSeconds",
+          "nonBillableSeconds",
+          "unratedCostSeconds",
+          "unratedBillSeconds",
+          "projectedBilledCents"
+        ]
+      },
       "DocPage": {
         "type": "object",
         "properties": {
@@ -5846,6 +5939,20 @@
           "role": {
             "type": "string",
             "description": "The member's workspace role: a built-in role (owner, admin, member, viewer) or the name of a custom role defined in the workspace. Several roles are comma-separated, for example owner,viewer."
+          },
+          "hourlyRateCents": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "This person's internal cost rate within this workspace, in cents. Null if unset."
+          },
+          "billRateCents": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "This person's client-billing rate within this workspace, in cents. Null if unset."
           }
         },
         "required": [
@@ -5853,7 +5960,9 @@
           "name",
           "email",
           "image",
-          "role"
+          "role",
+          "hourlyRateCents",
+          "billRateCents"
         ]
       },
       "MemberProjectAccess": {
@@ -5965,6 +6074,35 @@
           "removeMembers"
         ],
         "description": "Whether the caller's roles (and API key scope, if any) allow each named action in the workspace. Mirrors the checks the API enforces."
+      },
+      "WorkspaceMemberRate": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "workspaceId": {
+            "type": "string"
+          },
+          "hourlyRateCents": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "billRateCents": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "userId",
+          "workspaceId",
+          "hourlyRateCents",
+          "billRateCents"
+        ]
       },
       "CustomFieldDefinition": {
         "type": "object",
@@ -12590,6 +12728,101 @@
         }
       }
     },
+    "/project/{id}/budget": {
+      "put": {
+        "operationId": "updateProjectBudget",
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Set project budget",
+        "description": "Set or clear the project's contracted budget, used to project spend-to-date against billable time logged on its tasks.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "budgetCents": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "description": "Contracted budget in cents. Pass null to clear it."
+                  },
+                  "currency": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 3,
+                    "default": "USD",
+                    "description": "ISO 4217 currency code, e.g. USD, COP."
+                  }
+                },
+                "required": [
+                  "budgetCents"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body, or unknown project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No workspace access, or missing project:update permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
     "/project/{id}/archive": {
       "put": {
         "operationId": "archiveProject",
@@ -19105,6 +19338,9 @@
                   },
                   "description": {
                     "type": "string"
+                  },
+                  "billable": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -19202,6 +19438,10 @@
                   },
                   "description": {
                     "type": "string"
+                  },
+                  "billable": {
+                    "type": "boolean",
+                    "description": "Defaults to true — most logged time is billable."
                   }
                 },
                 "required": [
@@ -27258,6 +27498,71 @@
         }
       }
     },
+    "/project-metrics/{projectId}/budget": {
+      "get": {
+        "operationId": "getProjectBudget",
+        "tags": [
+          "Project Metrics"
+        ],
+        "summary": "Get project budget vs. spend",
+        "description": "Contracted budget alongside spend derived from billable time logged so far, plus a simple burn-rate projection. Payroll-adjacent data — restricted to workspace:manage_settings, same as setting the budget or a member's rate.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The project's budget summary",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectBudget"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown project, or its workspace could not be determined",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No workspace access, or missing workspace:manage_settings permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
     "/doc-page/project/{projectId}": {
       "get": {
         "operationId": "listDocPages",
@@ -29687,6 +29992,107 @@
           },
           "404": {
             "description": "Workspace or member not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/workspace/{workspaceId}/members/{userId}/rate": {
+      "put": {
+        "operationId": "updateMemberRate",
+        "tags": [
+          "Workspaces"
+        ],
+        "summary": "Set a member's cost and/or bill rate",
+        "description": "Set or clear a workspace member's internal cost rate and/or client-bill rate, used to cost/bill their future time entries. Each field is independently optional — omit one to leave it unchanged. Never rewrites the rates already snapshotted on entries logged before this change.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "workspaceId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "userId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "hourlyRateCents": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "description": "This person's internal cost rate within this workspace, in cents (what their time costs the company). Pass null to unset it. Omit to leave unchanged."
+                  },
+                  "billRateCents": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "description": "This person's client-billing rate within this workspace, in cents (what gets invoiced for their time). Pass null to unset it. Omit to leave unchanged."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated member rate",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceMemberRate"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "That user isn't a member of this workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No workspace access, or missing workspace:manage_settings permission",
             "content": {
               "application/json": {
                 "schema": {

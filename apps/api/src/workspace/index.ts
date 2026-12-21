@@ -7,6 +7,7 @@ import {
 } from "../openapi";
 import { listWorkspaceProjectAccess } from "../project-access/list-workspace-project-access";
 import {
+  hasWorkspacePermission,
   requireApiKeyScope,
   requireWorkspacePermission,
   workspacePermissionChecker,
@@ -18,16 +19,19 @@ import getWorkspaceCtrl from "./controllers/get-workspace";
 import getWorkspaceMembersCtrl from "./controllers/get-workspace-members";
 import listWorkspacesCtrl from "./controllers/list-workspaces";
 import updateMemberProjectAccessCtrl from "./controllers/update-member-project-access";
+import updateMemberRateCtrl from "./controllers/update-member-rate";
 import {
   memberProjectAccessListSchema,
   memberProjectAccessSchema,
   workspaceCapabilitiesSchema,
   workspaceListSchema,
   workspaceMemberListSchema,
+  workspaceMemberRateSchema,
   workspaceSchema,
 } from "./response";
 import {
   updateMemberProjectAccessBody,
+  updateMemberRateBody,
   workspaceIdParam,
   workspaceMemberParam,
   workspaceMembersQuery,
@@ -182,6 +186,34 @@ const updateMemberProjectAccessRoute = createRoute({
   },
 });
 
+const updateMemberRateRoute = createRoute({
+  method: "put",
+  operationId: "updateMemberRate",
+  path: "/{workspaceId}/members/{userId}/rate",
+  tags: ["Workspaces"],
+  summary: "Set a member's cost and/or bill rate",
+  description:
+    "Set or clear a workspace member's internal cost rate and/or client-bill rate, used to cost/bill their future time entries. Each field is independently optional — omit one to leave it unchanged. Never rewrites the rates already snapshotted on entries logged before this change.",
+  middleware: [
+    workspaceAccess.fromParam("workspaceId"),
+    requireWorkspacePermission({ workspace: ["manage_settings"] }),
+  ] as const,
+  request: {
+    params: workspaceMemberParam,
+    body: {
+      required: true,
+      content: { "application/json": { schema: updateMemberRateBody } },
+    },
+  },
+  responses: {
+    200: jsonResponse("The updated member rate", workspaceMemberRateSchema),
+    400: errorResponse("That user isn't a member of this workspace"),
+    403: errorResponse(
+      "No workspace access, or missing workspace:manage_settings permission",
+    ),
+  },
+});
+
 const workspace = apiRouter<BaseVariables & { workspaceId: string }>()
   .openapi(listWorkspacesRoute, async (c) =>
     c.json(await listWorkspacesCtrl(c.get("userId")), 200),
@@ -192,16 +224,27 @@ const workspace = apiRouter<BaseVariables & { workspaceId: string }>()
       200,
     ),
   )
-  .openapi(getWorkspaceMembersRoute, async (c) =>
-    c.json(
-      await getWorkspaceMembersCtrl({
-        workspaceId: c.get("workspaceId"),
-        userId: c.get("userId"),
-        projectId: c.req.valid("query").projectId,
-      }),
+  .openapi(getWorkspaceMembersRoute, async (c) => {
+    const members = await getWorkspaceMembersCtrl({
+      workspaceId: c.get("workspaceId"),
+      userId: c.get("userId"),
+      projectId: c.req.valid("query").projectId,
+    });
+    // Rates are payroll-adjacent: only surfaced to whoever could also set them.
+    const canSeeRates = await hasWorkspacePermission(c, {
+      workspace: ["manage_settings"],
+    });
+    return c.json(
+      canSeeRates
+        ? members
+        : members.map((m) => ({
+            ...m,
+            hourlyRateCents: null,
+            billRateCents: null,
+          })),
       200,
-    ),
-  )
+    );
+  })
   .openapi(getMyProjectAccessRoute, async (c) =>
     c.json(
       await getMyProjectAccessCtrl(c.get("workspaceId"), c.get("userId")),
@@ -227,6 +270,19 @@ const workspace = apiRouter<BaseVariables & { workspaceId: string }>()
         userId,
         projectAccess: body.projectAccess,
         projectIds: body.projectIds,
+      }),
+      200,
+    );
+  })
+  .openapi(updateMemberRateRoute, async (c) => {
+    const { workspaceId, userId } = c.req.valid("param");
+    const { hourlyRateCents, billRateCents } = c.req.valid("json");
+    return c.json(
+      await updateMemberRateCtrl({
+        workspaceId,
+        userId,
+        hourlyRateCents,
+        billRateCents,
       }),
       200,
     );

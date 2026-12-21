@@ -4,7 +4,9 @@ import {
   errorResponse,
   jsonResponse,
 } from "../openapi";
+import { requireWorkspacePermission } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
+import getProjectBudget from "./controllers/get-project-budget";
 import getProjectMetrics from "./controllers/get-project-metrics";
 import getWorkspaceForecast from "./controllers/get-workspace-forecast";
 import getWorkspaceRecentlyClosed from "./controllers/get-workspace-recently-closed";
@@ -12,6 +14,7 @@ import getWorkspaceScheduleCompliance from "./controllers/get-workspace-schedule
 import getWorkspaceUpcomingWorkload from "./controllers/get-workspace-upcoming-workload";
 import getWorkspaceWorkload from "./controllers/get-workspace-workload";
 import {
+  projectBudgetSchema,
   projectMetricsSchema,
   workspaceForecastSchema,
   workspaceMetricsSchema,
@@ -132,6 +135,30 @@ const getWorkspaceScheduleComplianceRoute = createRoute({
   },
 });
 
+const getProjectBudgetRoute = createRoute({
+  method: "get",
+  operationId: "getProjectBudget",
+  path: "/{projectId}/budget",
+  tags: ["Project Metrics"],
+  summary: "Get project budget vs. spend",
+  description:
+    "Contracted budget alongside spend derived from billable time logged so far, plus a simple burn-rate projection. Payroll-adjacent data — restricted to workspace:manage_settings, same as setting the budget or a member's rate.",
+  middleware: [
+    workspaceAccess.fromProject("projectId"),
+    requireWorkspacePermission({ workspace: ["manage_settings"] }),
+  ] as const,
+  request: { params: projectIdParam },
+  responses: {
+    200: jsonResponse("The project's budget summary", projectBudgetSchema),
+    400: errorResponse(
+      "Unknown project, or its workspace could not be determined",
+    ),
+    403: errorResponse(
+      "No workspace access, or missing workspace:manage_settings permission",
+    ),
+  },
+});
+
 const projectMetrics = apiRouter()
   .openapi(getProjectMetricsRoute, async (c) =>
     c.json(await getProjectMetrics(c.req.valid("param").projectId), 200),
@@ -159,6 +186,9 @@ const projectMetrics = apiRouter()
       await getWorkspaceScheduleCompliance(c.req.valid("param").workspaceId),
       200,
     ),
+  )
+  .openapi(getProjectBudgetRoute, async (c) =>
+    c.json(await getProjectBudget(c.req.valid("param").projectId), 200),
   );
 
 export default projectMetrics;

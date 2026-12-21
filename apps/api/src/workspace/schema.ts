@@ -25,3 +25,14 @@ export const updateMemberProjectAccessBody = z.object({
       'Projects the member can access when projectAccess is "selected".',
   }),
 });
+
+export const updateMemberRateBody = z.object({
+  hourlyRateCents: z.number().int().min(0).nullable().optional().openapi({
+    description:
+      "This person's internal cost rate within this workspace, in cents (what their time costs the company). Pass null to unset it. Omit to leave unchanged.",
+  }),
+  billRateCents: z.number().int().min(0).nullable().optional().openapi({
+    description:
+      "This person's client-billing rate within this workspace, in cents (what gets invoiced for their time). Pass null to unset it. Omit to leave unchanged.",
+  }),
+});

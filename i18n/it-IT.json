@@ -11,7 +11,8 @@
 			"remove": "Rimuovi",
 			"reset": "Reimposta",
 			"filter": "Filtra",
-			"edit": "Edit"
+			"edit": "Edit",
+			"save": "Save"
 		},
 		"a11y": {
 			"toggleSidebar": "Attiva/disattiva barra laterale"
@@ -4116,6 +4117,19 @@
 			"story": "Story",
 			"task": "Task",
 			"requirement": "Business Requirement"
+		},
+		"timeTracker": {
+			"logTime": {
+				"dateLabel": "Date",
+				"error": "Failed to log time",
+				"hoursLabel": "Hours",
+				"invalidHours": "Enter a number of hours greater than zero",
+				"submit": "Log time",
+				"success": "Time logged",
+				"trigger": "Log time"
+			},
+			"start": "Start",
+			"stop": "Stop"
 		}
 	},
 	"invitations": {
@@ -4333,7 +4347,9 @@
 				"role": "Ruolo",
 				"joined": "Iscritto",
 				"actions": "Azioni",
-				"projects": "Projects"
+				"projects": "Projects",
+				"billRate": "Bill/hr",
+				"costRate": "Cost/hr"
 			},
 			"memberRolePending": "{{role}} (In sospeso)",
 			"ariaCancelInvitation": "Annulla invito",
@@ -4350,7 +4366,11 @@
 			"cancelInviteSuccess": "Invito annullato con successo",
 			"cancelInviteError": "Annullamento invito fallito",
 			"roleUpdateSuccess": "Ruolo aggiornato",
-			"roleUpdateError": "Aggiornamento ruolo fallito"
+			"roleUpdateError": "Aggiornamento ruolo fallito",
+			"rateEmptyPlaceholder": "Not set",
+			"rateInvalid": "Enter a valid, non-negative rate",
+			"rateUpdateError": "Failed to update rate",
+			"rateValue": "${{amount}}/hr"
 		},
 		"projectAccess": {
 			"allProjects": "All projects",
@@ -5556,6 +5576,23 @@
 			"team": "Whole team",
 			"title": "Capacity forecast",
 			"unassigned": "Unassigned: {{upcoming}} due, {{overdue}} overdue"
+		},
+		"budget": {
+			"addBudget": "Add budget",
+			"amountLabel": "Amount",
+			"currencyLabel": "Currency",
+			"description": "Billed amount is derived from billable time logged so far, at each person's client-bill rate.",
+			"edit": "Edit",
+			"internalCost": "Internal cost",
+			"invalidAmount": "Enter a valid, non-negative amount",
+			"margin": "Margin",
+			"notSet": "No budget set for this project yet.",
+			"ofBudget": "of {{amount}}",
+			"projected": "Projected total at this pace: {{amount}}",
+			"saveError": "Failed to save the budget",
+			"title": "Budget",
+			"unratedBillWarning": "{{hours}}h of billable time has no bill rate set yet, so it isn't counted above.",
+			"unratedCostWarning": "{{hours}}h of billable time has no cost rate set yet, so it isn't counted in internal cost."
 		}
 	}
 }

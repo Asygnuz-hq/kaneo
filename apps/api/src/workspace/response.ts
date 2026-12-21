@@ -32,6 +32,14 @@ export const workspaceMemberSchema = z
       description:
         "The member's workspace role: a built-in role (owner, admin, member, viewer) or the name of a custom role defined in the workspace. Several roles are comma-separated, for example owner,viewer.",
     }),
+    hourlyRateCents: z.number().nullable().openapi({
+      description:
+        "This person's internal cost rate within this workspace, in cents. Null if unset.",
+    }),
+    billRateCents: z.number().nullable().openapi({
+      description:
+        "This person's client-billing rate within this workspace, in cents. Null if unset.",
+    }),
   })
   .openapi("WorkspaceMember");
 
@@ -62,3 +70,12 @@ export const workspaceCapabilitiesSchema = z
     description:
       "Whether the caller's roles (and API key scope, if any) allow each named action in the workspace. Mirrors the checks the API enforces.",
   });
+
+export const workspaceMemberRateSchema = z
+  .object({
+    userId: z.string(),
+    workspaceId: z.string(),
+    hourlyRateCents: z.number().nullable(),
+    billRateCents: z.number().nullable(),
+  })
+  .openapi("WorkspaceMemberRate");

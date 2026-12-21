@@ -15,6 +15,7 @@ import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { toast } from "@/lib/toast";
 
 import formatDuration from "./format-tracked-duration";
+import LogTimeForm from "./log-time-form";
 
 type TaskTimeTrackingProps = {
   taskId: string;
@@ -117,40 +118,44 @@ export function TaskTimeTracking({ taskId }: TaskTimeTrackingProps) {
             </span>
           )}
         </div>
-        {canEdit &&
-          (myRunningEntry ? (
-            <Button
-              variant="ghost"
-              size="xs"
-              className="text-muted-foreground gap-1"
-              onClick={handleStop}
-              disabled={isStarting || isStopping || isLoading || isError}
-            >
-              {isStopping ? (
-                <Loader2 className="size-3.5 animate-spin" />
-              ) : (
-                <Square className="size-3.5" />
-              )}
-              {t("tasks:timeTracking.stop")}
-            </Button>
-          ) : (
-            <Button
-              variant="ghost"
-              size="xs"
-              className="text-muted-foreground gap-1"
-              onClick={handleStart}
-              disabled={
-                isStarting || isStopping || isLoading || isFetching || isError
-              }
-            >
-              {isStarting ? (
-                <Loader2 className="size-3.5 animate-spin" />
-              ) : (
-                <Play className="size-3.5" />
-              )}
-              {t("tasks:timeTracking.start")}
-            </Button>
-          ))}
+        {canEdit && (
+          <div className="flex items-center gap-1">
+            {myRunningEntry ? (
+              <Button
+                variant="ghost"
+                size="xs"
+                className="text-muted-foreground gap-1"
+                onClick={handleStop}
+                disabled={isStarting || isStopping || isLoading || isError}
+              >
+                {isStopping ? (
+                  <Loader2 className="size-3.5 animate-spin" />
+                ) : (
+                  <Square className="size-3.5" />
+                )}
+                {t("tasks:timeTracking.stop")}
+              </Button>
+            ) : (
+              <Button
+                variant="ghost"
+                size="xs"
+                className="text-muted-foreground gap-1"
+                onClick={handleStart}
+                disabled={
+                  isStarting || isStopping || isLoading || isFetching || isError
+                }
+              >
+                {isStarting ? (
+                  <Loader2 className="size-3.5 animate-spin" />
+                ) : (
+                  <Play className="size-3.5" />
+                )}
+                {t("tasks:timeTracking.start")}
+              </Button>
+            )}
+            <LogTimeForm taskId={taskId} />
+          </div>
+        )}
       </div>
 
       <CollapsibleContent>

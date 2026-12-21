@@ -28,6 +28,8 @@ async function getWorkspaceMembers(request: {
       email: userTable.email,
       image: userTable.image,
       role: workspaceUserTable.role,
+      hourlyRateCents: workspaceUserTable.hourlyRateCents,
+      billRateCents: workspaceUserTable.billRateCents,
     })
     .from(workspaceUserTable)
     .innerJoin(userTable, eq(workspaceUserTable.userId, userTable.id))

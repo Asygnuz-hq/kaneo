@@ -11,7 +11,8 @@
 			"remove": "Borrar",
 			"reset": "Restablecer",
 			"filter": "Filtrar",
-			"edit": "Editar"
+			"edit": "Editar",
+			"save": "Guardar"
 		},
 		"a11y": {
 			"toggleSidebar": "Mostrar barra lateral"
@@ -4116,6 +4117,19 @@
 			"statusCompleted": "Completado",
 			"noTasksInSprint": "Todavía no hay tareas en este sprint",
 			"movedToBacklog": "{{count}} tareas sin terminar volvieron al backlog"
+		},
+		"timeTracker": {
+			"start": "Iniciar",
+			"stop": "Detener",
+			"logTime": {
+				"trigger": "Registrar tiempo",
+				"dateLabel": "Fecha",
+				"hoursLabel": "Horas",
+				"submit": "Registrar tiempo",
+				"invalidHours": "Ingresá un número de horas mayor que cero",
+				"success": "Tiempo registrado",
+				"error": "No se pudo registrar el tiempo"
+			}
 		}
 	},
 	"invitations": {
@@ -4333,7 +4347,9 @@
 				"role": "Rol",
 				"joined": "Unido",
 				"actions": "Acciones",
-				"projects": "Proyectos"
+				"projects": "Proyectos",
+				"costRate": "Costo/hora",
+				"billRate": "Tarifa cliente/hora"
 			},
 			"memberRolePending": "{{role}} (Pendiente)",
 			"ariaCancelInvitation": "Cancelar invitacion",
@@ -4350,7 +4366,11 @@
 			"cancelInviteSuccess": "Invitación cancelada correctamente",
 			"cancelInviteError": "Error al cancelar invitación",
 			"roleUpdateSuccess": "Rol actualizado",
-			"roleUpdateError": "Error al actualizar el rol"
+			"roleUpdateError": "Error al actualizar el rol",
+			"rateValue": "${{amount}}/hora",
+			"rateEmptyPlaceholder": "Sin definir",
+			"rateInvalid": "Ingresá una tarifa válida, no negativa",
+			"rateUpdateError": "No se pudo actualizar la tarifa"
 		},
 		"projectAccess": {
 			"allProjects": "Todos los proyectos",
@@ -5556,6 +5576,23 @@
 				"noHistory": "Sin historial"
 			},
 			"atRisk_many": "{{count}} no alcanzan"
+		},
+		"budget": {
+			"title": "Presupuesto",
+			"description": "El monto facturado se calcula a partir del tiempo facturable registrado hasta ahora, a la tarifa de cliente de cada persona.",
+			"notSet": "Este proyecto todavía no tiene presupuesto definido.",
+			"addBudget": "Agregar presupuesto",
+			"edit": "Editar",
+			"amountLabel": "Monto",
+			"currencyLabel": "Moneda",
+			"ofBudget": "de {{amount}}",
+			"projected": "Proyectado a este ritmo: {{amount}}",
+			"invalidAmount": "Ingresá un monto válido, no negativo",
+			"saveError": "No se pudo guardar el presupuesto",
+			"unratedBillWarning": "{{hours}}h de tiempo facturable no tienen tarifa de cliente definida todavía, así que no están contadas arriba.",
+			"unratedCostWarning": "{{hours}}h de tiempo facturable no tienen tarifa de costo definida todavía, así que no están contadas en el costo interno.",
+			"internalCost": "Costo interno",
+			"margin": "Margen"
 		}
 	}
 }

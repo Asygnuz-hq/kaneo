@@ -31,6 +31,9 @@ it("closes the cached timer before a slow refresh completes and preserves its us
     duration: null,
     createdAt: "2026-11-14T10:00:00Z",
     updatedAt: "2026-11-14T10:00:00Z",
+    billable: true,
+    hourlyRateCentsSnapshot: null,
+    billRateCentsSnapshot: null,
   };
   const { userName, ...entry } = running;
   const stopped = {

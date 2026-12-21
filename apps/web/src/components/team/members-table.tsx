@@ -64,6 +64,7 @@ import {
 } from "./project-access/project-access-value";
 import { findMemberProjectAccess } from "./project-access/find-member-project-access";
 import { getInvitationProjectAccess } from "./project-access/get-invitation-project-access";
+import MemberRateCell from "./member-rate-cell";
 
 type Props = {
   workspaceId: string;
@@ -125,8 +126,13 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
   const { mutateAsync: updateMemberRole } = useUpdateWorkspaceUserRole();
   const { copy: copyInvitationLink } = useCopyInvitationLink();
   const { data: allWorkspaceRoles = [] } = useWorkspaceRoles(workspaceId);
-  const { canManageTeam, canUpdateMembers, canRemoveMembers, canInviteUsers } =
-    useWorkspacePermission();
+  const {
+    canManageTeam,
+    canUpdateMembers,
+    canRemoveMembers,
+    canInviteUsers,
+    canManageWorkspace,
+  } = useWorkspacePermission();
   const canChangeRoles = Boolean(canManageTeam());
   const canManageProjectAccess = Boolean(canUpdateMembers());
   const canRemove = Boolean(canRemoveMembers());
@@ -140,7 +146,7 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
     canManageProjectAccess,
   );
   const managerLimited = myAccess?.projectAccess === "selected";
-  const columnCount = canManageProjectAccess ? 5 : 4;
+  const columnCount = canManageProjectAccess ? 7 : 6;
 
   const describeAccess = (access: ProjectAccessValue) =>
     access.projectAccess === "all"
@@ -242,6 +248,16 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
                 {t("team:membersTable.columns.projects")}
               </TableHead>
             ) : null}
+            <TableHead className="text-foreground font-medium">
+              {t("team:membersTable.columns.costRate", {
+                defaultValue: "Cost/hr",
+              })}
+            </TableHead>
+            <TableHead className="text-foreground font-medium">
+              {t("team:membersTable.columns.billRate", {
+                defaultValue: "Bill/hr",
+              })}
+            </TableHead>
             <TableHead className="text-foreground font-medium">
               {t("team:membersTable.columns.joined", {
                 defaultValue: "Joined",
@@ -380,6 +396,22 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
                     )}
                   </TableCell>
                 ) : null}
+                <TableCell className="py-3">
+                  <MemberRateCell
+                    workspaceId={workspaceId}
+                    userId={member.userId}
+                    canEdit={canManageWorkspace()}
+                    field="hourlyRateCents"
+                  />
+                </TableCell>
+                <TableCell className="py-3">
+                  <MemberRateCell
+                    workspaceId={workspaceId}
+                    userId={member.userId}
+                    canEdit={canManageWorkspace()}
+                    field="billRateCents"
+                  />
+                </TableCell>
                 <TableCell className="py-3 text-sm text-muted-foreground tabular-nums">
                   {member.createdAt ? formatDateMedium(member.createdAt) : "–"}
                 </TableCell>
@@ -456,6 +488,12 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
                   {describeAccess(getInvitationProjectAccess(invitation))}
                 </TableCell>
               ) : null}
+              <TableCell className="py-3 text-sm text-muted-foreground">
+                –
+              </TableCell>
+              <TableCell className="py-3 text-sm text-muted-foreground">
+                –
+              </TableCell>
               <TableCell className="py-3 text-sm text-muted-foreground">
                 –
               </TableCell>

@@ -113,7 +113,16 @@ vi.mock("@/hooks/use-workspace-permission", () => ({
     canUpdateMembers: () => true,
     canRemoveMembers: () => true,
     canInviteUsers: () => canInviteUsers(),
+    canManageWorkspace: () => false,
   }),
+}));
+
+vi.mock("@/hooks/mutations/workspace/use-update-member-rate", () => ({
+  default: () => ({ mutateAsync: vi.fn(), isPending: false }),
+}));
+
+vi.mock("@/hooks/queries/workspace/use-get-workspace-member-rates", () => ({
+  useGetWorkspaceMemberRates: () => ({ data: [] }),
 }));
 
 vi.mock("../providers/auth-provider/hooks/use-auth", () => ({
