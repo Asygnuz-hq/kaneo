@@ -55,6 +55,7 @@ import discordIntegration from "./discord-integration";
 import { eventContext } from "./events";
 import { serverRequests } from "./server-requests";
 import externalContact from "./external-contact";
+import externalMirror from "./external-mirror";
 import externalLink from "./external-link";
 import genericWebhookIntegration from "./generic-webhook-integration";
 import giteaIntegration, { handleGiteaWebhookRoute } from "./gitea-integration";
@@ -807,6 +808,11 @@ export function createApp() {
       path.startsWith("/api/mcp") ||
       path.startsWith("/api/.well-known/") ||
       path === "/api/billing/webhook" ||
+      // ASYGNUZ: kaneo-mia's Generic Webhook plugin calls these; they are
+      // authenticated by the HMAC signature in external-mirror/index.ts.
+      path === "/api/external-mirror/financieramente" ||
+      path === "/api/external-mirror/backfill" ||
+      path.startsWith("/api/external-mirror/asset/") ||
       // ASYGNUZ: the Service Desk client portal has its own, separate
       // session mechanism (client-auth/middleware.ts) -- these callers are
       // never a workspace user, so authenticateApiRequest would always
@@ -846,6 +852,7 @@ export function createApp() {
   // client-session auth (see the api.use("*", ...) bypass above) -- not part
   // of the internal, typed AppType RPC surface, so their result isn't
   // captured into a const the way the apiRouter()-based modules are.
+  const externalMirrorApi = api.route("/external-mirror", externalMirror);
   api.route("/client-auth", clientAuth);
   api.route("/client-portal", clientPortal);
   const sprintApi = api.route("/sprint", sprint);
@@ -1098,6 +1105,7 @@ export function createApp() {
     activityApi,
     billingApi,
     clientAccessApi,
+    externalMirrorApi,
     columnApi,
     commentApi,
     configApi,
@@ -1249,6 +1257,7 @@ const {
   activityApi,
   billingApi,
   clientAccessApi,
+  externalMirrorApi,
   columnApi,
   commentApi,
   configApi,
@@ -1308,6 +1317,7 @@ export type AppType =
   | typeof projectApi
   | typeof calendarFeedApi
   | typeof clientAccessApi
+  | typeof externalMirrorApi
   | typeof sprintApi
   | typeof taskApi
   | typeof columnApi

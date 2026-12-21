@@ -48,6 +48,7 @@ async function createLabel(
       projectId: task.projectId,
       taskId: task.id,
       userId,
+      name,
       type: "label_created",
     });
   } else if (task && recolored) {

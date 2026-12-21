@@ -2,13 +2,21 @@ import { and, eq } from "drizzle-orm";
 import db from "../../database";
 import {
   columnTable,
+  externalTaskMirrorTable,
   integrationTable,
+  labelTable,
   projectTable,
+  taskRelationTable,
   taskTable,
   userTable,
   workspaceTable,
 } from "../../database/schema";
 import { safeOutboundError } from "../../utils/outbound-request";
+import {
+  remoteAssigneeEmail,
+  remoteStatusFor,
+} from "../../external-mirror/config";
+import { isApplyingMirror } from "../../external-mirror/context";
 import type {
   PluginContext,
   TaskAssigneeChangedEvent,
@@ -17,7 +25,9 @@ import type {
   TaskDeletedEvent,
   TaskDescriptionChangedEvent,
   TaskDueDateChangedEvent,
+  TaskLabeledEvent,
   TaskMovedEvent,
+  TaskParentLinkedEvent,
   TaskPriorityChangedEvent,
   TaskStatusChangedEvent,
   TaskTitleChangedEvent,
@@ -26,6 +36,12 @@ import type {
 import { postToGenericWebhook } from "./client";
 import type { GenericWebhookConfig, GenericWebhookEventKey } from "./config";
 import { normalizeGenericWebhookConfig } from "./config";
+import {
+  claimDueRetries,
+  enqueueRetry,
+  finishRetry,
+  rescheduleRetry,
+} from "./outbox";
 
 type GenericWebhookTaskData = {
   id: string;
@@ -38,6 +54,14 @@ type GenericWebhookTaskData = {
   projectName: string;
   workspaceId: string;
   taskUrl: string;
+  labels: string[];
+  issueType: string;
+  assignee: { name: string | null; email: string | null } | null;
+  parent: { id: string; title: string; type: string } | null;
+  // The kaneo-mia task this one was mirrored from, when it was born there.
+  mirroredFrom: string | null;
+  startDate: Date | null;
+  dueDate: Date | null;
 };
 
 function isEnabled(
@@ -62,10 +86,16 @@ async function getTaskData(
       projectId: projectTable.id,
       projectName: projectTable.name,
       workspaceId: workspaceTable.id,
+      issueType: taskTable.issueType,
+      startDate: taskTable.startDate,
+      dueDate: taskTable.dueDate,
+      assigneeName: userTable.name,
+      assigneeEmail: userTable.email,
     })
     .from(taskTable)
     .innerJoin(projectTable, eq(taskTable.projectId, projectTable.id))
     .innerJoin(workspaceTable, eq(projectTable.workspaceId, workspaceTable.id))
+    .leftJoin(userTable, eq(taskTable.userId, userTable.id))
     .leftJoin(
       columnTable,
       and(
@@ -82,11 +112,63 @@ async function getTaskData(
 
   const clientUrl = process.env.KANEO_CLIENT_URL || "http://localhost:5173";
 
+  const labels = await db
+    .select({ name: labelTable.name })
+    .from(labelTable)
+    .where(eq(labelTable.taskId, taskId));
+
+  // The tree is built from "subtask" relations (source = parent), so the
+  // parent is whichever task points at this one.
+  const [parentRow] = await db
+    .select({
+      id: taskTable.id,
+      title: taskTable.title,
+      type: taskTable.issueType,
+    })
+    .from(taskRelationTable)
+    .innerJoin(taskTable, eq(taskRelationTable.sourceTaskId, taskTable.id))
+    .where(
+      and(
+        eq(taskRelationTable.targetTaskId, taskId),
+        eq(taskRelationTable.relationType, "subtask"),
+      ),
+    )
+    .limit(1);
+
+  // A subtask rarely carries the origin label itself; borrowing its parent's
+  // is what lets the other side know which project it belongs to.
+  const ownLabels = labels.map((label) => label.name);
+  const effectiveLabels =
+    ownLabels.length === 0 && parentRow
+      ? (
+          await db
+            .select({ name: labelTable.name })
+            .from(labelTable)
+            .where(eq(labelTable.taskId, parentRow.id))
+        ).map((label) => label.name)
+      : ownLabels;
+
+  const [origin] = await db
+    .select({ externalTaskId: externalTaskMirrorTable.externalTaskId })
+    .from(externalTaskMirrorTable)
+    .where(eq(externalTaskMirrorTable.localTaskId, taskId))
+    .limit(1);
+
+  const { assigneeName, assigneeEmail, ...rest } = taskRow;
   return {
-    ...taskRow,
-    status: taskRow.status,
+    ...rest,
+    mirroredFrom: origin?.externalTaskId ?? null,
+    assignee: assigneeName
+      ? {
+          name: assigneeName,
+          email: remoteAssigneeEmail(assigneeEmail) ?? null,
+        }
+      : null,
+    parent: parentRow ?? null,
+    status: remoteStatusFor(taskRow.status, effectiveLabels),
     statusName: taskRow.columnName ?? taskRow.status,
     taskUrl: `${clientUrl}/dashboard/workspace/${taskRow.workspaceId}/project/${taskRow.projectId}/task/${taskId}`,
+    labels: effectiveLabels,
   };
 }
 
@@ -200,6 +282,65 @@ async function deliverWebhookEvent(
   }
 }
 
+async function attemptSend(
+  config: GenericWebhookConfig,
+  eventName: string,
+  taskId: string,
+  projectId: string,
+  userId: string | null,
+  data: Record<string, unknown>,
+): Promise<SendOutcome> {
+  if (isApplyingMirror()) return "skipped";
+
+  const task = await getTaskData(taskId, projectId);
+  if (!task) return "skipped";
+
+  const actor = await getActor(userId);
+
+  const delivered = await deliverWebhookEvent(
+    config,
+    eventName,
+    taskId,
+    projectId,
+    {
+      event: eventName,
+      timestamp: new Date().toISOString(),
+      integration: {
+        type: "generic-webhook",
+      },
+      project: {
+        id: task.projectId,
+        name: task.projectName,
+        workspaceId: task.workspaceId,
+      },
+      task: {
+        id: task.id,
+        number: task.number,
+        title: task.title,
+        status: task.status,
+        statusName: task.statusName,
+        priority: task.priority,
+        url: task.taskUrl,
+        labels: task.labels,
+        type: task.issueType,
+        assignee: task.assignee,
+        parent: task.parent,
+        mirroredFrom: task.mirroredFrom,
+        startDate: task.startDate?.toISOString() ?? null,
+        dueDate: task.dueDate?.toISOString() ?? null,
+      },
+      actor,
+      data,
+    },
+  );
+  return delivered ? "sent" : "failed";
+}
+
+type SendOutcome = "sent" | "failed" | "skipped";
+
+// A failed delivery is not lost: it is queued and retried (see
+// processWebhookRetries), so the other side being down for a deploy or a
+// reboot only delays the change instead of dropping it.
 async function sendEvent(
   config: GenericWebhookConfig,
   eventName: string,
@@ -208,34 +349,144 @@ async function sendEvent(
   userId: string | null,
   data: Record<string, unknown>,
 ): Promise<boolean> {
-  const task = await getTaskData(taskId, projectId);
-  if (!task) return false;
-
-  const actor = await getActor(userId);
-
-  return deliverWebhookEvent(config, eventName, taskId, projectId, {
-    event: eventName,
-    timestamp: new Date().toISOString(),
-    integration: {
-      type: "generic-webhook",
-    },
-    project: {
-      id: task.projectId,
-      name: task.projectName,
-      workspaceId: task.workspaceId,
-    },
-    task: {
-      id: task.id,
-      number: task.number,
-      title: task.title,
-      status: task.status,
-      statusName: task.statusName,
-      priority: task.priority,
-      url: task.taskUrl,
-    },
-    actor,
+  const outcome = await attemptSend(
+    config,
+    eventName,
+    taskId,
+    projectId,
+    userId,
     data,
-  });
+  );
+  if (outcome === "failed") {
+    await enqueueRetry({ projectId, eventName, taskId, userId, data });
+  }
+  return outcome === "sent";
+}
+
+export async function processWebhookRetries(): Promise<void> {
+  const due = await claimDueRetries();
+  for (const retry of due) {
+    const integration = await db.query.integrationTable.findFirst({
+      where: and(
+        eq(integrationTable.projectId, retry.projectId),
+        eq(integrationTable.type, "generic-webhook"),
+      ),
+    });
+    if (!integration || integration.isActive === false) {
+      await finishRetry(retry.id);
+      continue;
+    }
+
+    let outcome: SendOutcome = "failed";
+    try {
+      const config = normalizeGenericWebhookConfig(
+        JSON.parse(integration.config) as GenericWebhookConfig,
+      );
+      outcome = await attemptSend(
+        config,
+        retry.eventName,
+        retry.taskId,
+        retry.projectId,
+        retry.userId,
+        retry.data,
+      );
+    } catch (error) {
+      console.error("generic webhook: retry crashed", error);
+    }
+
+    if (outcome === "failed") {
+      await rescheduleRetry(retry, "delivery failed");
+    } else {
+      await finishRetry(retry.id);
+    }
+  }
+}
+
+// Top-level tasks first, then the ones that hang from another.
+async function listBackfillTasks(projectId: string) {
+  const tasks = await db
+    .select({
+      id: taskTable.id,
+      title: taskTable.title,
+      description: taskTable.description,
+      priority: taskTable.priority,
+      status: taskTable.status,
+      number: taskTable.number,
+    })
+    .from(taskTable)
+    .where(eq(taskTable.projectId, projectId));
+  const children = new Set(
+    (
+      await db
+        .select({ id: taskRelationTable.targetTaskId })
+        .from(taskRelationTable)
+        .innerJoin(taskTable, eq(taskRelationTable.targetTaskId, taskTable.id))
+        .where(
+          and(
+            eq(taskRelationTable.relationType, "subtask"),
+            eq(taskTable.projectId, projectId),
+          ),
+        )
+    ).map((row) => row.id),
+  );
+  return [
+    ...tasks.filter((task) => !children.has(task.id)),
+    ...tasks.filter((task) => children.has(task.id)),
+  ];
+}
+
+let backfillRunning = false;
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// One-time catch-up: sends every task of every project that has an active
+// Generic Webhook as a "task.created". The other side treats that as
+// get-or-create, so tasks that already exist there are left alone and the ones
+// that predate the integration finally show up. Parents go first, and it is
+// paced so it never floods the other instance. Returns immediately; the work
+// runs in the background.
+export async function runWebhookBackfill(): Promise<{
+  started: boolean;
+  projects: number;
+}> {
+  if (backfillRunning) {
+    return { started: false, projects: 0 };
+  }
+
+  const integrations = await db
+    .select()
+    .from(integrationTable)
+    .where(eq(integrationTable.type, "generic-webhook"));
+  const active = integrations.filter((row) => row.isActive !== false);
+  backfillRunning = true;
+
+  void (async () => {
+    try {
+      for (const integration of active) {
+        const config = normalizeGenericWebhookConfig(
+          JSON.parse(integration.config) as GenericWebhookConfig,
+        );
+        const projectId = integration.projectId;
+        const tasks = await listBackfillTasks(projectId);
+        for (const task of tasks) {
+          await sendEvent(config, "task.created", task.id, projectId, null, {
+            title: task.title,
+            description: task.description,
+            priority: task.priority,
+            status: task.status,
+            number: task.number,
+          });
+          await sleep(120);
+        }
+      }
+    } catch (error) {
+      console.error("generic webhook: backfill failed", error);
+    } finally {
+      backfillRunning = false;
+    }
+  })();
+
+  return { started: true, projects: active.length };
 }
 
 export async function sendDueDateReminder(
@@ -393,6 +644,8 @@ export async function handleTaskCommentCreated(
     event.userId,
     {
       comment: event.comment,
+      content: event.content ?? null,
+      authorName: event.authorName ?? null,
     },
   );
 }
@@ -476,6 +729,57 @@ export async function handleTaskMoved(
       oldStatus: event.oldStatus,
       newStatus: event.newStatus,
     },
+  );
+}
+
+// Gated by the same switch as moves. The label is what tells the other side
+// which of its projects a task belongs to, so adding one has to reach it;
+// the description rides along so a task labeled after creation still arrives
+// complete.
+export async function handleTaskLabeled(
+  event: TaskLabeledEvent,
+  context: PluginContext,
+): Promise<void> {
+  const config = normalizeGenericWebhookConfig(
+    context.config as GenericWebhookConfig,
+  );
+  if (!isEnabled(config, "taskMoved")) return;
+
+  const [row] = await db
+    .select({ description: taskTable.description })
+    .from(taskTable)
+    .where(eq(taskTable.id, event.taskId))
+    .limit(1);
+
+  await sendEvent(
+    config,
+    "task.labeled",
+    event.taskId,
+    event.projectId,
+    event.userId,
+    { label: event.labelName, description: row?.description ?? "" },
+  );
+}
+
+// Gated by the same switch as moves: turning a task into a subtask is a
+// structural move, and reusing the key means integrations that already
+// exist don't need to be reconfigured to get it.
+export async function handleTaskParentLinked(
+  event: TaskParentLinkedEvent,
+  context: PluginContext,
+): Promise<void> {
+  const config = normalizeGenericWebhookConfig(
+    context.config as GenericWebhookConfig,
+  );
+  if (!isEnabled(config, "taskMoved")) return;
+
+  await sendEvent(
+    config,
+    "task.parent_changed",
+    event.taskId,
+    event.projectId,
+    event.userId,
+    { parentTaskId: event.parentTaskId },
   );
 }
 

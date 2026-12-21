@@ -45,7 +45,7 @@ export async function recordTaskMutation(
     await tx.insert(activityTable).values({
       taskId: before.id,
       type: "title_changed",
-      userId: userId ?? null,
+      userId: userId || null,
       content: null,
       eventData: { oldTitle: before.title, newTitle: changes.title },
     });

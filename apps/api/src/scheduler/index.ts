@@ -1,3 +1,4 @@
+import { processWebhookRetries } from "../plugins/generic-webhook/events";
 import { retryStorageCleanup } from "../storage/cleanup-queue";
 import { trackEventWork } from "../events/pending";
 import { cleanupDraftUploads } from "./draft-upload-cleanup";
@@ -88,6 +89,14 @@ export function initializeScheduler(): void {
       "* * * * *",
       { protect: true },
       withCheckIn("deferred-label-fields", replayDeferredLabelFields),
+    ),
+  );
+  // ASYGNUZ: retries of outgoing generic webhook events (kaneo-mia mirror).
+  jobs.push(
+    new Cron(
+      "*/30 * * * * *",
+      { protect: true },
+      withCheckIn("generic-webhook-retries", processWebhookRetries),
     ),
   );
   jobs.push(

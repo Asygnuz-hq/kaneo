@@ -64,6 +64,10 @@ export type TaskCommentCreatedEvent = {
   projectId: string;
   userId: string;
   comment: string;
+  // The comment as written (no "X commented:" wrapper) and who wrote it, for
+  // consumers that recreate it elsewhere under the real author's name.
+  content?: string;
+  authorName?: string | null;
 };
 
 export type TaskDeletedEvent = {
@@ -83,6 +87,21 @@ export type TaskMovedEvent = {
   toProjectName: string;
   oldStatus: string;
   newStatus: string;
+};
+
+export type TaskParentLinkedEvent = {
+  // The child: the task that just became a subtask of `parentTaskId`.
+  taskId: string;
+  projectId: string;
+  userId: string | null;
+  parentTaskId: string;
+};
+
+export type TaskLabeledEvent = {
+  taskId: string;
+  projectId: string;
+  userId: string | null;
+  labelName: string;
 };
 
 export type TaskDueDateChangedEvent = {
@@ -120,6 +139,8 @@ export type TaskEvent =
   | TaskCommentCreatedEvent
   | TaskDeletedEvent
   | TaskMovedEvent
+  | TaskParentLinkedEvent
+  | TaskLabeledEvent
   | TaskDueDateChangedEvent
   | TaskAssigneeChangedEvent
   | TaskUnassignedEvent;
@@ -165,6 +186,8 @@ export type IntegrationPlugin = {
   onTaskCommentCreated?: TaskEventHandler<TaskCommentCreatedEvent>;
   onTaskDeleted?: TaskEventHandler<TaskDeletedEvent>;
   onTaskMoved?: TaskEventHandler<TaskMovedEvent>;
+  onTaskParentLinked?: TaskEventHandler<TaskParentLinkedEvent>;
+  onTaskLabeled?: TaskEventHandler<TaskLabeledEvent>;
   onTaskDueDateChanged?: TaskEventHandler<TaskDueDateChangedEvent>;
   onTaskAssigneeChanged?: TaskEventHandler<TaskAssigneeChangedEvent>;
   onTaskUnassigned?: TaskEventHandler<TaskUnassignedEvent>;

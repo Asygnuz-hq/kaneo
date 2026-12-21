@@ -12,7 +12,9 @@ import type {
   TaskDeletedEvent,
   TaskDescriptionChangedEvent,
   TaskDueDateChangedEvent,
+  TaskLabeledEvent,
   TaskMovedEvent,
+  TaskParentLinkedEvent,
   TaskPriorityChangedEvent,
   TaskStatusChangedEvent,
   TaskTitleChangedEvent,
@@ -131,12 +133,17 @@ export function initializeEventSubscriptions(): void {
     userId: string;
     comment: string;
     projectId: string;
+    content?: string;
+    externalUserName?: string | null;
+    authorName?: string | null;
   }>("comment.created", async (data) => {
     await broadcastTaskCommentCreated({
       taskId: data.taskId,
       projectId: data.projectId,
       userId: data.userId,
       comment: data.comment,
+      content: data.content,
+      authorName: data.externalUserName ?? data.authorName ?? null,
     });
   });
 
@@ -174,6 +181,99 @@ export function initializeEventSubscriptions(): void {
       toProjectName: data.toProjectName,
       oldStatus: data.oldStatus,
       newStatus: data.newStatus,
+    });
+  });
+
+  // A subtask relation is created AFTER the child task exists, so
+  // "task.created" never carries its parent; this is the only signal.
+  subscribeToEvent<{
+    sourceTaskId: string;
+    targetTaskId: string;
+    relationType: string;
+    projectId: string;
+    userId: string | null;
+  }>("task-relation.created", async (data) => {
+    if (data.relationType !== "subtask") return;
+    await broadcastTaskParentLinked({
+      taskId: data.targetTaskId,
+      projectId: data.projectId,
+      userId: data.userId,
+      parentTaskId: data.sourceTaskId,
+    });
+  });
+
+  // A label added AFTER the task was created (the usual case) is the only
+  // signal that a task now belongs to one of the mirrored projects.
+  subscribeToEvent<{
+    taskId: string;
+    projectId: string;
+    userId: string | null;
+    name?: string;
+    labelName?: string;
+  }>("task.label_created", async (data) => {
+    const labelName = data.name ?? data.labelName;
+    if (!labelName) return;
+    await broadcastTaskLabeled({
+      taskId: data.taskId,
+      projectId: data.projectId,
+      userId: data.userId,
+      labelName,
+    });
+  });
+
+  // Picking a label that already exists in the workspace (the usual way in
+  // the UI) is a different event from creating a brand-new one.
+  subscribeToEvent<{
+    taskId: string;
+    projectId: string;
+    userId: string | null;
+    label?: { name?: string };
+  }>("task.label_assigned", async (data) => {
+    const labelName = data.label?.name;
+    if (!labelName) return;
+    await broadcastTaskLabeled({
+      taskId: data.taskId,
+      projectId: data.projectId,
+      userId: data.userId,
+      labelName,
+    });
+  });
+
+  // Swapping a mirrored task's origin label (e.g. Tecnología -> Comisiones)
+  // is two separate actions here -- unassign the old one, assign the new
+  // one -- in either order. Both removal paths reuse the same broadcast as
+  // an add: the receiver only reads the task's CURRENT full label set from
+  // the envelope, so whichever of the two actions happens last carries the
+  // final, correct list and is what actually moves the task in kaneo-mia.
+  subscribeToEvent<{
+    taskId: string;
+    projectId: string;
+    userId: string | null;
+    label?: { name?: string };
+  }>("task.label_unassigned", async (data) => {
+    const labelName = data.label?.name;
+    if (!labelName) return;
+    await broadcastTaskLabeled({
+      taskId: data.taskId,
+      projectId: data.projectId,
+      userId: data.userId,
+      labelName,
+    });
+  });
+
+  subscribeToEvent<{
+    taskId: string;
+    projectId: string;
+    userId: string | null;
+    label?: { name?: string };
+  }>("task.label_deleted", async (data) => {
+    const labelName = data.label?.name;
+    if (!labelName) return;
+    await broadcastTaskLabeled({
+      taskId: data.taskId,
+      projectId: data.projectId,
+      userId: data.userId,
+      labelName,
     });
   });
 
@@ -462,6 +562,50 @@ export async function broadcastTaskMoved(event: TaskMovedEvent): Promise<void> {
       await plugin.onTaskMoved(event, context);
     } catch (error) {
       console.error(`Plugin ${plugin.type} error on task.moved:`, error);
+    }
+  }
+}
+
+export async function broadcastTaskLabeled(
+  event: TaskLabeledEvent,
+): Promise<void> {
+  const integrations = await getActiveIntegrations(event.projectId);
+
+  for (const integration of integrations) {
+    const plugin = getPlugin(integration.type);
+    if (!plugin?.onTaskLabeled) continue;
+
+    const context = createContext(integration);
+
+    try {
+      await plugin.onTaskLabeled(event, context);
+    } catch (error) {
+      console.error(
+        `Plugin ${plugin.type} error on task.label_created:`,
+        error,
+      );
+    }
+  }
+}
+
+export async function broadcastTaskParentLinked(
+  event: TaskParentLinkedEvent,
+): Promise<void> {
+  const integrations = await getActiveIntegrations(event.projectId);
+
+  for (const integration of integrations) {
+    const plugin = getPlugin(integration.type);
+    if (!plugin?.onTaskParentLinked) continue;
+
+    const context = createContext(integration);
+
+    try {
+      await plugin.onTaskParentLinked(event, context);
+    } catch (error) {
+      console.error(
+        `Plugin ${plugin.type} error on task-relation.created:`,
+        error,
+      );
     }
   }
 }
