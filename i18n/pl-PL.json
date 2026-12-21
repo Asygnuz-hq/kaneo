@@ -653,7 +653,8 @@
 		"page": {
 			"settingsTitle": "Ustawienia",
 			"backToWorkspace": "Wróć do obszaru roboczego",
-			"settingsWorkspaceTab": "Obszar roboczy"
+			"settingsWorkspaceTab": "Obszar roboczy",
+			"projectMetrics": "Metrics"
 		},
 		"projectSettings": {
 			"projectLabel": "Projekt"
@@ -880,7 +881,8 @@
 			"projectStatus": {
 				"notStarted": "Nie rozpoczęto",
 				"complete": "Ukończony",
-				"inProgress": "W trakcie"
+				"inProgress": "W trakcie",
+				"overdue": "Overdue"
 			},
 			"noDueDate": "Brak terminu",
 			"reorderHandle": "Przestaw projekt",
@@ -891,6 +893,16 @@
 				"noAccessTitle": "You don't have access to this project",
 				"notFoundDescription": "This project doesn't exist or has been deleted.",
 				"notFoundTitle": "Project not found"
+			},
+			"portfolio": {
+				"activeProjects": "Active projects",
+				"avgProgress": "Average progress",
+				"complete": "Complete",
+				"distributionTitle": "Portfolio status",
+				"dueThisWeek": "Due this week",
+				"inProgress": "In progress",
+				"notStarted": "Not started",
+				"overdue": "Overdue"
 			}
 		},
 		"search": {
@@ -5573,6 +5585,73 @@
 		},
 		"permissions": {
 			"photos": "Kaneo używa Twoich zdjęć, aby dołączać obrazy do zadań i komentarzy oraz jako zdjęcie profilowe."
+		}
+	},
+	"metrics": {
+		"byPriority": "By priority",
+		"byStatus": "By status",
+		"completedTasks": "Completed",
+		"empty": "Nothing to show yet",
+		"loading": "Loading...",
+		"openOfTotal": "{{open}} open / {{total}} total",
+		"overdueTasks": "Overdue",
+		"pageTitle": "Metrics · {{name}}",
+		"totalTasks": "Total tasks",
+		"unassigned": "Unassigned",
+		"workload": "Workload",
+		"workloadDescription": "Open and total tasks per assignee, busiest first.",
+		"crossProjectDescription": "Open tasks per person, summed across every active project — busiest first.",
+		"crossProjectTitle": "Workload across the workspace",
+		"overdueCount_few": "{{count}} overdue",
+		"overdueCount_many": "{{count}} overdue",
+		"overdueCount_one": "{{count}} overdue",
+		"overdueCount_other": "{{count}} overdue",
+		"recentlyClosed": {
+			"andMore": "+{{count}} more",
+			"description": "Tasks closed in the last {{days}} days across the workspace.",
+			"empty": "Nothing closed in the last few days yet.",
+			"title_few": "{{count}} closed recently",
+			"title_many": "{{count}} closed recently",
+			"title_one": "{{count}} closed recently",
+			"title_other": "{{count}} closed recently"
+		},
+		"scheduleCompliance": {
+			"avgDeviation": "avg. days off schedule",
+			"description": "Closed, dated tasks compared against their estimated due date.",
+			"empty": "No closed tasks with a due date yet to measure.",
+			"onTime": "on time or early, of {{count}} measured",
+			"title": "Schedule compliance"
+		},
+		"upcomingWorkload": {
+			"description": "Open tasks due in the next {{days}} days, by assignee.",
+			"empty": "Nothing due in this window yet.",
+			"taskCount_few": "{{count}} tasks",
+			"taskCount_many": "{{count}} tasks",
+			"taskCount_one": "{{count}} task",
+			"taskCount_other": "{{count}} tasks",
+			"title": "Upcoming workload"
+		},
+		"forecast": {
+			"atRisk_few": "{{count}} won't fit",
+			"atRisk_many": "{{count}} won't fit",
+			"atRisk_one": "{{count}} won't fit",
+			"atRisk_other": "{{count}} won't fit",
+			"description": "Can the team take what is due in the next {{days}} days? Compares open and overdue tasks with how many each person closes per week.",
+			"detail": "{{upcoming}} due · {{overdue}} overdue · closes {{velocity}}/week",
+			"empty": "Nothing due in this window.",
+			"lowConfidence": "little history, rough estimate",
+			"reliability": "Dates are met {{percentage}}% of the time, {{days}} days off on average.",
+			"status": {
+				"idle": "Nothing due",
+				"noHistory": "No history",
+				"ok": "On track",
+				"overloaded": "Overloaded",
+				"tight": "Tight"
+			},
+			"summary": "{{demand}} to do vs about {{capacity}} at the current pace",
+			"team": "Whole team",
+			"title": "Capacity forecast",
+			"unassigned": "Unassigned: {{upcoming}} due, {{overdue}} overdue"
 		}
 	}
 }

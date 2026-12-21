@@ -92,7 +92,7 @@ async function importTasks(
         const taskNumber = await claimTaskNumber(projectId, tx);
         // Recheck the snapshot's column and retain it until the insert commits.
         const [column] = await tx
-          .select({ id: columnTable.id })
+          .select({ id: columnTable.id, isFinal: columnTable.isFinal })
           .from(columnTable)
           .where(
             and(
@@ -127,6 +127,7 @@ async function importTasks(
             title: taskData.title,
             status,
             columnId: column?.id ?? null,
+            completedAt: column?.isFinal ? new Date() : null,
             startDate: taskData.startDate ? new Date(taskData.startDate) : null,
             dueDate: taskData.dueDate ? new Date(taskData.dueDate) : null,
             description: taskData.description || "",

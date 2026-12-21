@@ -27,6 +27,7 @@ import {
   lockConfirmedColumn,
 } from "./lock-confirmed-column";
 import { getSubtaskParentProjects } from "../get-subtask-parent-projects";
+import { completedAtForColumn } from "../resolve-completed-at";
 import {
   assertValidPriority,
   assertValidTaskStatus,
@@ -199,6 +200,9 @@ async function bulkUpdateTasks({
             .set({
               status: value,
               columnId: destinations.get(projectId) ?? null,
+              completedAt: completedAtForColumn(
+                destinations.get(projectId) ?? null,
+              ),
             })
             .where(
               and(

@@ -8,15 +8,28 @@ import {
 } from "lucide-react";
 import type { TaskLayout } from "@/store/user-preferences";
 
-export type ProjectView = "board" | "list" | "backlog" | "calendar" | "gantt";
+export type ProjectView =
+  | "board"
+  | "list"
+  | "backlog"
+  | "calendar"
+  | "gantt"
+  | "metrics";
 
-export type ProjectRoute = "board" | "backlog" | "calendar" | "gantt";
+export type ProjectRoute =
+  | "board"
+  | "backlog"
+  | "calendar"
+  | "gantt"
+  | "metrics";
 
 export const PROJECT_ROUTE_PATHS = {
   board: "/dashboard/workspace/$workspaceId/project/$projectId/board",
   backlog: "/dashboard/workspace/$workspaceId/project/$projectId/backlog",
   calendar: "/dashboard/workspace/$workspaceId/project/$projectId/calendar",
   gantt: "/dashboard/workspace/$workspaceId/project/$projectId/gantt",
+  // ASYGNUZ: project metrics dashboard; a scope, not a task layout.
+  metrics: "/dashboard/workspace/$workspaceId/project/$projectId/metrics",
 } as const;
 
 export const PROJECT_VIEWS: ReadonlyArray<{
@@ -63,7 +76,7 @@ export function resolveProjectView(
 }
 
 export const TASK_LAYOUTS = PROJECT_VIEWS.filter(
-  (view) => view.id !== "backlog",
+  (view) => view.id !== "backlog" && view.id !== "metrics",
 );
 
 export function tasksViewFor(

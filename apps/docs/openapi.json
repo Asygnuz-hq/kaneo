@@ -4577,6 +4577,602 @@
           "id"
         ]
       },
+      "ProjectMetrics": {
+        "type": "object",
+        "properties": {
+          "totalTasks": {
+            "type": "number"
+          },
+          "completedTasks": {
+            "type": "number"
+          },
+          "overdueTasks": {
+            "type": "number"
+          },
+          "statusCounts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string"
+                },
+                "columnName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "count": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "status",
+                "columnName",
+                "count"
+              ]
+            }
+          },
+          "priorityCounts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "priority": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "priority",
+                "count"
+              ]
+            }
+          },
+          "workload": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "userName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "userImage": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "openCount": {
+                  "type": "number"
+                },
+                "totalCount": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "userId",
+                "userName",
+                "userImage",
+                "openCount",
+                "totalCount"
+              ]
+            }
+          }
+        },
+        "required": [
+          "totalTasks",
+          "completedTasks",
+          "overdueTasks",
+          "statusCounts",
+          "priorityCounts",
+          "workload"
+        ]
+      },
+      "WorkspaceMetrics": {
+        "type": "object",
+        "properties": {
+          "totalOpenTasks": {
+            "type": "number"
+          },
+          "totalOverdueTasks": {
+            "type": "number"
+          },
+          "workload": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "userName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "userImage": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "openCount": {
+                  "type": "number"
+                },
+                "totalCount": {
+                  "type": "number"
+                },
+                "overdueCount": {
+                  "type": "number"
+                },
+                "byProject": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "projectId": {
+                        "type": "string"
+                      },
+                      "projectName": {
+                        "type": "string"
+                      },
+                      "openCount": {
+                        "type": "number"
+                      },
+                      "totalCount": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "projectId",
+                      "projectName",
+                      "openCount",
+                      "totalCount"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "userId",
+                "userName",
+                "userImage",
+                "openCount",
+                "totalCount",
+                "overdueCount",
+                "byProject"
+              ]
+            }
+          }
+        },
+        "required": [
+          "totalOpenTasks",
+          "totalOverdueTasks",
+          "workload"
+        ]
+      },
+      "WorkspaceRecentlyClosed": {
+        "type": "object",
+        "properties": {
+          "totalCount": {
+            "type": "number"
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "number": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "projectId": {
+                  "type": "string"
+                },
+                "projectName": {
+                  "type": "string"
+                },
+                "closedAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "assigneeId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "assigneeName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "number",
+                "title",
+                "projectId",
+                "projectName",
+                "closedAt",
+                "assigneeId",
+                "assigneeName"
+              ]
+            }
+          }
+        },
+        "required": [
+          "totalCount",
+          "tasks"
+        ]
+      },
+      "WorkspaceUpcomingWorkload": {
+        "type": "object",
+        "properties": {
+          "windowDays": {
+            "type": "number"
+          },
+          "people": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "userName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "userImage": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "taskCount": {
+                  "type": "number"
+                },
+                "tasks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "number": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "projectId": {
+                        "type": "string"
+                      },
+                      "projectName": {
+                        "type": "string"
+                      },
+                      "dueDate": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "format": "date-time"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "number",
+                      "title",
+                      "projectId",
+                      "projectName",
+                      "dueDate"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "userId",
+                "userName",
+                "userImage",
+                "taskCount",
+                "tasks"
+              ]
+            }
+          }
+        },
+        "required": [
+          "windowDays",
+          "people"
+        ]
+      },
+      "WorkspaceForecast": {
+        "type": "object",
+        "properties": {
+          "windowDays": {
+            "type": "number"
+          },
+          "historyDays": {
+            "type": "number"
+          },
+          "team": {
+            "type": "object",
+            "properties": {
+              "closedInHistory": {
+                "type": "number",
+                "description": "Tasks closed during the history window."
+              },
+              "velocityPerWeek": {
+                "type": "number",
+                "description": "Average tasks closed per week over the history window."
+              },
+              "capacity": {
+                "type": "number",
+                "description": "Tasks expected to be closed within the projection window."
+              },
+              "upcoming": {
+                "type": "number",
+                "description": "Open tasks due within the projection window."
+              },
+              "overdue": {
+                "type": "number",
+                "description": "Open tasks already past their due date."
+              },
+              "demand": {
+                "type": "number",
+                "description": "upcoming + overdue: what has to be done in the window."
+              },
+              "utilization": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "demand / capacity. Null when there is no history to compare."
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "idle",
+                  "ok",
+                  "tight",
+                  "overloaded",
+                  "no-history"
+                ]
+              },
+              "atRisk": {
+                "type": "number",
+                "description": "Tasks that will not fit in the window at the current pace."
+              },
+              "confidence": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high"
+                ],
+                "description": "How much history the pace is based on."
+              }
+            },
+            "required": [
+              "closedInHistory",
+              "velocityPerWeek",
+              "capacity",
+              "upcoming",
+              "overdue",
+              "demand",
+              "utilization",
+              "status",
+              "atRisk",
+              "confidence"
+            ]
+          },
+          "people": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "closedInHistory": {
+                  "type": "number",
+                  "description": "Tasks closed during the history window."
+                },
+                "velocityPerWeek": {
+                  "type": "number",
+                  "description": "Average tasks closed per week over the history window."
+                },
+                "capacity": {
+                  "type": "number",
+                  "description": "Tasks expected to be closed within the projection window."
+                },
+                "upcoming": {
+                  "type": "number",
+                  "description": "Open tasks due within the projection window."
+                },
+                "overdue": {
+                  "type": "number",
+                  "description": "Open tasks already past their due date."
+                },
+                "demand": {
+                  "type": "number",
+                  "description": "upcoming + overdue: what has to be done in the window."
+                },
+                "utilization": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "demand / capacity. Null when there is no history to compare."
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "idle",
+                    "ok",
+                    "tight",
+                    "overloaded",
+                    "no-history"
+                  ]
+                },
+                "atRisk": {
+                  "type": "number",
+                  "description": "Tasks that will not fit in the window at the current pace."
+                },
+                "confidence": {
+                  "type": "string",
+                  "enum": [
+                    "low",
+                    "medium",
+                    "high"
+                  ],
+                  "description": "How much history the pace is based on."
+                },
+                "userId": {
+                  "type": "string"
+                },
+                "userName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "userImage": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "closedInHistory",
+                "velocityPerWeek",
+                "capacity",
+                "upcoming",
+                "overdue",
+                "demand",
+                "utilization",
+                "status",
+                "atRisk",
+                "confidence",
+                "userId",
+                "userName",
+                "userImage"
+              ]
+            }
+          },
+          "unassigned": {
+            "type": "object",
+            "properties": {
+              "upcoming": {
+                "type": "number"
+              },
+              "overdue": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "upcoming",
+              "overdue"
+            ]
+          },
+          "scheduleReliability": {
+            "type": "object",
+            "properties": {
+              "onTimePercentage": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "averageDeviationDays": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "onTimePercentage",
+              "averageDeviationDays"
+            ]
+          }
+        },
+        "required": [
+          "windowDays",
+          "historyDays",
+          "team",
+          "people",
+          "unassigned",
+          "scheduleReliability"
+        ]
+      },
+      "WorkspaceScheduleCompliance": {
+        "type": "object",
+        "properties": {
+          "totalMeasured": {
+            "type": "number",
+            "description": "Closed tasks that had a dueDate before closing — the only ones that can be measured for on-time delivery."
+          },
+          "onTimeCount": {
+            "type": "number"
+          },
+          "onTimePercentage": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Null until there is at least one measurable task."
+          },
+          "averageDeviationDays": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Average calendar days between dueDate and actual close. Positive = late on average, negative = early on average. Null until there is at least one measurable task."
+          }
+        },
+        "required": [
+          "totalMeasured",
+          "onTimeCount",
+          "onTimePercentage",
+          "averageDeviationDays"
+        ]
+      },
       "DocPage": {
         "type": "object",
         "properties": {
@@ -26278,6 +26874,376 @@
           },
           "403": {
             "description": "No workspace access, or missing project:update permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/project-metrics/{projectId}": {
+      "get": {
+        "operationId": "getProjectMetrics",
+        "tags": [
+          "Project Metrics"
+        ],
+        "summary": "Get project workload metrics",
+        "description": "Task counts by status and priority, overdue/completed totals, and per-assignee workload for a project.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The project's metrics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectMetrics"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown project, or its workspace could not be determined",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project's workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/project-metrics/workspace/{workspaceId}": {
+      "get": {
+        "operationId": "getWorkspaceWorkload",
+        "tags": [
+          "Project Metrics"
+        ],
+        "summary": "Get workspace-wide workload",
+        "description": "Per-assignee open/total/overdue task counts summed across every non-archived project in the workspace, each broken down by project — the portfolio-level view of who is overloaded across the whole operation, not just within one board.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "workspaceId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The workspace's cross-project workload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceMetrics"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/project-metrics/workspace/{workspaceId}/recently-closed": {
+      "get": {
+        "operationId": "getWorkspaceRecentlyClosed",
+        "tags": [
+          "Project Metrics"
+        ],
+        "summary": "Get recently closed tasks",
+        "description": "Tasks closed in the last N days (default 7) across every project in the workspace, newest first — the weekly 'what shipped' report.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "workspaceId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 365
+            },
+            "required": false,
+            "name": "days",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recently closed tasks in the workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceRecentlyClosed"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/project-metrics/workspace/{workspaceId}/upcoming-workload": {
+      "get": {
+        "operationId": "getWorkspaceUpcomingWorkload",
+        "tags": [
+          "Project Metrics"
+        ],
+        "summary": "Get upcoming workload projection",
+        "description": "Open tasks due within the next N days (default 30) across the workspace, grouped by assignee — for planning whether the team can handle what's coming.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "workspaceId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 365
+            },
+            "required": false,
+            "name": "days",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Upcoming workload projection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceUpcomingWorkload"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/project-metrics/workspace/{workspaceId}/forecast": {
+      "get": {
+        "operationId": "getWorkspaceForecast",
+        "tags": [
+          "Project Metrics"
+        ],
+        "summary": "Forecast whether the team can take the upcoming workload",
+        "description": "For each assignee: how many tasks they close per week (last 8 weeks) against the open tasks due in the next N days (default 30) plus what is already overdue, with a verdict (ok, tight, overloaded) and how many tasks will not fit at that pace. Based on task counts and dates only, not effort.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "workspaceId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 365
+            },
+            "required": false,
+            "name": "days",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Workload forecast",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceForecast"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/project-metrics/workspace/{workspaceId}/schedule-compliance": {
+      "get": {
+        "operationId": "getWorkspaceScheduleCompliance",
+        "tags": [
+          "Project Metrics"
+        ],
+        "summary": "Get schedule compliance",
+        "description": "Across every closed, dated task in the workspace: the percentage delivered on time or early, and the average deviation in days versus each task's dueDate.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "workspaceId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Workspace schedule compliance",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceScheduleCompliance"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the workspace",
             "content": {
               "application/json": {
                 "schema": {

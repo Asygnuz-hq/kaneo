@@ -3052,7 +3052,8 @@
 		"page": {
 			"settingsTitle": "设置",
 			"backToWorkspace": "返回工作区",
-			"settingsWorkspaceTab": "工作区"
+			"settingsWorkspaceTab": "工作区",
+			"projectMetrics": "Metrics"
 		},
 		"projectSettings": {
 			"projectLabel": "项目"
@@ -4097,7 +4098,8 @@
 			"projectStatus": {
 				"notStarted": "未开始",
 				"complete": "已完成",
-				"inProgress": "进行中"
+				"inProgress": "进行中",
+				"overdue": "Overdue"
 			},
 			"noDueDate": "无截止日期",
 			"reorderHandle": "重新排序项目",
@@ -4108,6 +4110,16 @@
 				"noAccessTitle": "你没有访问此项目的权限",
 				"notFoundDescription": "此项目不存在或已被删除。",
 				"notFoundTitle": "没有找到项目"
+			},
+			"portfolio": {
+				"activeProjects": "Active projects",
+				"avgProgress": "Average progress",
+				"complete": "Complete",
+				"distributionTitle": "Portfolio status",
+				"dueThisWeek": "Due this week",
+				"inProgress": "In progress",
+				"notStarted": "Not started",
+				"overdue": "Overdue"
 			}
 		},
 		"search": {
@@ -5389,6 +5401,61 @@
 		},
 		"permissions": {
 			"photos": "Kaneo 使用你的照片为任务和评论添加图片，以及设置你的头像。"
+		}
+	},
+	"metrics": {
+		"byPriority": "By priority",
+		"byStatus": "By status",
+		"completedTasks": "Completed",
+		"empty": "Nothing to show yet",
+		"loading": "Loading...",
+		"openOfTotal": "{{open}} open / {{total}} total",
+		"overdueTasks": "Overdue",
+		"pageTitle": "Metrics · {{name}}",
+		"totalTasks": "Total tasks",
+		"unassigned": "Unassigned",
+		"workload": "Workload",
+		"workloadDescription": "Open and total tasks per assignee, busiest first.",
+		"crossProjectDescription": "Open tasks per person, summed across every active project — busiest first.",
+		"crossProjectTitle": "Workload across the workspace",
+		"overdueCount_other": "{{count}} overdue",
+		"recentlyClosed": {
+			"andMore": "+{{count}} more",
+			"description": "Tasks closed in the last {{days}} days across the workspace.",
+			"empty": "Nothing closed in the last few days yet.",
+			"title_other": "{{count}} closed recently"
+		},
+		"scheduleCompliance": {
+			"avgDeviation": "avg. days off schedule",
+			"description": "Closed, dated tasks compared against their estimated due date.",
+			"empty": "No closed tasks with a due date yet to measure.",
+			"onTime": "on time or early, of {{count}} measured",
+			"title": "Schedule compliance"
+		},
+		"upcomingWorkload": {
+			"description": "Open tasks due in the next {{days}} days, by assignee.",
+			"empty": "Nothing due in this window yet.",
+			"taskCount_other": "{{count}} tasks",
+			"title": "Upcoming workload"
+		},
+		"forecast": {
+			"atRisk_other": "{{count}} won't fit",
+			"description": "Can the team take what is due in the next {{days}} days? Compares open and overdue tasks with how many each person closes per week.",
+			"detail": "{{upcoming}} due · {{overdue}} overdue · closes {{velocity}}/week",
+			"empty": "Nothing due in this window.",
+			"lowConfidence": "little history, rough estimate",
+			"reliability": "Dates are met {{percentage}}% of the time, {{days}} days off on average.",
+			"status": {
+				"idle": "Nothing due",
+				"noHistory": "No history",
+				"ok": "On track",
+				"overloaded": "Overloaded",
+				"tight": "Tight"
+			},
+			"summary": "{{demand}} to do vs about {{capacity}} at the current pace",
+			"team": "Whole team",
+			"title": "Capacity forecast",
+			"unassigned": "Unassigned: {{upcoming}} due, {{overdue}} overdue"
 		}
 	}
 }

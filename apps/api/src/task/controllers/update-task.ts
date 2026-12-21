@@ -12,6 +12,7 @@ import {
   getProjectWorkspaceId,
 } from "../../utils/assert-assignable-user";
 import { boardDescription, descriptionDeferred } from "../description-pages";
+import { completedAtForColumn } from "../resolve-completed-at";
 import { resolveTaskEditColumn } from "./resolve-task-edit-column";
 import { assertTaskPosition } from "./next-task-position";
 
@@ -114,6 +115,7 @@ async function updateTask(
         title,
         status,
         columnId,
+        completedAt: completedAtForColumn(columnId),
         startDate: startDate || null,
         dueDate: dueDate || null,
         projectId,

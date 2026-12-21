@@ -15,6 +15,7 @@ import { publishEvent } from "../../events";
 import { prepareGithubMove } from "../../plugins/github/services/detached-issue";
 import { assertProjectAccess } from "../../project-access/assert-project-access";
 import { filterUsersWithProjectAccess } from "../../project-access/filter-users-with-project-access";
+import { completedAtForColumn } from "../resolve-completed-at";
 import { claimTaskNumber } from "./claim-task-numbers";
 import { nextTaskPosition } from "./next-task-position";
 
@@ -153,6 +154,7 @@ async function moveTask({
         projectId: destinationProjectId,
         status: resolvedColumn.slug,
         columnId: resolvedColumn.id,
+        completedAt: completedAtForColumn(resolvedColumn.id),
         number: nextTaskNumber,
         position: nextPosition,
       })

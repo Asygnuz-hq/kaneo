@@ -4,6 +4,7 @@ import { withLockedTask } from "./with-locked-task";
 import { taskTable } from "../../database/schema";
 import { publishEvent } from "../../events";
 import { publishTaskMutation } from "./task-mutation-effects";
+import { completedAtForColumn } from "../resolve-completed-at";
 import { resolveTaskEditColumn } from "./resolve-task-edit-column";
 
 async function updateTaskStatus({
@@ -22,7 +23,7 @@ async function updateTaskStatus({
 
       const [updatedTask] = await tx
         .update(taskTable)
-        .set({ status, columnId })
+        .set({ status, columnId, completedAt: completedAtForColumn(columnId) })
         .where(eq(taskTable.id, id))
         .returning();
 
