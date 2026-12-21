@@ -66,6 +66,7 @@ async function createTask({
   recurrence,
   customFields,
   draftAssetIds,
+  issueType,
 }: {
   projectId: string;
   currentUserId: string;
@@ -79,9 +80,11 @@ async function createTask({
   recurrence?: TaskRecurrence;
   customFields?: CustomFieldInput[];
   draftAssetIds?: string[];
+  issueType?: string;
 }) {
   const resolvedStatus = status || "to-do";
   const resolvedPriority = priority || "no-priority";
+  const resolvedIssueType = issueType || "task";
   const normalizedCustomFields = deduplicateCustomFields(customFields);
 
   const normalizedUserId = userId?.trim() || undefined;
@@ -183,6 +186,7 @@ async function createTask({
         description: description || "",
         priority: resolvedPriority,
         recurrence: recurrence ?? null,
+        issueType: resolvedIssueType,
         number: taskNumber,
         position: nextPosition,
       })

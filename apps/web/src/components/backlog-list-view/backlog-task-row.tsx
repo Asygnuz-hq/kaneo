@@ -34,10 +34,12 @@ import { EASE_OUT_CSS } from "@/lib/motion";
 
 type BacklogTaskRowProps = {
   task: Task;
+  disableDragDrop?: boolean;
 };
 
 const BacklogTaskRow = memo(function BacklogTaskRow({
   task,
+  disableDragDrop = false,
 }: BacklogTaskRowProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -50,6 +52,7 @@ const BacklogTaskRow = memo(function BacklogTaskRow({
     isDragging,
   } = useSortable({
     id: task.id,
+    disabled: disableDragDrop,
     transition: { duration: 200, easing: EASE_OUT_CSS },
   });
 

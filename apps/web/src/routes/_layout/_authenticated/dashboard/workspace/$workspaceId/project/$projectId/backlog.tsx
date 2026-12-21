@@ -11,8 +11,10 @@ import { ActiveFiltersBar } from "@/components/project/task-filters/active-filte
 import { ProjectToolbar } from "@/components/project/toolbar/project-toolbar";
 import { TaskCount } from "@/components/project/toolbar/task-count";
 import { useProjectTaskView } from "@/components/project/toolbar/use-project-task-view";
+import CreateSprintModal from "@/components/shared/modals/create-sprint-modal";
 import CreateTaskModal from "@/components/shared/modals/create-task-modal";
 import TaskDetailsSheet from "@/components/task/task-details-sheet";
+import { useGetSprints } from "@/hooks/queries/sprint/use-get-sprints";
 import { useGetTasks } from "@/hooks/queries/task/use-get-tasks";
 import { useBoardSort } from "@/hooks/use-board-sort";
 import { sortTasks } from "@/lib/sort-tasks";
@@ -48,7 +50,9 @@ function RouteComponent() {
   const { project: storedProject, setProject } = useProjectStore();
   const project: ProjectWithTasks | undefined =
     storedProject?.id === projectId ? storedProject : data;
+  const { data: sprints = [] } = useGetSprints(projectId);
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
+  const [isSprintModalOpen, setIsSprintModalOpen] = useState(false);
   const { sort, setSort } = useBoardSort(projectId, "backlog");
   const view = useProjectTaskView({
     project,
@@ -94,6 +98,7 @@ function RouteComponent() {
             <BacklogToolbarActions
               key={projectId}
               onPlan={() => setIsTaskModalOpen(true)}
+              onCreateSprint={() => setIsSprintModalOpen(true)}
               project={project}
               refetch={retryBacklog}
             />
@@ -136,6 +141,7 @@ function RouteComponent() {
               key={projectId}
               project={sortedProject}
               disableDragDrop={!backlogLoaded || sort.field !== "position"}
+              sprints={sprints}
             />
           ) : backlogError ? (
             <BoardLoadError
@@ -160,6 +166,12 @@ function RouteComponent() {
           projectId={projectId}
           onClose={() => setIsTaskModalOpen(false)}
           status="planned"
+        />
+
+        <CreateSprintModal
+          open={isSprintModalOpen}
+          projectId={projectId}
+          onClose={() => setIsSprintModalOpen(false)}
         />
 
         <TaskDetailsSheet

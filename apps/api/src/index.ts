@@ -75,6 +75,7 @@ import { initializeScheduler } from "./scheduler";
 import { shutdownServer } from "./shutdown-server";
 import search from "./search";
 import slackIntegration from "./slack-integration";
+import sprint from "./sprint";
 import { getPrivateObject } from "./storage/s3";
 import tangledIntegration from "./tangled-integration";
 import { tangledWebhook } from "./tangled-integration/webhook";
@@ -817,6 +818,7 @@ export function createApp() {
   const billingApi = api.route("/billing", billing);
   const projectApi = api.route("/project", project);
   const calendarFeedApi = api.route("/calendar-feed", calendarFeed);
+  const sprintApi = api.route("/sprint", sprint);
   const taskApi = api.route("/task", task);
   const columnApi = api.route("/column", column);
   const activityApi = api.route("/activity", activity);
@@ -1014,6 +1016,7 @@ export function createApp() {
     searchApi,
     mattermostIntegrationApi,
     slackIntegrationApi,
+    sprintApi,
     taskApi,
     taskRelationApi,
     telegramIntegrationApi,
@@ -1156,6 +1159,7 @@ const {
   publicProjectApi,
   searchApi,
   slackIntegrationApi,
+  sprintApi,
   taskApi,
   taskRelationApi,
   telegramIntegrationApi,
@@ -1184,6 +1188,7 @@ export type AppType =
   | typeof configApi
   | typeof projectApi
   | typeof calendarFeedApi
+  | typeof sprintApi
   | typeof taskApi
   | typeof columnApi
   | typeof activityApi

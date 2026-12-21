@@ -30,6 +30,7 @@ import { useGetActiveWorkspaceUsers } from "@/hooks/queries/workspace-users/use-
 import { cn } from "@/lib/cn";
 import { isOwnDomEvent } from "@/lib/is-own-dom-event";
 import { isTaskCompleted } from "@/lib/due-date-status";
+import { getIssueTypeIcon } from "@/lib/task-type";
 import { toast } from "@/lib/toast";
 import useBulkSelectionStore from "@/store/bulk-selection";
 import useProjectStore from "@/store/project";
@@ -155,16 +156,19 @@ function TaskCardContent({
                     <CheckboxMark checked className="size-3.5 shrink-0" />
                   )}
                   {showTaskNumbers && (
-                    <span
-                      className={cn(
-                        "truncate font-mono text-[11px] leading-3.5",
-                        taskIsCompleted
-                          ? "text-board-id-done"
-                          : "text-board-id",
-                      )}
-                    >
-                      {projectSlug}-{task.number}
-                    </span>
+                    <>
+                      {getIssueTypeIcon(task.issueType)}
+                      <span
+                        className={cn(
+                          "truncate font-mono text-[11px] leading-3.5",
+                          taskIsCompleted
+                            ? "text-board-id-done"
+                            : "text-board-id",
+                        )}
+                      >
+                        {projectSlug}-{task.number}
+                      </span>
+                    </>
                   )}
                 </div>
                 {showAssignees && (

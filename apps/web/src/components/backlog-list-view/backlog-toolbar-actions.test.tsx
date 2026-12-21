@@ -63,6 +63,7 @@ function openMoveAll(
         project={board}
         refetch={refetch}
         onPlan={vi.fn()}
+        onCreateSprint={vi.fn()}
       />
     </TooltipProvider>,
   );

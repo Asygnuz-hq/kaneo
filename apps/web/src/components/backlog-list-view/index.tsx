@@ -23,19 +23,23 @@ import { useCollapsedSections } from "@/hooks/use-collapsed-sections";
 import { cn } from "@/lib/cn";
 import useBacklogBulkSelectionStore from "@/store/backlog-bulk-selection";
 import type { ProjectWithTasks } from "@/types/project";
+import type Sprint from "@/types/sprint";
 import BacklogBulkToolbar from "../bulk-selection/backlog-bulk-toolbar";
 import CreateTaskModal from "../shared/modals/create-task-modal";
 import BacklogSection from "./backlog-section";
 import { moveBacklogTask } from "./move-backlog-task";
+import SprintSection from "./sprint-section";
 
 type BacklogListViewProps = {
   project?: ProjectWithTasks;
   disableDragDrop?: boolean;
+  sprints?: Sprint[];
 };
 
 function BacklogListView({
   project,
   disableDragDrop = false,
+  sprints = [],
 }: BacklogListViewProps) {
   const { t } = useTranslation();
   const reduceMotion = useReducedMotion();
@@ -168,6 +172,17 @@ function BacklogListView({
 
   const plannedTasks = project.plannedTasks || [];
   const archivedTasks = project.archivedTasks || [];
+  // ASYGNUZ: sprint membership is independent of board status -- a task can
+  // be "in Sprint 1" while sitting in In Progress on the board. So a sprint's
+  // section needs every task with that sprintId, not just the planned ones.
+  const allTasks = [
+    ...(project.columns ?? []).flatMap((column) => column.tasks),
+    ...plannedTasks,
+    ...archivedTasks,
+  ];
+  // The "Backlog" section is the unplanned pile not already in a sprint.
+  const backlogTasks = plannedTasks.filter((task) => !task.sprintId);
+  const sortedSprints = [...sprints].sort((a, b) => a.position - b.position);
 
   const activeTask =
     project.plannedTasks.find((task) => task.id === activeId) ||
@@ -190,11 +205,19 @@ function BacklogListView({
     >
       <div className="w-full h-full overflow-auto bg-muted/20">
         <div className="divide-y divide-border/50">
+          {sortedSprints.map((sprint) => (
+            <SprintSection
+              key={sprint.id}
+              sprint={sprint}
+              tasks={allTasks.filter((task) => task.sprintId === sprint.id)}
+            />
+          ))}
+
           <BacklogSection
             sectionId="planned"
             title={t("tasks:backlog.sections.planned")}
             icon={Clock}
-            tasks={plannedTasks}
+            tasks={backlogTasks}
             isExpanded={isExpanded("planned")}
             showDropIndicator={activeId !== null && overColumnId === "planned"}
             onToggle={toggleSection}

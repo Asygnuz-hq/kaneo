@@ -75,6 +75,7 @@ import { getInitials } from "@/lib/get-initials";
 import { isComposing } from "@/lib/is-composing";
 import { resolveLabelColor } from "@/lib/label-color";
 import { getPriorityIcon } from "@/lib/priority";
+import { getIssueTypeIcon } from "@/lib/task-type";
 import { toast } from "@/lib/toast";
 import { useAutoGrowTextarea } from "@/hooks/use-auto-grow-textarea";
 import { stripLineBreaks } from "@/lib/strip-line-breaks";
@@ -92,6 +93,7 @@ type CreateTaskModalProps = {
 };
 
 type Priority = "no-priority" | "low" | "medium" | "high" | "urgent";
+type IssueType = "task" | "story" | "bug" | "epic";
 
 type LabelColor =
   | "gray"
@@ -128,6 +130,7 @@ function normalizeTask(
     number: task.number ?? null,
     description: task.description ?? null,
     priority: task.priority ?? null,
+    issueType: task.issueType ?? "task",
     startDate: task.startDate ?? null,
     dueDate: task.dueDate ?? null,
     position: task.position ?? 0,
@@ -245,6 +248,7 @@ function CreateTaskModalContent({
   // the full form on every keystroke interrupts composition on Android.
   const descriptionRef = useRef("");
   const [priority, setPriority] = useState<Priority>("no-priority");
+  const [issueType, setIssueType] = useState<IssueType>("task");
   const [assigneeId, setAssigneeId] = useState("");
   const [startDate, setStartDate] = useState<Date | undefined>(undefined);
   const [dueDate, setDueDate] = useState<Date | undefined>(undefined);
@@ -573,6 +577,7 @@ function CreateTaskModalContent({
           description,
           userId: selectedUser?.id ?? "",
           priority,
+          issueType,
           projectId: resolvedProjectId,
           startDate: startDate ? startDate.toISOString() : undefined,
           dueDate: dueDate ? dueDate.toISOString() : undefined,
@@ -625,6 +630,7 @@ function CreateTaskModalContent({
         setTitle("");
         descriptionRef.current = "";
         setPriority("no-priority");
+        setIssueType("task");
         setAssigneeId("");
         setStartDate(undefined);
         setDueDate(undefined);
@@ -673,6 +679,19 @@ function CreateTaskModalContent({
   const selectedPriority = priorityOptions.find((p) => p.value === priority);
 
   const statusLabel = getStatusDisplayLabel(taskStatus, initialColumn?.name);
+
+  const issueTypeOptions = useMemo(
+    () =>
+      (["task", "story", "bug", "epic"] as const).map((value) => ({
+        value,
+        label: t(`tasks:type.${value}`),
+      })),
+    [t],
+  );
+
+  const selectedIssueType = issueTypeOptions.find(
+    (option) => option.value === issueType,
+  );
   useEffect(() => {
     if (labelsOpen && labelsStep === "select" && searchInputRef.current) {
       setTimeout(() => searchInputRef.current?.focus(), 100);
@@ -937,6 +956,40 @@ function CreateTaskModalContent({
               </div>
 
               <Popover open={startDateOpen} onOpenChange={setStartDateOpen}>
+                <PopoverTrigger asChild>
+                  <button
+                    type="button"
+                    className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors border border-border hover:bg-accent/50 bg-accent/30 text-foreground"
+                  >
+                    {getIssueTypeIcon(issueType)}
+                    <span>
+                      {selectedIssueType
+                        ? selectedIssueType.label
+                        : t("common:modals.createTask.issueType")}
+                    </span>
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent className="w-48 p-1" align="start">
+                  <div className="space-y-1">
+                    {issueTypeOptions.map((option) => (
+                      <button
+                        key={option.value}
+                        type="button"
+                        className="w-full flex items-center gap-2 px-2 py-1.5 text-sm hover:bg-accent/50 text-left transition-colors h-8"
+                        onClick={() => setIssueType(option.value as IssueType)}
+                      >
+                        {getIssueTypeIcon(option.value)}
+                        <span className="text-sm">{option.label}</span>
+                        {issueType === option.value && (
+                          <Check className="ml-auto h-4 w-4" />
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                </PopoverContent>
+              </Popover>
+
+              <Popover>
                 <PopoverTrigger asChild>
                   <button
                     type="button"

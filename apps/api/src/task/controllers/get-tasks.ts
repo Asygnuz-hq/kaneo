@@ -44,6 +44,7 @@ export type GetTasksOptions = {
   page?: number;
   relatedPage?: number;
   priority?: string;
+  issueType?: string;
   sortBy?:
     | "createdAt"
     | "priority"
@@ -130,6 +131,10 @@ async function getTasksPage(
     conditions.push(eq(taskTable.priority, options.priority));
   }
 
+  if (options.issueType) {
+    conditions.push(eq(taskTable.issueType, options.issueType));
+  }
+
   if (options.assigneeId) {
     conditions.push(eq(taskTable.userId, options.assigneeId));
   }
@@ -208,6 +213,8 @@ async function getTasksPage(
     descriptionDeferred,
     status: taskTable.status,
     priority: taskTable.priority,
+    issueType: taskTable.issueType,
+    sprintId: taskTable.sprintId,
     startDate: taskTable.startDate,
     dueDate: taskTable.dueDate,
     recurrence: taskTable.recurrence,

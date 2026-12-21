@@ -13,6 +13,7 @@ import { SubtasksChip } from "@/components/task-chips/subtasks-chip";
 import { cn } from "@/lib/cn";
 import { getPriorityLabel } from "@/lib/i18n/domain";
 import { getPriorityIcon } from "@/lib/priority";
+import { getIssueTypeIcon } from "@/lib/task-type";
 import { useUserPreferencesStore } from "@/store/user-preferences";
 import type Task from "@/types/task";
 
@@ -55,6 +56,12 @@ export function TaskRowBody({
 
   return (
     <>
+      <span
+        className="flex shrink-0 items-center"
+        title={t(`tasks:type.${task.issueType || "task"}`)}
+      >
+        {getIssueTypeIcon(task.issueType)}
+      </span>
       {showPriority && (
         <TaskPriorityPopover task={task}>
           <button

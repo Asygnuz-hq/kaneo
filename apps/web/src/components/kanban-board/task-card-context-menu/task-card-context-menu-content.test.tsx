@@ -79,6 +79,14 @@ vi.mock("@tanstack/react-query", async (importOriginal) => ({
   useQueryClient: () => ({ getQueryData: () => [] }),
 }));
 
+vi.mock("@/hooks/queries/sprint/use-get-sprints", () => ({
+  useGetSprints: () => ({ data: [] }),
+}));
+
+vi.mock("@/hooks/mutations/task/use-update-task-sprint", () => ({
+  useUpdateTaskSprint: () => ({ mutateAsync: vi.fn() }),
+}));
+
 vi.mock("@/hooks/mutations/task/use-update-task", () => ({
   useUpdateTask: () => ({ mutateAsync: vi.fn() }),
 }));

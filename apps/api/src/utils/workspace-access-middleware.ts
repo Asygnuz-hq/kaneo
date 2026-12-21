@@ -16,7 +16,8 @@ type LookupResource =
   | "comment"
   | "column"
   | "workflowRule"
-  | "customField";
+  | "customField"
+  | "sprint";
 
 type WorkspaceIdSource =
   | { type: "query"; key: string }
@@ -46,6 +47,7 @@ const RESOURCE_NOT_FOUND: Record<LookupResource, string> = {
   column: "Column not found",
   workflowRule: "Workflow rule not found",
   customField: "Custom field not found",
+  sprint: "Sprint not found",
 };
 
 type WorkspaceAccessMiddlewareConfig = {
@@ -384,6 +386,22 @@ async function lookupScope(
       return field ?? null;
     }
 
+    case "sprint": {
+      const [sprint] = await db
+        .select({
+          workspaceId: schema.projectTable.workspaceId,
+          projectId: schema.projectTable.id,
+        })
+        .from(schema.sprintTable)
+        .innerJoin(
+          schema.projectTable,
+          eq(schema.sprintTable.projectId, schema.projectTable.id),
+        )
+        .where(eq(schema.sprintTable.id, id))
+        .limit(1);
+      return sprint ?? null;
+    }
+
     default:
       return null;
   }
@@ -482,6 +500,12 @@ export const workspaceAccess = {
   fromCustomField: (idKey = "id") =>
     workspaceAccessMiddleware({
       sources: [{ type: "lookup", resource: "customField", idKey }],
+    }),
+
+  // ASYGNUZ
+  fromSprint: (idKey = "id") =>
+    workspaceAccessMiddleware({
+      sources: [{ type: "lookup", resource: "sprint", idKey }],
     }),
 
   fromProjectId: (idKey = "projectId") =>

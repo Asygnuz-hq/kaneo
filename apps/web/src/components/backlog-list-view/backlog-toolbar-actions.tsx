@@ -1,4 +1,4 @@
-import { ArrowRight, Plus } from "lucide-react";
+import { ArrowRight, CalendarPlus, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { ConfirmDialog } from "@/components/settings/confirm-dialog";
 import { Button } from "@/components/ui/button";
@@ -11,15 +11,18 @@ import { type MoveAllProps, useMoveAllPlanned } from "./use-move-all-planned";
 
 type BacklogToolbarActionsProps = MoveAllProps & {
   onPlan: () => void;
+  onCreateSprint: () => void;
 };
 
 export function BacklogToolbarActions({
   onPlan,
+  onCreateSprint,
   project,
   refetch,
 }: BacklogToolbarActionsProps) {
   const { t } = useTranslation();
   const planLabel = t("tasks:backlog.plan");
+  const sprintLabel = t("tasks:sprint.create");
   const moveAllLabel = t("tasks:backlog.moveAllToBoardTooltip");
   const moveAll = useMoveAllPlanned({ project, refetch });
 
@@ -39,6 +42,21 @@ export function BacklogToolbarActions({
           <Plus />
         </TooltipTrigger>
         <TooltipContent>{planLabel}</TooltipContent>
+      </Tooltip>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={sprintLabel}
+              onClick={onCreateSprint}
+            />
+          }
+        >
+          <CalendarPlus />
+        </TooltipTrigger>
+        <TooltipContent>{sprintLabel}</TooltipContent>
       </Tooltip>
       <Tooltip>
         <TooltipTrigger

@@ -2,6 +2,7 @@ import { nullableResponseTimestamp, responseTimestamp, z } from "../openapi";
 import { taskRecurrenceSchema } from "./recurrence/schema";
 
 const priorityDescription = "One of: no-priority, low, medium, high, urgent.";
+const issueTypeDescription = "One of: task, story, bug, epic.";
 
 export const taskSchema = z
   .object({
@@ -27,6 +28,10 @@ export const taskSchema = z
       description: "The slug of the column the task sits in.",
     }),
     priority: z.string().openapi({ description: priorityDescription }),
+    issueType: z.string().openapi({ description: issueTypeDescription }),
+    sprintId: z.string().nullable().openapi({
+      description: "Null means the task sits in the backlog.",
+    }),
     startDate: nullableResponseTimestamp,
     dueDate: nullableResponseTimestamp,
     recurrence: z.union([taskRecurrenceSchema, z.null()]).optional(),
@@ -107,6 +112,10 @@ export const boardTaskSchema = z
     }),
     status: z.string(),
     priority: z.string().openapi({ description: priorityDescription }),
+    issueType: z.string().openapi({ description: issueTypeDescription }),
+    sprintId: z.string().nullable().openapi({
+      description: "Null means the task sits in the backlog.",
+    }),
     startDate: nullableResponseTimestamp,
     dueDate: nullableResponseTimestamp,
     recurrence: z.union([taskRecurrenceSchema, z.null()]),

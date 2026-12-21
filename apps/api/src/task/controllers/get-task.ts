@@ -29,6 +29,8 @@ async function getTask(taskId: string, board = false, userId?: string) {
       status: taskTable.status,
       columnId: taskTable.columnId,
       priority: taskTable.priority,
+      issueType: taskTable.issueType,
+      sprintId: taskTable.sprintId,
       startDate: taskTable.startDate,
       dueDate: taskTable.dueDate,
       recurrence: taskTable.recurrence,
