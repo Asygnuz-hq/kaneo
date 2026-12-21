@@ -32,4 +32,23 @@ describe("summarizeAssignees", () => {
     expect(summary).toMatchObject({ assigned: true, name: "Ana", extra: 2 });
     expect(summary.names).toEqual(["Ana", "Beto", "Cris"]);
   });
+
+  it("counts external contacts as assignees", () => {
+    const summary = summarizeAssignees(
+      task({
+        userId: null,
+        assignees: [{ id: "a", name: "Ana", image: null }],
+        externalAssignees: [{ id: "x", name: "Proveedor" }],
+      }),
+      legacy,
+    );
+    expect(summary).toMatchObject({ name: "Ana", extra: 1 });
+    expect(summary.names).toEqual(["Ana", "Proveedor"]);
+    expect(
+      summarizeAssignees(
+        task({ externalAssignees: [{ id: "x", name: "Proveedor" }] }),
+        legacy,
+      ),
+    ).toMatchObject({ assigned: true, name: "Proveedor", extra: 0 });
+  });
 });

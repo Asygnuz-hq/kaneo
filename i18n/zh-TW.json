@@ -3458,7 +3458,11 @@
 		"popover": {
 			"assignee": {
 				"unassigned": "未指派",
-				"updateError": "更新任務負責人失敗"
+				"updateError": "更新任務負責人失敗",
+				"addExternalContact": "Add external contact “{{name}}”",
+				"addExternalContactPlaceholder": "Add external contact…",
+				"createExternalContactError": "Failed to create external contact",
+				"externalContacts": "External contacts"
 			},
 			"status": {
 				"updateError": "更新任務狀態失敗"

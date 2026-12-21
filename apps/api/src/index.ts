@@ -46,6 +46,7 @@ import { waitForDatabase } from "./database/wait-for-database";
 import discordIntegration from "./discord-integration";
 import { eventContext } from "./events";
 import { serverRequests } from "./server-requests";
+import externalContact from "./external-contact";
 import externalLink from "./external-link";
 import genericWebhookIntegration from "./generic-webhook-integration";
 import giteaIntegration, { handleGiteaWebhookRoute } from "./gitea-integration";
@@ -876,6 +877,7 @@ export function createApp() {
   );
   const taskRelationApi = api.route("/task-relation", taskRelation);
   const externalLinkApi = api.route("/external-link", externalLink);
+  const externalContactApi = api.route("/external-contact", externalContact);
   const workflowRuleApi = api.route("/workflow-rule", workflowRule);
   const invitationApi = api.route("/invitation", invitation);
   const workspaceApi = api.route("/workspace", workspace);
@@ -998,6 +1000,7 @@ export function createApp() {
     configApi,
     discordIntegrationApi,
     externalLinkApi,
+    externalContactApi,
     genericWebhookIntegrationApi,
     integrationSyncApi,
     githubIntegrationApi,
@@ -1141,6 +1144,7 @@ const {
   configApi,
   discordIntegrationApi,
   externalLinkApi,
+  externalContactApi,
   genericWebhookIntegrationApi,
   integrationSyncApi,
   githubIntegrationApi,
@@ -1211,6 +1215,7 @@ export type AppType =
   | typeof telegramIntegrationApi
   | typeof taskRelationApi
   | typeof externalLinkApi
+  | typeof externalContactApi
   | typeof workflowRuleApi
   | typeof invitationApi
   | typeof workspaceApi

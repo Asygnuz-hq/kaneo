@@ -3512,7 +3512,11 @@
 		"popover": {
 			"assignee": {
 				"unassigned": "Təyin olunmayıb",
-				"updateError": "Tapşırığın icraçısını yeniləmək alınmadı"
+				"updateError": "Tapşırığın icraçısını yeniləmək alınmadı",
+				"addExternalContact": "Add external contact “{{name}}”",
+				"addExternalContactPlaceholder": "Add external contact…",
+				"createExternalContactError": "Failed to create external contact",
+				"externalContacts": "External contacts"
 			},
 			"status": {
 				"updateError": "Tapşırığın vəziyyətini yeniləmək alınmadı"

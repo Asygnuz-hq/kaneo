@@ -3458,7 +3458,11 @@
 		"popover": {
 			"assignee": {
 				"unassigned": "Belum ditugaskan",
-				"updateError": "Gagal memperbarui penanggung jawab tugas"
+				"updateError": "Gagal memperbarui penanggung jawab tugas",
+				"addExternalContact": "Add external contact “{{name}}”",
+				"addExternalContactPlaceholder": "Add external contact…",
+				"createExternalContactError": "Failed to create external contact",
+				"externalContacts": "External contacts"
 			},
 			"status": {
 				"updateError": "Gagal memperbarui status tugas"

@@ -3499,7 +3499,11 @@
 		"popover": {
 			"assignee": {
 				"unassigned": "Unassigned",
-				"updateError": "Failed to update task assignee"
+				"updateError": "Failed to update task assignee",
+				"externalContacts": "External contacts",
+				"addExternalContactPlaceholder": "Add external contact…",
+				"createExternalContactError": "Failed to create external contact",
+				"addExternalContact": "Add external contact “{{name}}”"
 			},
 			"status": {
 				"updateError": "Failed to update task status"

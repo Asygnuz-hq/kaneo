@@ -17,10 +17,12 @@ import { HTTPException } from "hono/http-exception";
 import { publicExternalLink } from "../../project/controllers/public-external-link";
 import {
   columnTable,
+  externalContactTable,
   externalLinkTable,
   labelTable,
   projectTable,
   taskAssigneeTable,
+  taskExternalAssigneeTable,
   taskTable,
   taskRelationTable,
   userTable,
@@ -310,6 +312,36 @@ async function getTasksPage(
     ]);
   }
 
+  const externalAssigneesData =
+    taskIds.length > 0
+      ? await db
+          .select({
+            taskId: taskExternalAssigneeTable.taskId,
+            id: externalContactTable.id,
+            name: externalContactTable.name,
+          })
+          .from(taskExternalAssigneeTable)
+          .innerJoin(
+            externalContactTable,
+            eq(
+              taskExternalAssigneeTable.externalContactId,
+              externalContactTable.id,
+            ),
+          )
+          .where(inArray(taskExternalAssigneeTable.taskId, taskIds))
+      : [];
+
+  const taskExternalAssigneesMap = new Map<
+    string,
+    Array<{ id: string; name: string }>
+  >();
+  for (const { taskId, ...contact } of externalAssigneesData) {
+    taskExternalAssigneesMap.set(taskId, [
+      ...(taskExternalAssigneesMap.get(taskId) ?? []),
+      contact,
+    ]);
+  }
+
   const taskLabelsMap = new Map<
     string,
     Array<{ id: string; name: string; color: string }>
@@ -486,6 +518,7 @@ async function getTasksPage(
     ...task,
     subtaskCounts: subtaskCounts.get(task.id) ?? { completed: 0, total: 0 },
     assignees: taskAssigneesMap.get(task.id) ?? [],
+    externalAssignees: taskExternalAssigneesMap.get(task.id) ?? [],
     labels: taskLabelsMap.get(task.id) ?? [],
     externalLinks: taskExternalLinksMap.get(task.id) ?? [],
   });

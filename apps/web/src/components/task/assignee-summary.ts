@@ -5,11 +5,18 @@ type Person = {
   image: string | null | undefined;
 };
 
-// ASYGNUZ: a task can have several assignees (task.assignees); the legacy
-// single assignee (task.userId) is the fallback while the list is empty.
+// ASYGNUZ: a task can have several assignees (task.assignees) plus external
+// contacts without an account (task.externalAssignees); the legacy single
+// assignee (task.userId) is the fallback while both lists are empty.
 export function summarizeAssignees(task: Task, legacy: Person) {
-  const list = task.assignees ?? [];
-  if (list.length === 0) {
+  const people: Person[] = [
+    ...(task.assignees ?? []),
+    ...(task.externalAssignees ?? []).map(({ name }) => ({
+      name,
+      image: null,
+    })),
+  ];
+  if (people.length === 0) {
     return {
       assigned: Boolean(task.userId),
       name: legacy.name,
@@ -20,9 +27,9 @@ export function summarizeAssignees(task: Task, legacy: Person) {
   }
   return {
     assigned: true,
-    name: list[0].name,
-    image: list[0].image,
-    extra: list.length - 1,
-    names: list.flatMap((assignee) => (assignee.name ? [assignee.name] : [])),
+    name: people[0].name,
+    image: people[0].image,
+    extra: people.length - 1,
+    names: people.flatMap(({ name }) => (name ? [name] : [])),
   };
 }

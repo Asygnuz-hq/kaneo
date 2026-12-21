@@ -17,7 +17,8 @@ type LookupResource =
   | "column"
   | "workflowRule"
   | "customField"
-  | "sprint";
+  | "sprint"
+  | "externalContact";
 
 type WorkspaceIdSource =
   | { type: "query"; key: string }
@@ -48,6 +49,7 @@ const RESOURCE_NOT_FOUND: Record<LookupResource, string> = {
   workflowRule: "Workflow rule not found",
   customField: "Custom field not found",
   sprint: "Sprint not found",
+  externalContact: "External contact not found",
 };
 
 type WorkspaceAccessMiddlewareConfig = {
@@ -402,6 +404,18 @@ async function lookupScope(
       return sprint ?? null;
     }
 
+    // ASYGNUZ: workspace-scoped, not tied to a single project.
+    case "externalContact": {
+      const [externalContact] = await db
+        .select({ workspaceId: schema.externalContactTable.workspaceId })
+        .from(schema.externalContactTable)
+        .where(eq(schema.externalContactTable.id, id))
+        .limit(1);
+      return externalContact?.workspaceId
+        ? { workspaceId: externalContact.workspaceId, projectId: null }
+        : null;
+    }
+
     default:
       return null;
   }
@@ -500,6 +514,14 @@ export const workspaceAccess = {
   fromCustomField: (idKey = "id") =>
     workspaceAccessMiddleware({
       sources: [{ type: "lookup", resource: "customField", idKey }],
+    }),
+
+  fromExternalContact: (idKey = "id") =>
+    workspaceAccessMiddleware({
+      sources: [
+        { type: "lookup", resource: "externalContact", idKey },
+        { type: "query", key: "workspaceId" },
+      ],
     }),
 
   // ASYGNUZ

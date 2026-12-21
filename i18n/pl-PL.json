@@ -4013,7 +4013,11 @@
 		"popover": {
 			"assignee": {
 				"unassigned": "Nieprzypisane",
-				"updateError": "Nie udało się zmienić osoby przypisanej do zadania"
+				"updateError": "Nie udało się zmienić osoby przypisanej do zadania",
+				"addExternalContact": "Add external contact “{{name}}”",
+				"addExternalContactPlaceholder": "Add external contact…",
+				"createExternalContactError": "Failed to create external contact",
+				"externalContacts": "External contacts"
 			},
 			"dueDate": {
 				"clear": "Wyczyść datę",

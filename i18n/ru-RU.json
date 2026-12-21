@@ -3628,7 +3628,11 @@
 		"popover": {
 			"assignee": {
 				"unassigned": "Не назначено",
-				"updateError": "Не удалось обновить исполнителя задачи"
+				"updateError": "Не удалось обновить исполнителя задачи",
+				"addExternalContact": "Add external contact “{{name}}”",
+				"addExternalContactPlaceholder": "Add external contact…",
+				"createExternalContactError": "Failed to create external contact",
+				"externalContacts": "External contacts"
 			},
 			"status": {
 				"updateError": "Не удалось обновить статус задачи"

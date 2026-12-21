@@ -3512,7 +3512,11 @@
 		"popover": {
 			"assignee": {
 				"unassigned": "Χωρίς ανάθεση",
-				"updateError": "Αποτυχία ενημέρωσης ανάθεσης εργασίας"
+				"updateError": "Αποτυχία ενημέρωσης ανάθεσης εργασίας",
+				"addExternalContact": "Add external contact “{{name}}”",
+				"addExternalContactPlaceholder": "Add external contact…",
+				"createExternalContactError": "Failed to create external contact",
+				"externalContacts": "External contacts"
 			},
 			"status": {
 				"updateError": "Αποτυχία ενημέρωσης κατάστασης εργασίας"

@@ -35,6 +35,11 @@ export const taskAssigneeParam = z.object({
   userId: z.string(),
 });
 
+export const taskExternalAssigneeParam = z.object({
+  id: z.string(),
+  externalContactId: z.string(),
+});
+
 export const projectIdParam = z.object({ projectId: z.string() });
 
 export const assignedTasksQuery = z.object({
