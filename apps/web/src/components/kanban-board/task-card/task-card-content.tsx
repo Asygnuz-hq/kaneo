@@ -1,4 +1,4 @@
-import { Trash2Icon } from "lucide-react";
+import { Ban, Trash2Icon } from "lucide-react";
 import { memo, type TouchEvent, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { TaskPullRequests } from "@/components/task/task-pull-requests";
@@ -201,6 +201,17 @@ function TaskCardContent({
 
             {!taskIsCompleted && (
               <div className="mt-2.5 flex flex-wrap items-center gap-1 empty:hidden">
+                {task.isBlocked && (
+                  <span
+                    className={cn(
+                      taskChipClass,
+                      "border-destructive-foreground/40 bg-destructive-foreground/10 text-destructive-foreground",
+                    )}
+                  >
+                    <Ban className="size-3" />
+                    {t("tasks:properties.blockedBadge")}
+                  </span>
+                )}
                 {showPriority && hasPriority && <PriorityChip task={task} />}
                 {showDueDates && <DueDateChip task={task} />}
                 <TaskRecurrenceBadge task={task} />

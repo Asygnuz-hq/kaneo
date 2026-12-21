@@ -3545,7 +3545,12 @@
 			"startDate": "Date de début",
 			"noDate": "Pas de date",
 			"dates": "Dates",
-			"project": "Projet"
+			"project": "Projet",
+			"blocked": "Blocked",
+			"blockedBadge": "Blocked",
+			"blockedError": "Failed to update the blocked flag",
+			"blockedHint": "Mark as blocked -- the task keeps its column but shows a red badge",
+			"unblock": "Unblock"
 		},
 		"move": {
 			"title": "Déplacer la tâche",

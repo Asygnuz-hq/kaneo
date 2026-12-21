@@ -4121,7 +4121,12 @@
 			"startDate": "Data rozpoczęcia",
 			"title": "Właściwości",
 			"dates": "Daty",
-			"project": "Projekt"
+			"project": "Projekt",
+			"blocked": "Blocked",
+			"blockedBadge": "Blocked",
+			"blockedError": "Failed to update the blocked flag",
+			"blockedHint": "Mark as blocked -- the task keeps its column but shows a red badge",
+			"unblock": "Unblock"
 		},
 		"relations": {
 			"blocks": "Blokuje",

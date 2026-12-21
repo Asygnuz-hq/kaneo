@@ -3599,7 +3599,12 @@
 			"startDate": "Дата початку",
 			"noDate": "Немає дати",
 			"dates": "Дати",
-			"project": "Проєкт"
+			"project": "Проєкт",
+			"blocked": "Blocked",
+			"blockedBadge": "Blocked",
+			"blockedError": "Failed to update the blocked flag",
+			"blockedHint": "Mark as blocked -- the task keeps its column but shows a red badge",
+			"unblock": "Unblock"
 		},
 		"move": {
 			"title": "Перемістити завдання",

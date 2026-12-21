@@ -3478,7 +3478,12 @@
 			"startDate": "Start date",
 			"noDate": "No date",
 			"dates": "Dates",
-			"project": "Project"
+			"project": "Project",
+			"blocked": "Blocked",
+			"unblock": "Unblock",
+			"blockedHint": "Mark as blocked -- the task keeps its column but shows a red badge",
+			"blockedError": "Failed to update the blocked flag",
+			"blockedBadge": "Blocked"
 		},
 		"move": {
 			"title": "Move task",

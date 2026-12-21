@@ -6,6 +6,7 @@ import { cn } from "@/lib/cn";
 import { formatDateShort } from "@/lib/format";
 import { getPriorityLabel } from "@/lib/i18n/domain";
 import { getPriorityIcon } from "@/lib/priority";
+import { TaskBlockedToggle } from "../task-blocked-toggle";
 import { TaskCustomFieldRows } from "../custom-fields/task-custom-field-rows";
 import TaskAssigneePopover from "../task-assignee-popover";
 import TaskDueDatePopover from "../task-due-date-popover";
@@ -78,6 +79,10 @@ export function PropertiesRail({
             </PropertyValue>
           </TaskPriorityPopover>
         </PropertyRow>
+
+        <div className="pl-1">
+          <TaskBlockedToggle task={task} />
+        </div>
 
         <PropertyRow label={t("tasks:assignee.label")}>
           <TaskAssigneePopover task={task} workspaceId={workspaceId}>

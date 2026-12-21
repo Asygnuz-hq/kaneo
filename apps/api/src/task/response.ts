@@ -39,6 +39,10 @@ export const taskSchema = z
     startDate: nullableResponseTimestamp,
     dueDate: nullableResponseTimestamp,
     recurrence: z.union([taskRecurrenceSchema, z.null()]).optional(),
+    isBlocked: z.boolean().optional().openapi({
+      description:
+        "ASYGNUZ: the task is blocked, waiting on something external.",
+    }),
     spec: z.unknown().nullable().openapi({ description: specDescription }),
     executedPct: z
       .number()
@@ -129,6 +133,10 @@ export const boardTaskSchema = z
     startDate: nullableResponseTimestamp,
     dueDate: nullableResponseTimestamp,
     recurrence: z.union([taskRecurrenceSchema, z.null()]),
+    isBlocked: z.boolean().optional().openapi({
+      description:
+        "ASYGNUZ: the task is blocked, waiting on something external.",
+    }),
     position: z.number().nullable(),
     createdAt: responseTimestamp,
     userId: z.string().nullable(),

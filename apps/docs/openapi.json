@@ -263,6 +263,10 @@
               }
             ]
           },
+          "isBlocked": {
+            "type": "boolean",
+            "description": "ASYGNUZ: the task is blocked, waiting on something external."
+          },
           "position": {
             "type": [
               "number",
@@ -1567,6 +1571,10 @@
                 "type": "null"
               }
             ]
+          },
+          "isBlocked": {
+            "type": "boolean",
+            "description": "ASYGNUZ: the task is blocked, waiting on something external."
           },
           "spec": {
             "description": "Structured payload for 'requirement' / 'story' tasks; null otherwise."
@@ -15188,6 +15196,89 @@
           },
           "404": {
             "description": "Task not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/task/blocked/{id}": {
+      "put": {
+        "operationId": "updateTaskBlocked",
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "Update task blocked flag",
+        "description": "Mark or unmark a task as blocked. The task keeps its column; only its appearance changes.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "isBlocked": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "isBlocked"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated task",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Task"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No workspace access, or missing task:update permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown task",
             "content": {
               "application/json": {
                 "schema": {

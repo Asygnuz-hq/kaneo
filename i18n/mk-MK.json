@@ -3491,7 +3491,12 @@
 			"startDate": "Почетен датум",
 			"noDate": "Без датум",
 			"dates": "Датуми",
-			"project": "Проект"
+			"project": "Проект",
+			"blocked": "Blocked",
+			"blockedBadge": "Blocked",
+			"blockedError": "Failed to update the blocked flag",
+			"blockedHint": "Mark as blocked -- the task keeps its column but shows a red badge",
+			"unblock": "Unblock"
 		},
 		"move": {
 			"title": "Премести задача",

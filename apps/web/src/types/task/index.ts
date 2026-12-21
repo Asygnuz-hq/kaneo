@@ -70,6 +70,8 @@ type Task = {
   startDate: string | null;
   dueDate: string | null;
   recurrence?: TaskRecurrence | null;
+  // ASYGNUZ: the task is blocked, waiting on something external.
+  isBlocked?: boolean;
   position: number | null;
   createdAt: string;
   updatedAt?: string;

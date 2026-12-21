@@ -3437,7 +3437,12 @@
 			"startDate": "開始日期",
 			"noDate": "無日期",
 			"dates": "日期",
-			"project": "專案"
+			"project": "專案",
+			"blocked": "Blocked",
+			"blockedBadge": "Blocked",
+			"blockedError": "Failed to update the blocked flag",
+			"blockedHint": "Mark as blocked -- the task keeps its column but shows a red badge",
+			"unblock": "Unblock"
 		},
 		"move": {
 			"title": "移動任務",

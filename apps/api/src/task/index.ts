@@ -61,6 +61,7 @@ import {
 } from "./controllers/require-task-permission";
 import updateTask from "./controllers/update-task";
 import updateTaskAssignee from "./controllers/update-task-assignee";
+import updateTaskBlocked from "./controllers/update-task-blocked";
 import updateTaskDescription from "./controllers/update-task-description";
 import updateTaskDueDate from "./controllers/update-task-due-date";
 import updateTaskPriority from "./controllers/update-task-priority";
@@ -112,6 +113,7 @@ import {
   ticketIdParam,
   ticketIdQuery,
   updateAssigneeBody,
+  updateBlockedBody,
   updateDescriptionBody,
   updateDueDateBody,
   updatePriorityBody,
@@ -648,6 +650,35 @@ const updateTaskPriorityRoute = createRoute({
       "No access to the project, or missing task:update permission",
     ),
     404: errorResponse("Task not found"),
+  },
+});
+
+// ASYGNUZ: marca/desmarca una tarea como bloqueada.
+const updateTaskBlockedRoute = createRoute({
+  method: "put",
+  operationId: "updateTaskBlocked",
+  path: "/blocked/{id}",
+  tags: ["Tasks"],
+  summary: "Update task blocked flag",
+  description:
+    "Mark or unmark a task as blocked. The task keeps its column; only its appearance changes.",
+  middleware: [
+    workspaceAccess.fromTask(),
+    requireWorkspacePermission({ task: ["update"] }),
+  ] as const,
+  request: {
+    params: taskParam,
+    body: {
+      required: true,
+      content: { "application/json": { schema: updateBlockedBody } },
+    },
+  },
+  responses: {
+    200: jsonResponse("The updated task", taskSchema),
+    403: errorResponse(
+      "No workspace access, or missing task:update permission",
+    ),
+    404: errorResponse("Unknown task"),
   },
 });
 
@@ -1264,6 +1295,18 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
     const currentUserId = c.get("userId");
 
     const task = await updateTaskPriority({ id, priority, currentUserId });
+
+    return c.json(task, 200);
+  })
+  .openapi(updateTaskBlockedRoute, async (c) => {
+    const { id } = c.req.valid("param");
+    const { isBlocked } = c.req.valid("json");
+
+    const task = await updateTaskBlocked({
+      id,
+      isBlocked,
+      currentUserId: c.get("userId"),
+    });
 
     return c.json(task, 200);
   })
