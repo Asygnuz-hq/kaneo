@@ -26,6 +26,8 @@ import {
   MAX_LOGOUT_REQUEST_BYTES,
   noStore,
 } from "./backchannel-logout";
+import automation from "./automation";
+import { initializeAutomationEngine } from "./automation/engine";
 import billing from "./billing";
 import calendarFeed, { publicCalendarFeed } from "./calendar-feed";
 import column from "./column";
@@ -887,6 +889,7 @@ export function createApp() {
   const externalLinkApi = api.route("/external-link", externalLink);
   const externalContactApi = api.route("/external-contact", externalContact);
   const workflowRuleApi = api.route("/workflow-rule", workflowRule);
+  const automationApi = api.route("/automation", automation);
   const invitationApi = api.route("/invitation", invitation);
   const workspaceApi = api.route("/workspace", workspace);
   const customFieldApi = api.route("/custom-field", customField);
@@ -1039,6 +1042,7 @@ export function createApp() {
     userApi,
     adminApi,
     workflowRuleApi,
+    automationApi,
     workspaceApi,
     customFieldApi,
     importApi,
@@ -1079,6 +1083,7 @@ export async function runStartupTasks() {
   await seedDefaultWorkspaceRoles();
 
   initializePlugins();
+  initializeAutomationEngine();
   initializeScheduler();
   await initializeWebSocketAdapter();
 }
@@ -1187,6 +1192,7 @@ const {
   userApi,
   adminApi,
   workflowRuleApi,
+  automationApi,
   workspaceApi,
   customFieldApi,
   importApi,
@@ -1237,6 +1243,7 @@ export type AppType =
   | typeof externalLinkApi
   | typeof externalContactApi
   | typeof workflowRuleApi
+  | typeof automationApi
   | typeof invitationApi
   | typeof workspaceApi
   | typeof customFieldApi
