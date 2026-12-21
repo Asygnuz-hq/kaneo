@@ -6,6 +6,7 @@ import {
   createRoute,
   errorResponse,
   jsonResponse,
+  z,
 } from "../openapi";
 import { requireWorkspacePermission } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
@@ -14,10 +15,12 @@ import createComment from "./controllers/create-comment";
 import deleteComment from "./controllers/delete-comment";
 import getActivities from "./controllers/get-activities";
 import getWorkspaceActivities from "./controllers/get-workspace-activities";
+import toggleReaction from "./controllers/toggle-reaction";
 import updateComment from "./controllers/update-comment";
 import type { ExternalActor } from "./external-actor";
 import {
   activityListSchema,
+  activityReactionSchema,
   activitySchema,
   workspaceActivityListSchema,
 } from "./response";
@@ -27,6 +30,7 @@ import {
   createCommentBody,
   deleteCommentBody,
   taskIdParam,
+  toggleReactionBody,
   updateCommentBody,
   workspaceIdParam,
 } from "./schema";
@@ -186,6 +190,37 @@ const deleteCommentRoute = createRoute({
   },
 });
 
+const toggleReactionRoute = createRoute({
+  method: "post",
+  operationId: "toggleReaction",
+  path: "/reaction",
+  tags: ["Activity"],
+  summary: "Toggle reaction",
+  description:
+    "React to a comment with an emoji, or remove your own reaction if you already reacted with that same emoji. Returns the comment's full reaction summary.",
+  middleware: [
+    workspaceAccess.fromActivity("activityId"),
+    requireWorkspacePermission({ task: ["update"] }),
+  ] as const,
+  request: {
+    body: {
+      required: true,
+      content: { "application/json": { schema: toggleReactionBody } },
+    },
+  },
+  responses: {
+    200: jsonResponse(
+      "The comment's updated reactions",
+      z.array(activityReactionSchema),
+    ),
+    400: errorResponse("Invalid body, or unknown activity"),
+    403: errorResponse(
+      "No workspace access, or missing task:update permission",
+    ),
+    404: errorResponse("Activity not found"),
+  },
+});
+
 const activity = apiRouter<BaseVariables & { workspaceId: string }>()
   .openapi(getWorkspaceActivitiesRoute, async (c) =>
     c.json(
@@ -248,7 +283,14 @@ const activity = apiRouter<BaseVariables & { workspaceId: string }>()
       ),
       200,
     ),
-  );
+  )
+  .openapi(toggleReactionRoute, async (c) => {
+    const { activityId, emoji } = c.req.valid("json");
+    return c.json(
+      await toggleReaction(c.get("userId"), activityId, emoji),
+      200,
+    );
+  });
 
 subscribeToEvent<{
   taskId: string;

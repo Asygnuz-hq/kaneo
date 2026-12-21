@@ -3325,7 +3325,10 @@
 			},
 			"importedFrom": "Imported from {{source}}",
 			"importedBy": "Imported by {{name}}",
-			"commentedOnForge": "ha commentato su {{forge}}"
+			"commentedOnForge": "ha commentato su {{forge}}",
+			"reactions": {
+				"addReaction": "Add reaction"
+			}
 		},
 		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
 	},

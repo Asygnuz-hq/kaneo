@@ -27,6 +27,7 @@ type ActivityItem = {
   externalUserAvatar?: string | null;
   externalSource?: string | null;
   externalUrl?: string | null;
+  reactions?: { emoji: string; count: number; reactedByMe: boolean }[];
 };
 
 function getEventDataRecord(
@@ -463,6 +464,7 @@ function Activity({
             }
             externalSource={activity.externalSource}
             externalUrl={activity.externalUrl}
+            reactions={activity.reactions}
           />
         </TimelineContent>
       </TimelineItem>

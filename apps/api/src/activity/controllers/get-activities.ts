@@ -3,6 +3,7 @@ import db from "../../database";
 import { activityTable } from "../../database/schema";
 import { externalActivityName } from "../external-actor";
 import { redactInaccessibleMoves } from "../redact-inaccessible-moves";
+import getReactionsByActivityIds from "./get-reactions-by-activity-ids";
 
 async function getActivitiesFromTaskId(
   taskId: string,
@@ -22,7 +23,16 @@ async function getActivitiesFromTaskId(
     }
   });
 
-  return redactInaccessibleMoves(viewerId, activities);
+  const reactionsByActivityId = await getReactionsByActivityIds(
+    activities.filter((a) => a.type === "comment").map((a) => a.id),
+    viewerId,
+  );
+  const redacted = await redactInaccessibleMoves(viewerId, activities);
+
+  return redacted.map((activity) => ({
+    ...activity,
+    reactions: reactionsByActivityId.get(activity.id) ?? [],
+  }));
 }
 
 export default getActivitiesFromTaskId;

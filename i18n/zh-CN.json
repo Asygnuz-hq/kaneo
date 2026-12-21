@@ -3271,7 +3271,10 @@
 			},
 			"importedFrom": "从 {{source}} 导入",
 			"importedBy": "由 {{name}} 导入",
-			"commentedOnForge": "在 {{forge}} 上评论"
+			"commentedOnForge": "在 {{forge}} 上评论",
+			"reactions": {
+				"addReaction": "Add reaction"
+			}
 		},
 		"movedFromOtherProject": "将任务从其它项目移动到「{{to}}」"
 	},

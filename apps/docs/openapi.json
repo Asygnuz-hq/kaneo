@@ -2191,6 +2191,13 @@
               "string",
               "null"
             ]
+          },
+          "reactions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivityReaction"
+            },
+            "description": "Emoji reactions, grouped and counted. Only populated by the list route; absent on the create/update/delete responses, which return the bare activity."
           }
         },
         "required": [
@@ -2205,6 +2212,26 @@
           "externalUserAvatar",
           "externalSource",
           "externalUrl"
+        ]
+      },
+      "ActivityReaction": {
+        "type": "object",
+        "properties": {
+          "emoji": {
+            "type": "string"
+          },
+          "count": {
+            "type": "number"
+          },
+          "reactedByMe": {
+            "type": "boolean",
+            "description": "Whether the requesting user is one of the reactors."
+          }
+        },
+        "required": [
+          "emoji",
+          "count",
+          "reactedByMe"
         ]
       },
       "Comment": {
@@ -17582,6 +17609,105 @@
           },
           "404": {
             "description": "Activity or comment not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/activity/reaction": {
+      "post": {
+        "operationId": "toggleReaction",
+        "tags": [
+          "Activity"
+        ],
+        "summary": "Toggle reaction",
+        "description": "React to a comment with an emoji, or remove your own reaction if you already reacted with that same emoji. Returns the comment's full reaction summary.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "activityId": {
+                    "type": "string"
+                  },
+                  "emoji": {
+                    "type": "string",
+                    "enum": [
+                      "👍",
+                      "❤️",
+                      "😂",
+                      "🎉",
+                      "👀",
+                      "🚀"
+                    ],
+                    "description": "One of the fixed set of allowed reaction emoji."
+                  }
+                },
+                "required": [
+                  "activityId",
+                  "emoji"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The comment's updated reactions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ActivityReaction"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body, or unknown activity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No workspace access, or missing task:update permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Activity not found",
             "content": {
               "application/json": {
                 "schema": {

@@ -3272,7 +3272,10 @@
 				}
 			},
 			"importedFrom": "Imported from {{source}}",
-			"importedBy": "Imported by {{name}}"
+			"importedBy": "Imported by {{name}}",
+			"reactions": {
+				"addReaction": "Add reaction"
+			}
 		}
 	},
 	"tasks": {

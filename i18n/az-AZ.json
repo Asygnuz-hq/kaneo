@@ -3271,7 +3271,10 @@
 			},
 			"importedFrom": "Imported from {{source}}",
 			"importedBy": "Imported by {{name}}",
-			"commentedOnForge": "{{forge}}-da şərh yazdı"
+			"commentedOnForge": "{{forge}}-da şərh yazdı",
+			"reactions": {
+				"addReaction": "Add reaction"
+			}
 		},
 		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
 	},

@@ -12,6 +12,7 @@ import CommentEditor from "@/components/activity/comment-editor";
 import { GithubIcon } from "@/components/icons/github-icon";
 import { GitlabIcon } from "@/components/icons/gitlab-icon";
 import { useAuth } from "@/components/providers/auth-provider/hooks/use-auth";
+import { CommentReactions } from "@/components/activity/comment-reactions";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -56,6 +57,7 @@ type CommentCardProps = {
   } | null;
   createdAt: string;
   importedBy?: string;
+  reactions?: { emoji: string; count: number; reactedByMe: boolean }[];
   externalSource?: string | null;
   externalUrl?: string | null;
 };
@@ -69,6 +71,7 @@ export default function CommentCard({
   externalSource,
   externalUrl,
   importedBy,
+  reactions = [],
 }: CommentCardProps) {
   const { t } = useTranslation();
   const { user: currentUser } = useAuth();
@@ -302,6 +305,16 @@ export default function CommentCard({
             onCancelShortcut={isEditing ? handleCancel : undefined}
           />
         </div>
+
+        {!isEditing && (
+          <div className="px-3 pb-2.5">
+            <CommentReactions
+              activityId={commentId}
+              taskId={taskId}
+              reactions={reactions}
+            />
+          </div>
+        )}
 
         {isEditing && (
           <div className="flex items-center justify-end gap-2 border-border/70 border-t bg-card/60 px-3 py-2">

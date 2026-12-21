@@ -3385,7 +3385,10 @@
 			},
 			"importedFrom": "Imported from {{source}}",
 			"importedBy": "Imported by {{name}}",
-			"commentedOnForge": "прокомментировал на {{forge}}"
+			"commentedOnForge": "прокомментировал на {{forge}}",
+			"reactions": {
+				"addReaction": "Add reaction"
+			}
 		},
 		"moved": "переместил задачу из «{{from}}» в «{{to}}»",
 		"created": "создал эту задачу",
