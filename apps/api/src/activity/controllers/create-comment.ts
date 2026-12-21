@@ -19,7 +19,10 @@ import { parseMentionIds } from "../../utils/parse-mentions";
 
 async function createComment(
   taskId: string,
-  userId: string,
+  // ASYGNUZ: null cuando el comentario lo escribe un cliente del portal de
+  // Service Desk, no un miembro interno -- external lleva su nombre en ese
+  // caso (mismo patrón que ya usaban los webhooks de Gitea/GitHub).
+  userId: string | null,
   content: string,
   options?: {
     external?: { userName: string; source: string };
@@ -28,7 +31,9 @@ async function createComment(
 ) {
   const { external, workspaceId } = options ?? {};
   const { task, activity, user } = await db.transaction(async (tx) => {
-    if (workspaceId) await lockTaskUpdateAccess(tx, workspaceId, userId);
+    if (workspaceId && userId) {
+      await lockTaskUpdateAccess(tx, workspaceId, userId);
+    }
     // Lock the project first, as project and task moves do. The comment and
     // its event must use the same scope even when a move is waiting.
     const [task] = await tx
@@ -47,6 +52,7 @@ async function createComment(
     }
     if (
       workspaceId &&
+      userId &&
       (await findInaccessibleProjectIds(userId, [task.projectId], tx)).length
     ) {
       throw new HTTPException(403, {
@@ -74,18 +80,22 @@ async function createComment(
       throw new HTTPException(500, { message: "Failed to create activity" });
     }
 
-    const [user] = await tx
-      .select({ name: userTable.name })
-      .from(userTable)
-      .where(eq(userTable.id, userId));
+    const [user] = userId
+      ? await tx
+          .select({ name: userTable.name })
+          .from(userTable)
+          .where(eq(userTable.id, userId))
+      : [];
 
     return { task, activity, user };
   });
 
+  const commenterName = user?.name ?? external?.userName;
+
   try {
     await publishEvent("comment.created", {
       ...activity,
-      comment: `**${user?.name}** commented:\n> ${content}`,
+      comment: `**${commenterName}** commented:\n> ${content}`,
       projectId: task.projectId,
       workspaceId: task.workspaceId,
     });
@@ -104,7 +114,7 @@ async function createComment(
         type: "task_mention",
         eventData: {
           taskTitle: task.title,
-          mentionerName: user?.name ?? null,
+          mentionerName: commenterName ?? null,
           projectId: task.projectId,
           workspaceId: task.workspaceId,
         },
@@ -127,7 +137,7 @@ async function createComment(
         type: "task_comment",
         eventData: {
           taskTitle: task.title,
-          commenterName: user?.name ?? null,
+          commenterName: commenterName ?? null,
           commentPreview: content.slice(0, 160),
           projectId: task.projectId,
           workspaceId: task.workspaceId,

@@ -10,10 +10,11 @@ import { createNodeWebSocket } from "@hono/node-ws";
 import { OpenAPIHono } from "@hono/zod-openapi";
 import * as Sentry from "@sentry/node";
 import type { Session, User } from "better-auth/types";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { Hono } from "hono";
 import { compress } from "hono/compress";
+import { getCookie } from "hono/cookie";
 import { cors } from "hono/cors";
 import { HTTPException } from "hono/http-exception";
 import activity from "./activity";
@@ -30,6 +31,11 @@ import automation from "./automation";
 import { initializeAutomationEngine } from "./automation/engine";
 import billing from "./billing";
 import calendarFeed, { publicCalendarFeed } from "./calendar-feed";
+import clientAccess from "./client-access";
+import clientAuth from "./client-auth";
+import { CLIENT_SESSION_COOKIE_NAME } from "./client-auth/cookie";
+import { hashToken } from "./client-auth/tokens";
+import clientPortal from "./client-portal";
 import column from "./column";
 import comment from "./comment";
 import config from "./config";
@@ -135,6 +141,10 @@ import {
   handleWebSocketMessage,
   MAX_WEBSOCKET_MESSAGE_BYTES,
 } from "./ws/security";
+import {
+  addClientConnection,
+  removeClientConnection,
+} from "./ws/client-connections";
 
 type ApiKey = {
   id: string;
@@ -796,7 +806,13 @@ export function createApp() {
     if (
       path.startsWith("/api/mcp") ||
       path.startsWith("/api/.well-known/") ||
-      path === "/api/billing/webhook"
+      path === "/api/billing/webhook" ||
+      // ASYGNUZ: the Service Desk client portal has its own, separate
+      // session mechanism (client-auth/middleware.ts) -- these callers are
+      // never a workspace user, so authenticateApiRequest would always
+      // reject them with a 401 before their own middleware even runs.
+      path.startsWith("/api/client-auth") ||
+      path.startsWith("/api/client-portal")
     ) {
       return next();
     }
@@ -825,6 +841,13 @@ export function createApp() {
   const billingApi = api.route("/billing", billing);
   const projectApi = api.route("/project", project);
   const calendarFeedApi = api.route("/calendar-feed", calendarFeed);
+  const clientAccessApi = api.route("/client-access", clientAccess);
+  // ASYGNUZ: client-auth/client-portal are plain Hono routers with their own
+  // client-session auth (see the api.use("*", ...) bypass above) -- not part
+  // of the internal, typed AppType RPC surface, so their result isn't
+  // captured into a const the way the apiRouter()-based modules are.
+  api.route("/client-auth", clientAuth);
+  api.route("/client-portal", clientPortal);
   const sprintApi = api.route("/sprint", sprint);
   const taskApi = api.route("/task", task);
   const columnApi = api.route("/column", column);
@@ -997,6 +1020,74 @@ export function createApp() {
     }),
   );
 
+  // ASYGNUZ: Service Desk fase 2 -- WS para el portal de cliente. Misma
+  // pool de conexiones que el WS interno (addConnection/projectConnections
+  // no distinguen quién se conectó), así que un ticket comentado por el
+  // equipo llega en vivo al cliente y viceversa sin tocar broadcastToProject
+  // ni el resto de la infraestructura de eventos. La autenticación es la
+  // única diferencia: cookie de sesión de cliente, no better-auth, y el
+  // chequeo de acceso es contra client_project_access, no workspace_member.
+  api.get(
+    "/ws/client/:projectId",
+    upgradeWebSocket(async (c) => {
+      assertWebSocketOrigin(c.req.raw.headers);
+      const projectId = c.req.param("projectId");
+      if (!projectId) {
+        throw new HTTPException(400, { message: "Project id required" });
+      }
+
+      const token = getCookie(c, CLIENT_SESSION_COOKIE_NAME);
+      if (!token) {
+        throw new HTTPException(401, { message: "Not signed in" });
+      }
+
+      const [session] = await db
+        .select({
+          clientAccountId: schema.clientSessionTable.clientAccountId,
+          expiresAt: schema.clientSessionTable.expiresAt,
+        })
+        .from(schema.clientSessionTable)
+        .where(eq(schema.clientSessionTable.tokenHash, hashToken(token)))
+        .limit(1);
+
+      if (!session || session.expiresAt.getTime() < Date.now()) {
+        throw new HTTPException(401, { message: "Session expired" });
+      }
+
+      const [access] = await db
+        .select({ id: schema.clientProjectAccessTable.id })
+        .from(schema.clientProjectAccessTable)
+        .where(
+          and(
+            eq(
+              schema.clientProjectAccessTable.clientAccountId,
+              session.clientAccountId,
+            ),
+            eq(schema.clientProjectAccessTable.projectId, projectId),
+          ),
+        )
+        .limit(1);
+
+      if (!access) {
+        throw new HTTPException(404, { message: "Not found" });
+      }
+
+      let conn: ReturnType<typeof addClientConnection> | null = null;
+
+      return {
+        onOpen(_evt, ws) {
+          conn = addClientConnection(projectId, ws, session.clientAccountId);
+        },
+        onMessage: handleWebSocketMessage,
+        onClose() {
+          if (conn) {
+            removeClientConnection(projectId, conn);
+          }
+        },
+      };
+    }),
+  );
+
   app.route("/api", api);
 
   return {
@@ -1006,6 +1097,7 @@ export function createApp() {
     webSocketServer: nodeWs.wss,
     activityApi,
     billingApi,
+    clientAccessApi,
     columnApi,
     commentApi,
     configApi,
@@ -1156,6 +1248,7 @@ const {
   app,
   activityApi,
   billingApi,
+  clientAccessApi,
   columnApi,
   commentApi,
   configApi,
@@ -1214,6 +1307,7 @@ export type AppType =
   | typeof configApi
   | typeof projectApi
   | typeof calendarFeedApi
+  | typeof clientAccessApi
   | typeof sprintApi
   | typeof taskApi
   | typeof columnApi

@@ -1,4 +1,4 @@
-import { Ban, Trash2Icon } from "lucide-react";
+import { Ban, Ticket, Trash2Icon } from "lucide-react";
 import { memo, type TouchEvent, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { TaskPullRequests } from "@/components/task/task-pull-requests";
@@ -210,6 +210,22 @@ function TaskCardContent({
                   >
                     <Ban className="size-3" />
                     {t("tasks:properties.blockedBadge")}
+                  </span>
+                )}
+                {task.requestedByClientId && (
+                  <span
+                    className={cn(
+                      taskChipClass,
+                      "border-accent/40 bg-accent/10 text-accent-bright",
+                    )}
+                  >
+                    <Ticket className="size-3" />
+                    {t("tasks:properties.clientTicketBadge", {
+                      name:
+                        task.requestedByClientName ||
+                        task.requestedByClientEmail ||
+                        "",
+                    })}
                   </span>
                 )}
                 {showPriority && hasPriority && <PriorityChip task={task} />}

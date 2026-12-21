@@ -69,6 +69,7 @@ async function createTask({
   draftAssetIds,
   issueType,
   spec,
+  requestedByClientId,
 }: {
   projectId: string;
   currentUserId: string;
@@ -84,6 +85,10 @@ async function createTask({
   draftAssetIds?: string[];
   issueType?: string;
   spec?: unknown;
+  // ASYGNUZ: set únicamente cuando la tarea nace de un ticket del portal
+  // de cliente (Service Desk fase 2) -- currentUserId llega vacío en ese
+  // caso, no hay usuario interno que la haya creado.
+  requestedByClientId?: string;
 }) {
   const resolvedStatus = status || "to-do";
   const resolvedPriority = priority || "no-priority";
@@ -198,6 +203,7 @@ async function createTask({
         spec: parsedSpec ?? null,
         number: taskNumber,
         position: nextPosition,
+        requestedByClientId: requestedByClientId ?? null,
       })
       .returning();
 

@@ -3697,6 +3697,7 @@
 			"unblock": "Desbloquear",
 			"blockedHint": "Marcar como bloqueada -- la tarea se queda en su columna pero muestra una insignia roja",
 			"blockedError": "No se pudo actualizar el estado de bloqueo",
+			"clientTicketBadge": "Ticket de {{name}}",
 			"blockedBadge": "Bloqueada"
 		},
 		"popover": {

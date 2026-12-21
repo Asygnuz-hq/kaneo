@@ -3630,6 +3630,7 @@
 			"unblock": "Unblock",
 			"blockedHint": "Mark as blocked -- the task keeps its column but shows a red badge",
 			"blockedError": "Failed to update the blocked flag",
+			"clientTicketBadge": "Ticket from {{name}}",
 			"blockedBadge": "Blocked"
 		},
 		"move": {

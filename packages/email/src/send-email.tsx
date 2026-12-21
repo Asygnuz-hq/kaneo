@@ -13,6 +13,9 @@ import AccountPasswordEmail, {
 import EmailVerificationEmail, {
   type EmailVerificationEmailProps,
 } from "./templates/email-verification";
+import ClientPortalInvitationEmail, {
+  type ClientPortalInvitationEmailProps,
+} from "./templates/client-portal-invitation";
 import type { MagicLinkEmailProps } from "./templates/magic-link";
 import MagicLinkEmail from "./templates/magic-link";
 import NotificationEmail, {
@@ -142,6 +145,29 @@ export const sendWorkspaceInvitationEmail = async (
     return { success: true };
   } catch (error) {
     console.error("Error sending workspace invitation email", error);
+    throw error;
+  }
+};
+
+export const sendClientPortalInvitationEmail = async (
+  to: string,
+  subject: EmailSubject,
+  data: ClientPortalInvitationEmailProps,
+): Promise<EmailResult> => {
+  if (!isSmtpConfigured()) {
+    return { success: false, reason: "SMTP_NOT_CONFIGURED" };
+  }
+
+  try {
+    const email = await render(ClientPortalInvitationEmail(data), subject);
+    await transporter.sendMail({
+      from: process.env.SMTP_FROM,
+      to,
+      ...email,
+    });
+    return { success: true };
+  } catch (error) {
+    console.error("Error sending client portal invitation email", error);
     throw error;
   }
 };

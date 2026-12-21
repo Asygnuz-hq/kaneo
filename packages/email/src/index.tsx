@@ -5,6 +5,7 @@ export {
   type EmailResult,
   sendAccountPasswordEmail,
   sendEmailVerificationEmail,
+  sendClientPortalInvitationEmail,
   sendMagicLinkEmail,
   sendNotificationEmail,
   sendOtpEmail,

@@ -1,5 +1,6 @@
 import { ShortcutKeys } from "@/components/shortcuts/shortcut-keys";
 import { useLocation, useNavigate } from "@tanstack/react-router";
+import { Users } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import MobileProjectNav from "@/components/common/header/mobile-project-nav";
@@ -15,6 +16,7 @@ import {
 import { useGoToProjectView } from "@/components/project/views/use-go-to-project-view";
 import { useProjectViewShortcuts } from "@/components/project/views/use-project-view-shortcuts";
 import CreateProjectModal from "@/components/shared/modals/create-project-modal";
+import { Button } from "@/components/ui/button";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import {
   Tooltip,
@@ -86,6 +88,15 @@ export default function ProjectLayout({
     currentRoute: resolvedRoute,
   });
   useProjectViewShortcuts(goToView, currentView, showViews);
+
+  // ASYGNUZ: Service Desk client management, a settings-style destination
+  // outside the view switcher.
+  const handleNavigateToClients = () => {
+    navigate({
+      to: "/dashboard/workspace/$workspaceId/project/$projectId/clients",
+      params: { workspaceId, projectId },
+    });
+  };
 
   const handleProjectSwitch = (nextProjectId: string) => {
     navigate({
@@ -163,6 +174,21 @@ export default function ProjectLayout({
             )}
             {summary}
             <div className="ml-auto flex shrink-0 items-center gap-1">
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    className="h-7 w-7 text-foreground/85 hover:text-foreground"
+                    onClick={handleNavigateToClients}
+                  >
+                    <Users className="size-4" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p className="text-[10px]">Clientes del portal</p>
+                </TooltipContent>
+              </Tooltip>
               {toolbar}
             </div>
           </div>

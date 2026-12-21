@@ -1,3 +1,7 @@
+import {
+  closeClientConnections,
+  deliverToClientConnections,
+} from "./client-connections";
 import { deliverInOrder } from "./deliver-in-order";
 import { workspaceIsActive } from "../workspace/archive/active-workspace-sql";
 import { listWorkspaceAudience } from "../workspace/lifecycle/list-workspace-audience";
@@ -853,8 +857,10 @@ async function deliverToLocalConnections(
 ) {
   if (message.type === "PROJECT_MOVED") {
     closeLocalProjectConnections(projectId);
+    closeClientConnections(projectId);
     return;
   }
+  void deliverToClientConnections(projectId, message);
   const connections = projectConnections.get(projectId);
   if (!connections) return;
   const recipients = [...connections];
