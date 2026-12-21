@@ -24,6 +24,30 @@ if grep -qsF /usr/share/nginx/html /var/lib/kaneo/nginx/conf.d/*.conf; then
   echo "WARNING: An nginx server config uses /usr/share/nginx/html, which serves the unconfigured build. Change it to root /var/lib/kaneo/html;" >&2
 fi
 
+# ASYGNUZ: who may embed this Kaneo in an iframe (CSP frame-ancestors).
+# 'self' matches the X-Frame-Options: SAMEORIGIN default -- no change in
+# behavior for anyone who leaves this unset. Set it to embed Kaneo inside
+# another trusted app, e.g. "'self' https://app.example.com".
+# Rendered into the runtime nginx copy through awk's ENVIRON, never through
+# sed, so the value cannot inject shell or nginx syntax.
+FRAME_ANCESTORS="${KANEO_FRAME_ANCESTORS:-'self'}"
+case "$FRAME_ANCESTORS" in
+  *[!A-Za-z0-9\ \'.:/*_-]*)
+    echo "WARNING: KANEO_FRAME_ANCESTORS has unsupported characters; using 'self'." >&2
+    FRAME_ANCESTORS="'self'"
+    ;;
+esac
+frame_conf=/var/lib/kaneo/nginx/conf.d/default.conf
+if [ -f "$frame_conf" ]; then
+  export FRAME_ANCESTORS
+  temporary=$(mktemp "${frame_conf}.XXXXXX")
+  trap 'rm -f "$temporary"' EXIT HUP INT TERM
+  awk '{ while ((i = index($0, "KANEO_FRAME_ANCESTORS_PLACEHOLDER")) > 0) $0 = substr($0, 1, i - 1) ENVIRON["FRAME_ANCESTORS"] substr($0, i + 33); print }' "$frame_conf" > "$temporary"
+  chmod 644 "$temporary"
+  mv "$temporary" "$frame_conf"
+  trap - EXIT HUP INT TERM
+fi
+
 # find -exec preserves spaces/newlines in filenames. Write each replacement
 # beside its source before atomically replacing the complete file.
 find "$asset_root" -type f -name '*.js' -exec sh -eu -c '
