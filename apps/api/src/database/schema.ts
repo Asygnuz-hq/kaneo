@@ -344,6 +344,10 @@ export const workspaceUserTable = pgTable(
       }),
     role: text("role").default("member").notNull(),
     joinedAt: timestamp("joined_at", { mode: "date" }).notNull(),
+    // ASYGNUZ: internal cost rate (cents) of this member in this workspace.
+    hourlyRateCents: integer("hourly_rate_cents"),
+    // ASYGNUZ: client-billing rate (cents) of this member in this workspace.
+    billRateCents: integer("bill_rate_cents"),
   },
   (table) => [
     index("workspace_member_workspaceId_idx").on(table.workspaceId),
@@ -529,6 +533,10 @@ export const projectTable = pgTable(
     backgroundObjectKey: text("background_object_key"),
     backgroundMimeType: text("background_mime_type"),
     backgroundVersion: text("background_version"),
+    // ASYGNUZ: contracted budget in cents; null means no budget set.
+    budgetCents: integer("budget_cents"),
+    // ASYGNUZ
+    currency: text("currency").notNull().default("USD"),
   },
   (table) => [
     index("project_background_object_key_idx")
@@ -718,8 +726,28 @@ export const taskTable = pgTable(
       onUpdate: "cascade",
     }),
     priority: text("priority").default("low").notNull(),
+    // ASYGNUZ: task | story | bug | requirement | epic.
+    issueType: text("issue_type").default("task").notNull(),
+    // ASYGNUZ: null = backlog (no sprint).
+    sprintId: text("sprint_id").references(() => sprintTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
     startDate: timestamp("start_date", { mode: "date" }),
     dueDate: timestamp("due_date", { mode: "date" }),
+    // ASYGNUZ: Gantt milestone flag.
+    isMilestone: boolean("is_milestone").default(false).notNull(),
+    // ASYGNUZ: blocked flag, independent of status.
+    isBlocked: boolean("is_blocked").default(false).notNull(),
+    // ASYGNUZ: last time the task entered an isFinal column (recomputed, not accumulated).
+    completedAt: timestamp("completed_at", { mode: "date" }),
+    // ASYGNUZ: structured fields per issueType; null for task/bug/epic.
+    spec: jsonb("spec"),
+    // ASYGNUZ: set only when the task was created as a client-portal ticket.
+    requestedByClientId: text("requested_by_client_id").references(
+      () => clientAccountTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
     recurrence: jsonb("recurrence").$type<TaskRecurrence>(),
     createdAt: timestamp("created_at", { mode: "date" })
       .default(utcNow)
@@ -739,6 +767,8 @@ export const taskTable = pgTable(
     index("task_dueDate_idx").on(table.dueDate),
     index("task_assigneeId_idx").on(table.userId),
     index("task_columnId_idx").on(table.columnId),
+    index("task_sprintId_idx").on(table.sprintId),
+    index("task_requestedByClientId_idx").on(table.requestedByClientId),
     unique("task_project_number_unique").on(table.projectId, table.number),
   ],
 );
@@ -844,6 +874,11 @@ export const timeEntryTable = pgTable(
       .default(utcNow)
       .$onUpdate(() => new Date())
       .notNull(),
+    // ASYGNUZ: entries default to billable.
+    billable: boolean("billable").notNull().default(true),
+    // ASYGNUZ: rate snapshots at log time (cost / billing).
+    hourlyRateCentsSnapshot: integer("hourly_rate_cents_snapshot"),
+    billRateCentsSnapshot: integer("bill_rate_cents_snapshot"),
   },
   (table) => [
     index("time_entry_taskId_idx").on(table.taskId),
@@ -1744,3 +1779,664 @@ export const dataMigrationTable = pgTable("data_migration", {
     .default(utcNow)
     .notNull(),
 });
+
+// ASYGNUZ: tablas del fork (existen en producción). Su código de funcionalidades
+// se porta después; aquí solo se registran para que el esquema coincida.
+
+// ASYGNUZ: control de acceso por proyecto, además del rol de workspace.
+// Si un proyecto tiene al menos una fila aquí, solo esos usuarios (más
+// owner/admin de workspace) pueden verlo. Sin filas, se comporta como
+// antes: visible para todo el workspace. Ver get-projects.ts.
+export const projectMemberTable = pgTable(
+  "project_member",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projectTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => userTable.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+  },
+  (table) => [
+    unique("project_member_project_id_user_id_unique").on(
+      table.projectId,
+      table.userId,
+    ),
+    index("project_member_userId_idx").on(table.userId),
+  ],
+);
+
+// ASYGNUZ: Scrum-style sprints. A project can have several, but only one
+// "active" at a time (enforced in app code, not the DB) — starting one is
+// what puts its tasks on the board instead of the backlog. Deleting a sprint
+// unassigns its tasks (sets taskTable.sprintId to null) rather than deleting
+// them.
+export const sprintTable = pgTable(
+  "sprint",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projectTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    name: text("name").notNull(),
+    goal: text("goal"),
+    startDate: timestamp("start_date", { mode: "date" }),
+    endDate: timestamp("end_date", { mode: "date" }),
+    status: text("status").notNull().default("planned"),
+    position: integer("position").default(0).notNull(),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [index("sprint_projectId_idx").on(table.projectId)],
+);
+
+// ASYGNUZ: Service Desk. External clients are a completely separate identity
+// space from `user` (they're not workspace members and never appear in
+// workspace_member/project_member) -- they authenticate through their own
+// login at /portal, scoped to whichever projects they were granted access to.
+export const clientAccountTable = pgTable("client_account", {
+  id: text("id")
+    .$defaultFn(() => createId())
+    .primaryKey(),
+  email: text("email").notNull().unique(),
+  name: text("name"),
+  // Null until the client accepts their invite and sets a password.
+  passwordHash: text("password_hash"),
+  // Hash of the one-time invite/setup token (never store it raw -- same
+  // reasoning as clientSessionTable.tokenHash below). Null once accepted.
+  inviteTokenHash: text("invite_token_hash").unique(),
+  inviteTokenExpiresAt: timestamp("invite_token_expires_at", {
+    mode: "date",
+  }),
+  createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { mode: "date" })
+    .defaultNow()
+    .$onUpdate(() => new Date())
+    .notNull(),
+});
+
+// ASYGNUZ
+// Which projects a client account can see. A client can be invited to more
+// than one project (e.g. the same contact across two engagements); a project
+// can have more than one client contact.
+export const clientProjectAccessTable = pgTable(
+  "client_project_access",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    clientAccountId: text("client_account_id")
+      .notNull()
+      .references(() => clientAccountTable.id, { onDelete: "cascade" }),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projectTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    invitedByUserId: text("invited_by_user_id").references(() => userTable.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+  },
+  (table) => [
+    unique("client_project_access_client_id_project_id_unique").on(
+      table.clientAccountId,
+      table.projectId,
+    ),
+    index("client_project_access_projectId_idx").on(table.projectId),
+  ],
+);
+
+// ASYGNUZ
+// Deliberately separate from `session` (better-auth's own table): a client
+// session is a different, much narrower identity than a workspace user's,
+// and mixing the two would let a bug in one auth path leak into the other.
+// Same shape as better-auth's session for consistency, but only a hash of
+// the token is stored -- the raw token lives only in the client's cookie.
+export const clientSessionTable = pgTable(
+  "client_session",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    clientAccountId: text("client_account_id")
+      .notNull()
+      .references(() => clientAccountTable.id, { onDelete: "cascade" }),
+    tokenHash: text("token_hash").notNull().unique(),
+    expiresAt: timestamp("expires_at", { mode: "date" }).notNull(),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+    ipAddress: text("ip_address"),
+    userAgent: text("user_agent"),
+  },
+  (table) => [
+    index("client_session_clientAccountId_idx").on(table.clientAccountId),
+  ],
+);
+
+// ASYGNUZ
+// A project-level objective. Progress is never stored -- it's always
+// computed from the linked tasks in goal_task (completed / total), the same
+// "derive from task rows on read" choice project-metrics makes.
+export const goalTable = pgTable(
+  "goal",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projectTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    title: text("title").notNull(),
+    description: text("description").notNull().default(""),
+    // "on-track" | "at-risk" | "off-track" | "done" -- a human call on
+    // health, independent of the computed task-completion percentage.
+    status: text("status").notNull().default("on-track"),
+    targetDate: timestamp("target_date", { mode: "date" }),
+    position: integer("position").notNull().default(0),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("goal_projectId_idx").on(table.projectId),
+    unique("goal_project_id_title_unique").on(table.projectId, table.title),
+  ],
+);
+
+// ASYGNUZ
+// Many-to-many: a task can support more than one goal, a goal usually links
+// several tasks.
+export const goalTaskTable = pgTable(
+  "goal_task",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    goalId: text("goal_id")
+      .notNull()
+      .references(() => goalTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    taskId: text("task_id")
+      .notNull()
+      .references(() => taskTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("goal_task_goalId_idx").on(table.goalId),
+    index("goal_task_taskId_idx").on(table.taskId),
+    unique("goal_task_goal_id_task_id_unique").on(table.goalId, table.taskId),
+  ],
+);
+
+// ASYGNUZ
+// A "blank task, already filled in, on a schedule" per project -- the
+// scheduler cron (scheduler/recurring-tasks.ts) scans for due rows and
+// creates a real task from the template, then advances nextRunAt.
+export const recurringTaskTable = pgTable(
+  "recurring_task",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projectTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    name: text("name").notNull(),
+    title: text("title").notNull(),
+    description: text("description").notNull().default(""),
+    priority: text("priority").notNull().default("no-priority"),
+    issueType: text("issue_type").notNull().default("task"),
+    // JSON string array, same "generic text column" choice as
+    // task_template.label_ids.
+    labelIds: text("label_ids").notNull().default("[]"),
+    assigneeId: text("assignee_id").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    frequency: text("frequency").notNull(), // "daily" | "weekly" | "monthly"
+    isActive: boolean("is_active").notNull().default(true),
+    nextRunAt: timestamp("next_run_at", { mode: "date" }).notNull(),
+    lastRunAt: timestamp("last_run_at", { mode: "date" }),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("recurring_task_projectId_idx").on(table.projectId),
+    index("recurring_task_nextRunAt_idx").on(table.nextRunAt),
+    unique("recurring_task_project_id_name_unique").on(
+      table.projectId,
+      table.name,
+    ),
+  ],
+);
+
+// ASYGNUZ
+// A reusable "blank task, already filled in" per project -- picked from the
+// create-task modal to skip retyping the same title/description/priority/
+// labels combo every time (e.g. "Bug report", "Weekly sync").
+export const taskTemplateTable = pgTable(
+  "task_template",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projectTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    name: text("name").notNull(),
+    title: text("title").notNull().default(""),
+    description: text("description").notNull().default(""),
+    priority: text("priority").notNull().default("no-priority"),
+    issueType: text("issue_type").notNull().default("task"),
+    // JSON string array of label ids to attach when a task is created from
+    // this template -- same "generic text column, no join table" choice as
+    // custom_field.options, since it's never queried by label, only read
+    // whole alongside its template.
+    labelIds: text("label_ids").notNull().default("[]"),
+    position: integer("position").notNull().default(0),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("task_template_projectId_idx").on(table.projectId),
+    unique("task_template_project_id_name_unique").on(
+      table.projectId,
+      table.name,
+    ),
+  ],
+);
+
+// ASYGNUZ
+// Generalized "if this happens on a task in this project, do that" engine.
+// Deliberately a separate table from workflow_rule above: workflow_rule is
+// consumed directly (not via the event bus) by the GitHub/Gitea plugin
+// webhook handlers with its exact narrow shape, so it's left untouched.
+// This table instead subscribes to the project's own internal task events
+// (see automation/engine.ts) -- triggerType/actionType are open string
+// columns (validated in automation/validate-automation-rule.ts, not by a DB
+// constraint) so new trigger/action kinds can be added without a migration.
+export const automationRuleTable = pgTable(
+  "automation_rule",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projectTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    name: text("name").notNull(),
+    isActive: boolean("is_active").notNull().default(true),
+    triggerType: text("trigger_type").notNull(),
+    // JSON string, shape depends on triggerType -- e.g. {"toStatus":"done"}
+    triggerConfig: text("trigger_config").notNull().default("{}"),
+    actionType: text("action_type").notNull(),
+    // JSON string, shape depends on actionType -- e.g. {"columnId":"..."}
+    actionConfig: text("action_config").notNull().default("{}"),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [index("automation_rule_projectId_idx").on(table.projectId)],
+);
+
+// ASYGNUZ: mapea una tarea externa (recibida por el receptor de espejo,
+// apps/api/src/external-mirror/) a la tarea local que la refleja. Sin esto
+// no hay forma de saber, cuando llega un evento "status_changed" o
+// "deleted", a cuál tarea local corresponde -- el emisor (otro Kaneo) no
+// conoce nuestros IDs. Única por (source, externalTaskId): una tarea
+// externa nunca tiene más de un espejo local.
+export const externalTaskMirrorTable = pgTable(
+  "external_task_mirror",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    source: text("source").notNull(),
+    externalTaskId: text("external_task_id").notNull(),
+    localTaskId: text("local_task_id")
+      .notNull()
+      .references(() => taskTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    unique("external_task_mirror_source_external_id_unique").on(
+      table.source,
+      table.externalTaskId,
+    ),
+    index("external_task_mirror_localTaskId_idx").on(table.localTaskId),
+  ],
+);
+
+// ASYGNUZ
+// Events the Generic Webhook could not deliver (the other side was down, or
+// restarting). Only a description of the event is kept, not the payload: a
+// retry rebuilds it from the task as it is NOW, so a late "status changed"
+// can never push an old status over a newer one.
+export const genericWebhookRetryTable = pgTable(
+  "generic_webhook_retry",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projectTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    eventName: text("event_name").notNull(),
+    taskId: text("task_id").notNull(),
+    userId: text("user_id"),
+    data: text("data").notNull().default("{}"),
+    attempts: integer("attempts").notNull().default(0),
+    lastError: text("last_error"),
+    nextAttemptAt: timestamp("next_attempt_at", { mode: "date" })
+      .defaultNow()
+      .notNull(),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("generic_webhook_retry_nextAttemptAt_idx").on(table.nextAttemptAt),
+    index("generic_webhook_retry_projectId_taskId_idx").on(
+      table.projectId,
+      table.taskId,
+    ),
+  ],
+);
+
+// ASYGNUZ
+export const taskAssigneeTable = pgTable(
+  "task_assignee",
+  {
+    taskId: text("task_id")
+      .notNull()
+      .references(() => taskTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => userTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.taskId, table.userId] }),
+    index("task_assignee_taskId_idx").on(table.taskId),
+    index("task_assignee_userId_idx").on(table.userId),
+  ],
+);
+
+// ASYGNUZ: alguien sin cuenta de Kaneo a quien igual se le puede identificar
+// como responsable de una tarea -- solo un nombre por workspace, para que
+// quien sí tiene acceso a Kaneo pueda ver "esto es de fulano" sin tener que
+// invitarlo ni que la persona use la herramienta. Convive con los
+// responsables reales (task_assignee), no los reemplaza.
+export const externalContactTable = pgTable(
+  "external_contact",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    name: text("name").notNull(),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("external_contact_workspaceId_idx").on(table.workspaceId),
+    unique("external_contact_workspace_id_name_unique").on(
+      table.workspaceId,
+      table.name,
+    ),
+  ],
+);
+
+// ASYGNUZ
+export const taskExternalAssigneeTable = pgTable(
+  "task_external_assignee",
+  {
+    taskId: text("task_id")
+      .notNull()
+      .references(() => taskTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    externalContactId: text("external_contact_id")
+      .notNull()
+      .references(() => externalContactTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.taskId, table.externalContactId] }),
+    index("task_external_assignee_taskId_idx").on(table.taskId),
+    index("task_external_assignee_externalContactId_idx").on(
+      table.externalContactId,
+    ),
+  ],
+);
+
+// ASYGNUZ: Campos Personalizados. Definidos a nivel de workspace (no de
+// proyecto) para que un campo como "Prioridad del cliente" esté disponible
+// en todos los proyectos del workspace de una vez. `options` solo aplica al
+// tipo "select" -- JSON-encoded string array; null para el resto de tipos.
+export const customFieldTable = pgTable(
+  "custom_field",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    name: text("name").notNull(),
+    // "text" | "number" | "date" | "select" | "checkbox" -- see
+    // custom-field/validate-custom-field.ts for the source of truth.
+    type: text("type").notNull(),
+    options: text("options"),
+    position: integer("position").notNull().default(0),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("custom_field_workspaceId_idx").on(table.workspaceId),
+    unique("custom_field_workspace_id_name_unique").on(
+      table.workspaceId,
+      table.name,
+    ),
+  ],
+);
+
+// ASYGNUZ
+// One row per (task, custom field) that actually has a value set -- a task
+// with nothing entered for a field simply has no row here, rather than a
+// row with a null value. `value` is stored as plain text regardless of the
+// field's type (a number or a checkbox becomes "true"/"false" as a string,
+// a date an ISO string) -- see custom-field/coerce-value.ts for the
+// parse/format boundary. Deliberately generic so adding a 6th field type
+// later doesn't need a new column.
+export const taskCustomFieldValueTable = pgTable(
+  "task_custom_field_value",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    taskId: text("task_id")
+      .notNull()
+      .references(() => taskTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    customFieldId: text("custom_field_id")
+      .notNull()
+      .references(() => customFieldTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    value: text("value"),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    unique("task_custom_field_value_task_id_custom_field_id_unique").on(
+      table.taskId,
+      table.customFieldId,
+    ),
+    index("task_custom_field_value_taskId_idx").on(table.taskId),
+    index("task_custom_field_value_customFieldId_idx").on(table.customFieldId),
+  ],
+);
+
+// ASYGNUZ: reacción emoji de un usuario sobre un comentario. Los comentarios
+// se guardan de verdad como filas de `activity` (type="comment"), no en
+// `commentTable` de arriba (esa tabla quedó sin uso tras consolidar todo en
+// el feed de actividad) -- por eso esta referencia a activityTable, no a
+// commentTable.
+export const activityReactionTable = pgTable(
+  "activity_reaction",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    activityId: text("activity_id")
+      .notNull()
+      .references(() => activityTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => userTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    emoji: text("emoji").notNull(),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("activity_reaction_activity_idx").on(table.activityId),
+    unique("activity_reaction_activity_user_emoji_unique").on(
+      table.activityId,
+      table.userId,
+      table.emoji,
+    ),
+  ],
+);
+
+// ASYGNUZ
+// A lightweight per-project wiki: pages can nest under a parent page to form
+// a tree, but there's no depth limit or cycle check at the schema level --
+// doc-page/validate-doc-page.ts rejects a parentId that would create a cycle
+// or point outside the page's own project. Deleting a parent promotes its
+// children to root-level (parentId set to null) rather than cascading the
+// delete, so removing a section never silently wipes the pages under it.
+export const docPageTable = pgTable(
+  "doc_page",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projectTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    parentId: text("parent_id"),
+    title: text("title").notNull(),
+    content: text("content").notNull().default(""),
+    position: integer("position").notNull().default(0),
+    createdByUserId: text("created_by_user_id").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    updatedByUserId: text("updated_by_user_id").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("doc_page_projectId_idx").on(table.projectId),
+    index("doc_page_parentId_idx").on(table.parentId),
+    foreignKey({
+      columns: [table.parentId],
+      foreignColumns: [table.id],
+      name: "doc_page_parent_id_fk",
+    })
+      .onDelete("set null")
+      .onUpdate("cascade"),
+  ],
+);

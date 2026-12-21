@@ -1,24 +1,41 @@
 import { relations } from "drizzle-orm";
 import {
   accountTable,
+  activityReactionTable,
   activityTable,
   apikeyTable,
   assetTable,
+  automationRuleTable,
+  clientAccountTable,
+  clientProjectAccessTable,
+  clientSessionTable,
   columnTable,
   commentTable,
   customFieldDefinitionTable,
+  customFieldTable,
   customFieldValueTable,
+  docPageTable,
+  externalContactTable,
   externalLinkTable,
   githubIntegrationTable,
+  goalTable,
+  goalTaskTable,
   integrationTable,
   invitationTable,
   labelTable,
   notificationTable,
+  projectMemberTable,
   projectTable,
+  recurringTaskTable,
   sessionTable,
+  sprintTable,
+  taskAssigneeTable,
+  taskCustomFieldValueTable,
+  taskExternalAssigneeTable,
   taskRelationTable,
   taskReminderSentTable,
   taskTable,
+  taskTemplateTable,
   teamMemberTable,
   teamTable,
   timeEntryTable,
@@ -39,6 +56,8 @@ export const userTableRelations = relations(userTable, ({ many, one }) => ({
   teamMembers: many(teamMemberTable),
   workspaceMemberships: many(workspaceUserTable),
   assignedTasks: many(taskTable),
+  // ASYGNUZ
+  taskAssignments: many(taskAssigneeTable),
   timeEntries: many(timeEntryTable),
   activities: many(activityTable),
   comments: many(commentTable),
@@ -78,6 +97,8 @@ export const workspaceTableRelations = relations(
     assets: many(assetTable),
     invitations: many(invitationTable),
     notificationWorkspaceRules: many(userNotificationWorkspaceRuleTable),
+    // ASYGNUZ
+    customFields: many(customFieldTable),
   }),
 );
 
@@ -109,6 +130,15 @@ export const projectTableRelations = relations(
     githubIntegration: many(githubIntegrationTable),
     integrations: many(integrationTable),
     notificationWorkspaceProjects: many(userNotificationWorkspaceProjectTable),
+    // ASYGNUZ
+    goals: many(goalTable),
+    recurringTasks: many(recurringTaskTable),
+    taskTemplates: many(taskTemplateTable),
+    automationRules: many(automationRuleTable),
+    members: many(projectMemberTable),
+    sprints: many(sprintTable),
+    clientAccess: many(clientProjectAccessTable),
+    docPages: many(docPageTable),
   }),
 );
 
@@ -144,9 +174,16 @@ export const taskTableRelations = relations(taskTable, ({ one, many }) => ({
     fields: [taskTable.userId],
     references: [userTable.id],
   }),
+  // ASYGNUZ
+  assignees: many(taskAssigneeTable),
   column: one(columnTable, {
     fields: [taskTable.columnId],
     references: [columnTable.id],
+  }),
+  // ASYGNUZ
+  sprint: one(sprintTable, {
+    fields: [taskTable.sprintId],
+    references: [sprintTable.id],
   }),
   timeEntries: many(timeEntryTable),
   activities: many(activityTable),
@@ -154,10 +191,14 @@ export const taskTableRelations = relations(taskTable, ({ one, many }) => ({
   assets: many(assetTable),
   labels: many(labelTable),
   externalLinks: many(externalLinkTable),
+  // ASYGNUZ
+  goalTasks: many(goalTaskTable),
   sourceRelations: many(taskRelationTable, { relationName: "sourceTask" }),
   targetRelations: many(taskRelationTable, { relationName: "targetTask" }),
   remindersSent: many(taskReminderSentTable),
   customFieldValues: many(customFieldValueTable),
+  // ASYGNUZ: renamed from the fork's customFieldValues (upstream owns that key).
+  taskCustomFieldValues: many(taskCustomFieldValueTable),
 }));
 
 export const timeEntryTableRelations = relations(timeEntryTable, ({ one }) => ({
@@ -416,6 +457,223 @@ export const customFieldValueTableRelations = relations(
     task: one(taskTable, {
       fields: [customFieldValueTable.taskId],
       references: [taskTable.id],
+    }),
+  }),
+);
+
+// ASYGNUZ: relaciones de las tablas del fork.
+
+// ASYGNUZ: Scrum sprints for a project.
+export const sprintTableRelations = relations(sprintTable, ({ one, many }) => ({
+  project: one(projectTable, {
+    fields: [sprintTable.projectId],
+    references: [projectTable.id],
+  }),
+  tasks: many(taskTable),
+}));
+// ASYGNUZ: Service Desk -- external client accounts and their access.
+export const clientAccountTableRelations = relations(
+  clientAccountTable,
+  ({ many }) => ({
+    projectAccess: many(clientProjectAccessTable),
+    sessions: many(clientSessionTable),
+  }),
+);
+// ASYGNUZ
+export const clientProjectAccessTableRelations = relations(
+  clientProjectAccessTable,
+  ({ one }) => ({
+    clientAccount: one(clientAccountTable, {
+      fields: [clientProjectAccessTable.clientAccountId],
+      references: [clientAccountTable.id],
+    }),
+    project: one(projectTable, {
+      fields: [clientProjectAccessTable.projectId],
+      references: [projectTable.id],
+    }),
+    invitedBy: one(userTable, {
+      fields: [clientProjectAccessTable.invitedByUserId],
+      references: [userTable.id],
+    }),
+  }),
+);
+// ASYGNUZ
+export const clientSessionTableRelations = relations(
+  clientSessionTable,
+  ({ one }) => ({
+    clientAccount: one(clientAccountTable, {
+      fields: [clientSessionTable.clientAccountId],
+      references: [clientAccountTable.id],
+    }),
+  }),
+);
+// ASYGNUZ: quién tiene acceso explícito a un proyecto restringido. Ver
+// project-member/utils/can-access-project.ts.
+export const projectMemberTableRelations = relations(
+  projectMemberTable,
+  ({ one }) => ({
+    project: one(projectTable, {
+      fields: [projectMemberTable.projectId],
+      references: [projectTable.id],
+    }),
+    user: one(userTable, {
+      fields: [projectMemberTable.userId],
+      references: [userTable.id],
+    }),
+  }),
+);
+// ASYGNUZ
+export const goalTableRelations = relations(goalTable, ({ one, many }) => ({
+  project: one(projectTable, {
+    fields: [goalTable.projectId],
+    references: [projectTable.id],
+  }),
+  goalTasks: many(goalTaskTable),
+}));
+// ASYGNUZ
+export const goalTaskTableRelations = relations(goalTaskTable, ({ one }) => ({
+  goal: one(goalTable, {
+    fields: [goalTaskTable.goalId],
+    references: [goalTable.id],
+  }),
+  task: one(taskTable, {
+    fields: [goalTaskTable.taskId],
+    references: [taskTable.id],
+  }),
+}));
+// ASYGNUZ
+export const recurringTaskTableRelations = relations(
+  recurringTaskTable,
+  ({ one }) => ({
+    project: one(projectTable, {
+      fields: [recurringTaskTable.projectId],
+      references: [projectTable.id],
+    }),
+    assignee: one(userTable, {
+      fields: [recurringTaskTable.assigneeId],
+      references: [userTable.id],
+    }),
+  }),
+);
+// ASYGNUZ
+export const taskTemplateTableRelations = relations(
+  taskTemplateTable,
+  ({ one }) => ({
+    project: one(projectTable, {
+      fields: [taskTemplateTable.projectId],
+      references: [projectTable.id],
+    }),
+  }),
+);
+// ASYGNUZ
+export const automationRuleTableRelations = relations(
+  automationRuleTable,
+  ({ one }) => ({
+    project: one(projectTable, {
+      fields: [automationRuleTable.projectId],
+      references: [projectTable.id],
+    }),
+  }),
+);
+// ASYGNUZ
+export const taskAssigneeTableRelations = relations(
+  taskAssigneeTable,
+  ({ one }) => ({
+    task: one(taskTable, {
+      fields: [taskAssigneeTable.taskId],
+      references: [taskTable.id],
+    }),
+    user: one(userTable, {
+      fields: [taskAssigneeTable.userId],
+      references: [userTable.id],
+    }),
+  }),
+);
+// ASYGNUZ
+export const externalContactTableRelations = relations(
+  externalContactTable,
+  ({ one, many }) => ({
+    workspace: one(workspaceTable, {
+      fields: [externalContactTable.workspaceId],
+      references: [workspaceTable.id],
+    }),
+    taskAssignments: many(taskExternalAssigneeTable),
+  }),
+);
+// ASYGNUZ
+export const taskExternalAssigneeTableRelations = relations(
+  taskExternalAssigneeTable,
+  ({ one }) => ({
+    task: one(taskTable, {
+      fields: [taskExternalAssigneeTable.taskId],
+      references: [taskTable.id],
+    }),
+    externalContact: one(externalContactTable, {
+      fields: [taskExternalAssigneeTable.externalContactId],
+      references: [externalContactTable.id],
+    }),
+  }),
+);
+// ASYGNUZ
+export const activityReactionTableRelations = relations(
+  activityReactionTable,
+  ({ one }) => ({
+    activity: one(activityTable, {
+      fields: [activityReactionTable.activityId],
+      references: [activityTable.id],
+    }),
+    user: one(userTable, {
+      fields: [activityReactionTable.userId],
+      references: [userTable.id],
+    }),
+  }),
+);
+// ASYGNUZ: Campos Personalizados.
+export const customFieldTableRelations = relations(
+  customFieldTable,
+  ({ one, many }) => ({
+    workspace: one(workspaceTable, {
+      fields: [customFieldTable.workspaceId],
+      references: [workspaceTable.id],
+    }),
+    values: many(taskCustomFieldValueTable),
+  }),
+);
+// ASYGNUZ
+export const taskCustomFieldValueTableRelations = relations(
+  taskCustomFieldValueTable,
+  ({ one }) => ({
+    task: one(taskTable, {
+      fields: [taskCustomFieldValueTable.taskId],
+      references: [taskTable.id],
+    }),
+    customField: one(customFieldTable, {
+      fields: [taskCustomFieldValueTable.customFieldId],
+      references: [customFieldTable.id],
+    }),
+  }),
+);
+// ASYGNUZ
+export const docPageTableRelations = relations(
+  docPageTable,
+  ({ one, many }) => ({
+    project: one(projectTable, {
+      fields: [docPageTable.projectId],
+      references: [projectTable.id],
+    }),
+    parent: one(docPageTable, {
+      fields: [docPageTable.parentId],
+      references: [docPageTable.id],
+      relationName: "docPageParent",
+    }),
+    children: many(docPageTable, { relationName: "docPageParent" }),
+    createdBy: one(userTable, {
+      fields: [docPageTable.createdByUserId],
+      references: [userTable.id],
+    }),
+    updatedBy: one(userTable, {
+      fields: [docPageTable.updatedByUserId],
+      references: [userTable.id],
     }),
   }),
 );

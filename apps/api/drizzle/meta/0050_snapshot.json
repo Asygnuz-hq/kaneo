@@ -1,6 +1,6 @@
 {
-	"id": "f9757406-e33b-407b-9849-36c7af901b05",
-	"prevId": "330dc3f0-66d6-4ebb-bfd5-0e40aac5a651",
+	"id": "f2b60a13-7ff1-4228-8609-babddca7cb94",
+	"prevId": "c90f72f3-2921-4af4-80fe-a79bd0756c72",
 	"version": "7",
 	"dialect": "postgresql",
 	"tables": {
@@ -869,6 +869,262 @@
 			"checkConstraints": {},
 			"isRLSEnabled": false
 		},
+		"public.client_account": {
+			"name": "client_account",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "text",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"email": {
+					"name": "email",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"name": {
+					"name": "name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"password_hash": {
+					"name": "password_hash",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"invite_token_hash": {
+					"name": "invite_token_hash",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"invite_token_expires_at": {
+					"name": "invite_token_expires_at",
+					"type": "timestamp",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				},
+				"updated_at": {
+					"name": "updated_at",
+					"type": "timestamp",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"client_account_email_unique": {
+					"name": "client_account_email_unique",
+					"nullsNotDistinct": false,
+					"columns": ["email"]
+				},
+				"client_account_invite_token_hash_unique": {
+					"name": "client_account_invite_token_hash_unique",
+					"nullsNotDistinct": false,
+					"columns": ["invite_token_hash"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.client_project_access": {
+			"name": "client_project_access",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "text",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"client_account_id": {
+					"name": "client_account_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"project_id": {
+					"name": "project_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"invited_by_user_id": {
+					"name": "invited_by_user_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {
+				"client_project_access_projectId_idx": {
+					"name": "client_project_access_projectId_idx",
+					"columns": [
+						{
+							"expression": "project_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {
+				"client_project_access_client_account_id_client_account_id_fk": {
+					"name": "client_project_access_client_account_id_client_account_id_fk",
+					"tableFrom": "client_project_access",
+					"tableTo": "client_account",
+					"columnsFrom": ["client_account_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				},
+				"client_project_access_project_id_project_id_fk": {
+					"name": "client_project_access_project_id_project_id_fk",
+					"tableFrom": "client_project_access",
+					"tableTo": "project",
+					"columnsFrom": ["project_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "cascade"
+				},
+				"client_project_access_invited_by_user_id_user_id_fk": {
+					"name": "client_project_access_invited_by_user_id_user_id_fk",
+					"tableFrom": "client_project_access",
+					"tableTo": "user",
+					"columnsFrom": ["invited_by_user_id"],
+					"columnsTo": ["id"],
+					"onDelete": "set null",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"client_project_access_client_id_project_id_unique": {
+					"name": "client_project_access_client_id_project_id_unique",
+					"nullsNotDistinct": false,
+					"columns": ["client_account_id", "project_id"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.client_session": {
+			"name": "client_session",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "text",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"client_account_id": {
+					"name": "client_account_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"token_hash": {
+					"name": "token_hash",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"expires_at": {
+					"name": "expires_at",
+					"type": "timestamp",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				},
+				"ip_address": {
+					"name": "ip_address",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"user_agent": {
+					"name": "user_agent",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				}
+			},
+			"indexes": {
+				"client_session_clientAccountId_idx": {
+					"name": "client_session_clientAccountId_idx",
+					"columns": [
+						{
+							"expression": "client_account_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {
+				"client_session_client_account_id_client_account_id_fk": {
+					"name": "client_session_client_account_id_client_account_id_fk",
+					"tableFrom": "client_session",
+					"tableTo": "client_account",
+					"columnsFrom": ["client_account_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"client_session_token_hash_unique": {
+					"name": "client_session_token_hash_unique",
+					"nullsNotDistinct": false,
+					"columns": ["token_hash"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
 		"public.column": {
 			"name": "column",
 			"schema": "",
@@ -1073,8 +1329,8 @@
 			"checkConstraints": {},
 			"isRLSEnabled": false
 		},
-		"public.custom_field_definition": {
-			"name": "custom_field_definition",
+		"public.custom_field": {
+			"name": "custom_field",
 			"schema": "",
 			"columns": {
 				"id": {
@@ -1083,8 +1339,8 @@
 					"primaryKey": true,
 					"notNull": true
 				},
-				"project_id": {
-					"name": "project_id",
+				"workspace_id": {
+					"name": "workspace_id",
 					"type": "text",
 					"primaryKey": false,
 					"notNull": true
@@ -1101,22 +1357,9 @@
 					"primaryKey": false,
 					"notNull": true
 				},
-				"required": {
-					"name": "required",
-					"type": "boolean",
-					"primaryKey": false,
-					"notNull": true,
-					"default": false
-				},
-				"default_value": {
-					"name": "default_value",
-					"type": "text",
-					"primaryKey": false,
-					"notNull": false
-				},
 				"options": {
 					"name": "options",
-					"type": "jsonb",
+					"type": "text",
 					"primaryKey": false,
 					"notNull": false
 				},
@@ -1143,11 +1386,11 @@
 				}
 			},
 			"indexes": {
-				"custom_field_def_projectId_idx": {
-					"name": "custom_field_def_projectId_idx",
+				"custom_field_workspaceId_idx": {
+					"name": "custom_field_workspaceId_idx",
 					"columns": [
 						{
-							"expression": "project_id",
+							"expression": "workspace_id",
 							"isExpression": false,
 							"asc": true,
 							"nulls": "last"
@@ -1160,112 +1403,11 @@
 				}
 			},
 			"foreignKeys": {
-				"custom_field_definition_project_id_project_id_fk": {
-					"name": "custom_field_definition_project_id_project_id_fk",
-					"tableFrom": "custom_field_definition",
-					"tableTo": "project",
-					"columnsFrom": ["project_id"],
-					"columnsTo": ["id"],
-					"onDelete": "cascade",
-					"onUpdate": "cascade"
-				}
-			},
-			"compositePrimaryKeys": {},
-			"uniqueConstraints": {},
-			"policies": {},
-			"checkConstraints": {},
-			"isRLSEnabled": false
-		},
-		"public.custom_field_value": {
-			"name": "custom_field_value",
-			"schema": "",
-			"columns": {
-				"id": {
-					"name": "id",
-					"type": "text",
-					"primaryKey": true,
-					"notNull": true
-				},
-				"task_id": {
-					"name": "task_id",
-					"type": "text",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"field_id": {
-					"name": "field_id",
-					"type": "text",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"value": {
-					"name": "value",
-					"type": "text",
-					"primaryKey": false,
-					"notNull": false
-				},
-				"created_at": {
-					"name": "created_at",
-					"type": "timestamp",
-					"primaryKey": false,
-					"notNull": true,
-					"default": "now()"
-				},
-				"updated_at": {
-					"name": "updated_at",
-					"type": "timestamp",
-					"primaryKey": false,
-					"notNull": true,
-					"default": "now()"
-				}
-			},
-			"indexes": {
-				"custom_field_value_taskId_idx": {
-					"name": "custom_field_value_taskId_idx",
-					"columns": [
-						{
-							"expression": "task_id",
-							"isExpression": false,
-							"asc": true,
-							"nulls": "last"
-						}
-					],
-					"isUnique": false,
-					"concurrently": false,
-					"method": "btree",
-					"with": {}
-				},
-				"custom_field_value_fieldId_idx": {
-					"name": "custom_field_value_fieldId_idx",
-					"columns": [
-						{
-							"expression": "field_id",
-							"isExpression": false,
-							"asc": true,
-							"nulls": "last"
-						}
-					],
-					"isUnique": false,
-					"concurrently": false,
-					"method": "btree",
-					"with": {}
-				}
-			},
-			"foreignKeys": {
-				"custom_field_value_task_id_task_id_fk": {
-					"name": "custom_field_value_task_id_task_id_fk",
-					"tableFrom": "custom_field_value",
-					"tableTo": "task",
-					"columnsFrom": ["task_id"],
-					"columnsTo": ["id"],
-					"onDelete": "cascade",
-					"onUpdate": "cascade"
-				},
-				"custom_field_value_field_id_custom_field_definition_id_fk": {
-					"name": "custom_field_value_field_id_custom_field_definition_id_fk",
-					"tableFrom": "custom_field_value",
-					"tableTo": "custom_field_definition",
-					"columnsFrom": ["field_id"],
+				"custom_field_workspace_id_workspace_id_fk": {
+					"name": "custom_field_workspace_id_workspace_id_fk",
+					"tableFrom": "custom_field",
+					"tableTo": "workspace",
+					"columnsFrom": ["workspace_id"],
 					"columnsTo": ["id"],
 					"onDelete": "cascade",
 					"onUpdate": "cascade"
@@ -1273,10 +1415,10 @@
 			},
 			"compositePrimaryKeys": {},
 			"uniqueConstraints": {
-				"custom_field_value_task_field_unique": {
-					"name": "custom_field_value_task_field_unique",
+				"custom_field_workspace_id_name_unique": {
+					"name": "custom_field_workspace_id_name_unique",
 					"nullsNotDistinct": false,
-					"columns": ["task_id", "field_id"]
+					"columns": ["workspace_id", "name"]
 				}
 			},
 			"policies": {},
@@ -1568,54 +1710,6 @@
 				"external_link_integration_id_integration_id_fk": {
 					"name": "external_link_integration_id_integration_id_fk",
 					"tableFrom": "external_link",
-					"tableTo": "integration",
-					"columnsFrom": ["integration_id"],
-					"columnsTo": ["id"],
-					"onDelete": "cascade",
-					"onUpdate": "cascade"
-				}
-			},
-			"compositePrimaryKeys": {},
-			"uniqueConstraints": {},
-			"policies": {},
-			"checkConstraints": {},
-			"isRLSEnabled": false
-		},
-		"public.github_import": {
-			"name": "github_import",
-			"schema": "",
-			"columns": {
-				"integration_id": {
-					"name": "integration_id",
-					"type": "text",
-					"primaryKey": true,
-					"notNull": true
-				},
-				"run_id": {
-					"name": "run_id",
-					"type": "text",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"state": {
-					"name": "state",
-					"type": "jsonb",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"updated_at": {
-					"name": "updated_at",
-					"type": "timestamp",
-					"primaryKey": false,
-					"notNull": true,
-					"default": "now()"
-				}
-			},
-			"indexes": {},
-			"foreignKeys": {
-				"github_import_integration_id_integration_id_fk": {
-					"name": "github_import_integration_id_integration_id_fk",
-					"tableFrom": "github_import",
 					"tableTo": "integration",
 					"columnsFrom": ["integration_id"],
 					"columnsTo": ["id"],
@@ -2015,12 +2109,6 @@
 					"notNull": true,
 					"default": "now()"
 				},
-				"deletion_started_at": {
-					"name": "deletion_started_at",
-					"type": "timestamp",
-					"primaryKey": false,
-					"notNull": false
-				},
 				"task_id": {
 					"name": "task_id",
 					"type": "text",
@@ -2061,40 +2149,6 @@
 						}
 					],
 					"isUnique": false,
-					"concurrently": false,
-					"method": "btree",
-					"with": {}
-				},
-				"label_workspace_cascade_idx": {
-					"name": "label_workspace_cascade_idx",
-					"columns": [
-						{
-							"expression": "workspace_id",
-							"isExpression": false,
-							"asc": true,
-							"nulls": "last"
-						},
-						{
-							"expression": "name",
-							"isExpression": false,
-							"asc": true,
-							"nulls": "last"
-						},
-						{
-							"expression": "created_at",
-							"isExpression": false,
-							"asc": true,
-							"nulls": "last"
-						},
-						{
-							"expression": "id",
-							"isExpression": false,
-							"asc": true,
-							"nulls": "last"
-						}
-					],
-					"isUnique": false,
-					"where": "\"label\".\"task_id\" is not null",
 					"concurrently": false,
 					"method": "btree",
 					"with": {}
@@ -2449,6 +2503,85 @@
 			"checkConstraints": {},
 			"isRLSEnabled": false
 		},
+		"public.project_member": {
+			"name": "project_member",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "text",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"project_id": {
+					"name": "project_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"user_id": {
+					"name": "user_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {
+				"project_member_userId_idx": {
+					"name": "project_member_userId_idx",
+					"columns": [
+						{
+							"expression": "user_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {
+				"project_member_project_id_project_id_fk": {
+					"name": "project_member_project_id_project_id_fk",
+					"tableFrom": "project_member",
+					"tableTo": "project",
+					"columnsFrom": ["project_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "cascade"
+				},
+				"project_member_user_id_user_id_fk": {
+					"name": "project_member_user_id_user_id_fk",
+					"tableFrom": "project_member",
+					"tableTo": "user",
+					"columnsFrom": ["user_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"project_member_project_id_user_id_unique": {
+					"name": "project_member_project_id_user_id_unique",
+					"nullsNotDistinct": false,
+					"columns": ["project_id", "user_id"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
 		"public.project": {
 			"name": "project",
 			"schema": "",
@@ -2677,6 +2810,216 @@
 					"name": "session_token_unique",
 					"nullsNotDistinct": false,
 					"columns": ["token"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.sprint": {
+			"name": "sprint",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "text",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"project_id": {
+					"name": "project_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"name": {
+					"name": "name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"goal": {
+					"name": "goal",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"start_date": {
+					"name": "start_date",
+					"type": "timestamp",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"end_date": {
+					"name": "end_date",
+					"type": "timestamp",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"status": {
+					"name": "status",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "'planned'"
+				},
+				"position": {
+					"name": "position",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true,
+					"default": 0
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				},
+				"updated_at": {
+					"name": "updated_at",
+					"type": "timestamp",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {
+				"sprint_projectId_idx": {
+					"name": "sprint_projectId_idx",
+					"columns": [
+						{
+							"expression": "project_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {
+				"sprint_project_id_project_id_fk": {
+					"name": "sprint_project_id_project_id_fk",
+					"tableFrom": "sprint",
+					"tableTo": "project",
+					"columnsFrom": ["project_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "cascade"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.task_custom_field_value": {
+			"name": "task_custom_field_value",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "text",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"task_id": {
+					"name": "task_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"custom_field_id": {
+					"name": "custom_field_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"value": {
+					"name": "value",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				},
+				"updated_at": {
+					"name": "updated_at",
+					"type": "timestamp",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {
+				"task_custom_field_value_taskId_idx": {
+					"name": "task_custom_field_value_taskId_idx",
+					"columns": [
+						{
+							"expression": "task_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				},
+				"task_custom_field_value_customFieldId_idx": {
+					"name": "task_custom_field_value_customFieldId_idx",
+					"columns": [
+						{
+							"expression": "custom_field_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {
+				"task_custom_field_value_task_id_task_id_fk": {
+					"name": "task_custom_field_value_task_id_task_id_fk",
+					"tableFrom": "task_custom_field_value",
+					"tableTo": "task",
+					"columnsFrom": ["task_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "cascade"
+				},
+				"task_custom_field_value_custom_field_id_custom_field_id_fk": {
+					"name": "task_custom_field_value_custom_field_id_custom_field_id_fk",
+					"tableFrom": "task_custom_field_value",
+					"tableTo": "custom_field",
+					"columnsFrom": ["custom_field_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "cascade"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"task_custom_field_value_task_id_custom_field_id_unique": {
+					"name": "task_custom_field_value_task_id_custom_field_id_unique",
+					"nullsNotDistinct": false,
+					"columns": ["task_id", "custom_field_id"]
 				}
 			},
 			"policies": {},
@@ -2922,6 +3265,19 @@
 					"notNull": true,
 					"default": "'low'"
 				},
+				"issue_type": {
+					"name": "issue_type",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "'task'"
+				},
+				"sprint_id": {
+					"name": "sprint_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
 				"start_date": {
 					"name": "start_date",
 					"type": "timestamp",
@@ -2931,6 +3287,12 @@
 				"due_date": {
 					"name": "due_date",
 					"type": "timestamp",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"requested_by_client_id": {
+					"name": "requested_by_client_id",
+					"type": "text",
 					"primaryKey": false,
 					"notNull": false
 				},
@@ -3009,6 +3371,36 @@
 					"concurrently": false,
 					"method": "btree",
 					"with": {}
+				},
+				"task_sprintId_idx": {
+					"name": "task_sprintId_idx",
+					"columns": [
+						{
+							"expression": "sprint_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				},
+				"task_requestedByClientId_idx": {
+					"name": "task_requestedByClientId_idx",
+					"columns": [
+						{
+							"expression": "requested_by_client_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
 				}
 			},
 			"foreignKeys": {
@@ -3035,6 +3427,24 @@
 					"tableFrom": "task",
 					"tableTo": "column",
 					"columnsFrom": ["column_id"],
+					"columnsTo": ["id"],
+					"onDelete": "set null",
+					"onUpdate": "cascade"
+				},
+				"task_sprint_id_sprint_id_fk": {
+					"name": "task_sprint_id_sprint_id_fk",
+					"tableFrom": "task",
+					"tableTo": "sprint",
+					"columnsFrom": ["sprint_id"],
+					"columnsTo": ["id"],
+					"onDelete": "set null",
+					"onUpdate": "cascade"
+				},
+				"task_requested_by_client_id_client_account_id_fk": {
+					"name": "task_requested_by_client_id_client_account_id_fk",
+					"tableFrom": "task",
+					"tableTo": "client_account",
+					"columnsFrom": ["requested_by_client_id"],
 					"columnsTo": ["id"],
 					"onDelete": "set null",
 					"onUpdate": "cascade"
