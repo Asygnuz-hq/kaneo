@@ -89,6 +89,7 @@ import { boardSchema, descriptionPageSchema } from "./task/response";
 import { descriptionPageQuery, listTasksQuery } from "./task/schema";
 import taskRelation from "./task-relation";
 import taskTemplate from "./task-template";
+import goal from "./goal";
 import telegramIntegration from "./telegram-integration";
 import timeEntry from "./time-entry";
 import user from "./user";
@@ -878,6 +879,7 @@ export function createApp() {
   );
   const taskRelationApi = api.route("/task-relation", taskRelation);
   const taskTemplateApi = api.route("/task-template", taskTemplate);
+  const goalApi = api.route("/goal", goal);
   const externalLinkApi = api.route("/external-link", externalLink);
   const externalContactApi = api.route("/external-contact", externalContact);
   const workflowRuleApi = api.route("/workflow-rule", workflowRule);
@@ -1025,6 +1027,7 @@ export function createApp() {
     taskApi,
     taskRelationApi,
     taskTemplateApi,
+    goalApi,
     telegramIntegrationApi,
     timeEntryApi,
     userApi,
@@ -1170,6 +1173,7 @@ const {
   taskApi,
   taskRelationApi,
   taskTemplateApi,
+  goalApi,
   telegramIntegrationApi,
   timeEntryApi,
   userApi,
@@ -1219,6 +1223,7 @@ export type AppType =
   | typeof telegramIntegrationApi
   | typeof taskRelationApi
   | typeof taskTemplateApi
+  | typeof goalApi
   | typeof externalLinkApi
   | typeof externalContactApi
   | typeof workflowRuleApi
