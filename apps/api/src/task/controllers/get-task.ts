@@ -12,6 +12,7 @@ import {
   projectTable,
   taskRelationTable,
 } from "../../database/schema";
+import { computeExecutedPct } from "../executed-pct";
 
 async function getTask(taskId: string, board = false, userId?: string) {
   const task = await db
@@ -34,6 +35,7 @@ async function getTask(taskId: string, board = false, userId?: string) {
       startDate: taskTable.startDate,
       dueDate: taskTable.dueDate,
       recurrence: taskTable.recurrence,
+      spec: taskTable.spec,
       position: taskTable.position,
       createdAt: taskTable.createdAt,
       userId: taskTable.userId,
@@ -53,8 +55,15 @@ async function getTask(taskId: string, board = false, userId?: string) {
     });
   }
 
-  if (!board) return task[0];
-  const { workspaceId, ...result } = task[0];
+  const found = {
+    ...task[0],
+    executedPct:
+      task[0].issueType === "requirement"
+        ? await computeExecutedPct(task[0].id)
+        : null,
+  };
+  if (!board) return found;
+  const { workspaceId, ...result } = found;
   if (!workspaceId) return result;
   const parent = alias(taskTable, "parent");
   const parents = await db

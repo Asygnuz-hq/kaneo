@@ -12,6 +12,7 @@ import type { ExternalLink } from "@/types/external-link";
 import { TaskActivity } from "./task-activity";
 import TaskDescription from "./task-description";
 import TaskRelations from "./task-relations";
+import TaskSpecEditor from "./task-spec-editor";
 import TaskSubtasks from "./task-subtasks";
 import TaskTitle from "./task-title";
 import { TaskTimeTracking } from "./task-time-tracking";
@@ -85,7 +86,11 @@ export default function TaskDetailsContent({
 
       {properties}
 
-      <TaskDescription taskId={taskId} />
+      {task?.issueType === "requirement" || task?.issueType === "story" ? (
+        <TaskSpecEditor taskId={taskId} projectId={projectId} />
+      ) : (
+        <TaskDescription taskId={taskId} />
+      )}
 
       <div className="mt-6 flex flex-col gap-6">
         {task && (
@@ -94,6 +99,7 @@ export default function TaskDetailsContent({
             projectId={projectId}
             workspaceId={workspaceId}
             parentStatus={task.status}
+            parentIssueType={task.issueType}
           />
         )}
         <TaskRelations

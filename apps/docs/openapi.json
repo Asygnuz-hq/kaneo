@@ -230,7 +230,7 @@
           },
           "issueType": {
             "type": "string",
-            "description": "One of: task, story, bug, epic."
+            "description": "One of: task, story, bug, epic, requirement."
           },
           "sprintId": {
             "type": [
@@ -1299,6 +1299,133 @@
           "pagination"
         ]
       },
+      "WorkspaceRequirementList": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/WorkspaceRequirement"
+        }
+      },
+      "WorkspaceRequirement": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "number": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "description": "Slug of the column it sits in."
+          },
+          "priority": {
+            "type": "string",
+            "description": "One of: no-priority, low, medium, high, urgent."
+          },
+          "startDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "dueDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "spec": {
+            "description": "Structured payload for 'requirement' / 'story' tasks; null otherwise."
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "projectName": {
+            "type": "string"
+          },
+          "projectSlug": {
+            "type": "string"
+          },
+          "totalStories": {
+            "type": "number",
+            "description": "Child stories (subtask relations) of this requirement."
+          },
+          "doneStories": {
+            "type": "number",
+            "description": "Child stories currently in a final column."
+          },
+          "executedPct": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Requirement tasks only: % of child stories in a final column. Null when there are no children yet, or the task is not a requirement."
+          },
+          "stories": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "number": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "done": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "number",
+                "title",
+                "status",
+                "done"
+              ]
+            },
+            "description": "The requirement's child stories."
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "title",
+          "status",
+          "priority",
+          "startDate",
+          "dueDate",
+          "createdAt",
+          "projectId",
+          "projectName",
+          "projectSlug",
+          "totalStories",
+          "doneStories",
+          "executedPct",
+          "stories"
+        ]
+      },
       "BulkTaskResult": {
         "type": "object",
         "properties": {
@@ -1408,7 +1535,7 @@
           },
           "issueType": {
             "type": "string",
-            "description": "One of: task, story, bug, epic."
+            "description": "One of: task, story, bug, epic, requirement."
           },
           "sprintId": {
             "type": [
@@ -1440,6 +1567,16 @@
                 "type": "null"
               }
             ]
+          },
+          "spec": {
+            "description": "Structured payload for 'requirement' / 'story' tasks; null otherwise."
+          },
+          "executedPct": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Requirement tasks only: % of child stories in a final column. Null when there are no children yet, or the task is not a requirement."
           },
           "createdAt": {
             "type": "string",
@@ -1480,6 +1617,11 @@
           "dueDate",
           "createdAt"
         ]
+      },
+      "TaskSpecInput": {
+        "type": "object",
+        "additionalProperties": {},
+        "description": "Structured payload for issueType 'requirement' or 'story'. When set, `description` is regenerated from it."
       },
       "TaskByTicketId": {
         "allOf": [
@@ -13082,6 +13224,61 @@
         }
       }
     },
+    "/task/requirements": {
+      "get": {
+        "operationId": "listWorkspaceRequirements",
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "List workspace requirements",
+        "description": "Every 'requirement' task in the workspace, each with its structured spec and child-story progress (total, done, executed %). One call for a Requisitos de Negocio overview.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "workspaceId",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The workspace's requirement tasks",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceRequirementList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
     "/task/bulk": {
       "patch": {
         "operationId": "bulkUpdateTasks",
@@ -13751,7 +13948,8 @@
                       "task",
                       "story",
                       "bug",
-                      "epic"
+                      "epic",
+                      "requirement"
                     ]
                   },
                   "status": {
@@ -13796,6 +13994,9 @@
                         "value"
                       ]
                     }
+                  },
+                  "spec": {
+                    "$ref": "#/components/schemas/TaskSpecInput"
                   }
                 },
                 "required": [
@@ -14216,7 +14417,8 @@
                       "task",
                       "story",
                       "bug",
-                      "epic"
+                      "epic",
+                      "requirement"
                     ]
                   },
                   "status": {
@@ -15797,6 +15999,96 @@
           },
           "404": {
             "description": "Task not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/task/spec/{id}": {
+      "put": {
+        "operationId": "updateTaskSpec",
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "Update task structured spec",
+        "description": "Set the structured payload for a 'requirement' or 'story' task. The task's `description` is regenerated from it.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "spec": {
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/TaskSpecInput"
+                      },
+                      {
+                        "description": "Structured payload for the task's issueType. `description` is regenerated from it."
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "spec"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated task",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Task"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed spec, or the task's issueType does not take one",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No workspace access, or missing task:update permission",
             "content": {
               "application/json": {
                 "schema": {

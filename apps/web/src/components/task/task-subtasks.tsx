@@ -23,6 +23,8 @@ import useGetTaskRelations from "@/hooks/queries/task-relation/use-get-task-rela
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import { useGetActiveWorkspaceUsers } from "@/hooks/queries/workspace-users/use-get-active-workspace-users";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
+import { cn } from "@/lib/cn";
+import { getIssueTypeIcon } from "@/lib/task-type";
 import { toast } from "@/lib/toast";
 import queryClient from "@/query-client";
 import type Task from "@/types/task";
@@ -32,11 +34,19 @@ import { useProjectSlugs } from "./sections/use-project-slugs";
 import SubtaskRow from "./subtask-row";
 import { useToggleTaskCompletion } from "./use-toggle-task-completion";
 
+// ASYGNUZ: epic and requirement are parent types, not subtasks.
+const SUBTASK_TYPES = ["task", "story", "bug"] as const;
+type SubtaskType = (typeof SUBTASK_TYPES)[number];
+
 type TaskSubtasksProps = {
   taskId: string;
   projectId: string;
   workspaceId: string;
   parentStatus: string;
+  // ASYGNUZ: the subtask's type is picked when it is created (task / story /
+  // bug). It defaults to a user story under a "requirement" parent and to a
+  // task under any other parent.
+  parentIssueType?: string | null;
 };
 
 export default function TaskSubtasks({
@@ -44,11 +54,16 @@ export default function TaskSubtasks({
   projectId,
   workspaceId,
   parentStatus,
+  parentIssueType,
 }: TaskSubtasksProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [isAdding, setIsAdding] = useState(false);
   const [newTitle, setNewTitle] = useState("");
+  const defaultSubtaskType: SubtaskType =
+    parentIssueType === "requirement" ? "story" : "task";
+  const [subtaskType, setSubtaskType] =
+    useState<SubtaskType>(defaultSubtaskType);
   const [deleteTaskId, setDeleteTaskId] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [focusedIndex, setFocusedIndex] = useState(-1);
@@ -250,6 +265,7 @@ export default function TaskSubtasks({
         projectId,
         status: initialStatus,
         priority: "no-priority",
+        issueType: subtaskType,
       });
 
       await createRelation.mutateAsync({
@@ -259,6 +275,7 @@ export default function TaskSubtasks({
       });
 
       setNewTitle("");
+      setSubtaskType(defaultSubtaskType);
       setIsAdding(false);
     } catch {
       toast.error(t("tasks:subtasks.createError"));
@@ -311,7 +328,10 @@ export default function TaskSubtasks({
               <SectionAddButton
                 data-task-action="addSubtask"
                 aria-label={`${t("tasks:subtasks.addAction")} ${t("tasks:subtasks.title")}`}
-                onClick={() => setIsAdding(true)}
+                onClick={() => {
+                  setSubtaskType(defaultSubtaskType);
+                  setIsAdding(true);
+                }}
                 disabled={!canCreateSubtask}
               />
             )
@@ -375,43 +395,64 @@ export default function TaskSubtasks({
         </div>
 
         {isAdding && canEdit && canCreate && (
-          <div className="flex items-center gap-2 px-1 pt-1">
-            <Input
-              size="sm"
-              placeholder={t("tasks:subtasks.inputPlaceholder")}
-              value={newTitle}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                setNewTitle(e.target.value)
-              }
-              onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
-                if (e.key === "Enter") handleAddSubtask();
-                if (e.key === "Escape") {
-                  e.stopPropagation();
+          <div className="flex flex-col gap-2 px-1 pt-1">
+            <div className="flex items-center gap-1">
+              {SUBTASK_TYPES.map((type) => (
+                <button
+                  key={type}
+                  type="button"
+                  aria-pressed={subtaskType === type}
+                  onClick={() => setSubtaskType(type)}
+                  className={cn(
+                    "flex items-center gap-1 rounded-md border px-2 py-1 text-xs transition-colors",
+                    subtaskType === type
+                      ? "border-primary bg-primary/10 text-foreground"
+                      : "border-border text-muted-foreground hover:bg-accent/50",
+                  )}
+                >
+                  {getIssueTypeIcon(type)}
+                  {t(`tasks:type.${type}`)}
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center gap-2">
+              <Input
+                size="sm"
+                placeholder={t("tasks:subtasks.inputPlaceholder")}
+                value={newTitle}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                  setNewTitle(e.target.value)
+                }
+                onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
+                  if (e.key === "Enter") handleAddSubtask();
+                  if (e.key === "Escape") {
+                    e.stopPropagation();
+                    setIsAdding(false);
+                    setNewTitle("");
+                  }
+                }}
+                autoFocus
+              />
+              <Button
+                size="xs"
+                onClick={handleAddSubtask}
+                disabled={
+                  !newTitle.trim() || createTask.isPending || !canCreateSubtask
+                }
+              >
+                {t("tasks:subtasks.addAction")}
+              </Button>
+              <Button
+                variant="ghost"
+                size="xs"
+                onClick={() => {
                   setIsAdding(false);
                   setNewTitle("");
-                }
-              }}
-              autoFocus
-            />
-            <Button
-              size="xs"
-              onClick={handleAddSubtask}
-              disabled={
-                !newTitle.trim() || createTask.isPending || !canCreateSubtask
-              }
-            >
-              {t("tasks:subtasks.addAction")}
-            </Button>
-            <Button
-              variant="ghost"
-              size="xs"
-              onClick={() => {
-                setIsAdding(false);
-                setNewTitle("");
-              }}
-            >
-              {t("common:actions.cancel")}
-            </Button>
+                }}
+              >
+                {t("common:actions.cancel")}
+              </Button>
+            </div>
           </div>
         )}
 

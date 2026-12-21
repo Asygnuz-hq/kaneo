@@ -3,6 +3,7 @@ import { MAX_TASK_POSITION } from "./controllers/next-task-position";
 import { isTimeZone } from "./is-time-zone";
 import { taskRecurrenceSchema } from "./recurrence/schema";
 import { TICKET_ID_PATTERN } from "./ticket-id";
+import { taskSpecInputSchema } from "./spec";
 import { VALID_ISSUE_TYPES, VALID_PRIORITIES } from "./validate-task-fields";
 
 export const taskParam = z.object({ id: z.string() });
@@ -37,6 +38,10 @@ export const assignedTasksQuery = z.object({
     description:
       "Return only the total, with an empty tasks array, without loading task rows or labels.",
   }),
+});
+
+export const workspaceRequirementsQuery = z.object({
+  workspaceId: z.string(),
 });
 
 const priority = z.enum(VALID_PRIORITIES);
@@ -116,6 +121,10 @@ export const createTaskBody = z.object({
   customFields: z
     .array(z.object({ fieldId: z.string(), value: z.string() }))
     .optional(),
+  spec: taskSpecInputSchema.optional().openapi({
+    description:
+      "Structured payload for issueType 'requirement' or 'story'. When set, `description` is regenerated from it.",
+  }),
 });
 
 export const updateTaskBody = z.object({
@@ -190,6 +199,12 @@ export const updateRecurrenceBody = z.object({
 });
 export const updateTitleBody = z.object({ title: z.string() });
 export const updateDescriptionBody = z.object({ description: z.string() });
+export const updateSpecBody = z.object({
+  spec: taskSpecInputSchema.openapi({
+    description:
+      "Structured payload for the task's issueType. `description` is regenerated from it.",
+  }),
+});
 
 const surface = z.enum(["description", "comment"]).openapi({
   description: "Where the image is used, which decides how it is scoped.",

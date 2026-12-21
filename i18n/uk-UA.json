@@ -4080,7 +4080,8 @@
 			"epic": "Epic",
 			"label": "Type",
 			"story": "Story",
-			"task": "Task"
+			"task": "Task",
+			"requirement": "Business Requirement"
 		}
 	},
 	"invitations": {

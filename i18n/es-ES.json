@@ -3980,7 +3980,8 @@
 			"task": "Tarea",
 			"story": "Historia",
 			"bug": "Bug",
-			"epic": "Épica"
+			"epic": "Épica",
+			"requirement": "Requisito de Negocio"
 		},
 		"sprint": {
 			"label": "Sprint",

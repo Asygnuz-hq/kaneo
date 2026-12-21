@@ -2,7 +2,11 @@ import { nullableResponseTimestamp, responseTimestamp, z } from "../openapi";
 import { taskRecurrenceSchema } from "./recurrence/schema";
 
 const priorityDescription = "One of: no-priority, low, medium, high, urgent.";
-const issueTypeDescription = "One of: task, story, bug, epic.";
+const issueTypeDescription = "One of: task, story, bug, epic, requirement.";
+const specDescription =
+  "Structured payload for 'requirement' / 'story' tasks; null otherwise.";
+const executedPctDescription =
+  "Requirement tasks only: % of child stories in a final column. Null when there are no children yet, or the task is not a requirement.";
 
 export const taskSchema = z
   .object({
@@ -35,6 +39,12 @@ export const taskSchema = z
     startDate: nullableResponseTimestamp,
     dueDate: nullableResponseTimestamp,
     recurrence: z.union([taskRecurrenceSchema, z.null()]).optional(),
+    spec: z.unknown().nullable().openapi({ description: specDescription }),
+    executedPct: z
+      .number()
+      .nullable()
+      .optional()
+      .openapi({ description: executedPctDescription }),
     createdAt: responseTimestamp,
     customFields: z
       .array(z.object({ fieldId: z.string(), value: z.string() }))
@@ -208,6 +218,50 @@ export const boardSchema = z
       .openapi("BoardPagination"),
   })
   .openapi("BoardResponse");
+
+export const workspaceRequirementSchema = z
+  .object({
+    id: z.string(),
+    number: z.number().nullable(),
+    title: z.string(),
+    status: z
+      .string()
+      .openapi({ description: "Slug of the column it sits in." }),
+    priority: z.string().openapi({ description: priorityDescription }),
+    startDate: nullableResponseTimestamp,
+    dueDate: nullableResponseTimestamp,
+    createdAt: responseTimestamp,
+    spec: z.unknown().nullable().openapi({ description: specDescription }),
+    projectId: z.string(),
+    projectName: z.string(),
+    projectSlug: z.string(),
+    totalStories: z.number().openapi({
+      description: "Child stories (subtask relations) of this requirement.",
+    }),
+    doneStories: z.number().openapi({
+      description: "Child stories currently in a final column.",
+    }),
+    executedPct: z
+      .number()
+      .nullable()
+      .openapi({ description: executedPctDescription }),
+    stories: z
+      .array(
+        z.object({
+          id: z.string(),
+          number: z.number().nullable(),
+          title: z.string(),
+          status: z.string(),
+          done: z.boolean(),
+        }),
+      )
+      .openapi({ description: "The requirement's child stories." }),
+  })
+  .openapi("WorkspaceRequirement");
+
+export const workspaceRequirementListSchema = z
+  .array(workspaceRequirementSchema)
+  .openapi("WorkspaceRequirementList");
 
 export const bulkResultSchema = z
   .object({ success: z.boolean(), updatedCount: z.number() })

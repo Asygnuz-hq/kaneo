@@ -29,6 +29,7 @@ import {
   assertValidTaskStatus,
   isCustomFieldValueEmpty,
 } from "../validate-task-fields";
+import { parseSpec, specToDescription } from "../spec";
 import { claimTaskNumber } from "./claim-task-numbers";
 import { nextTaskPosition } from "./next-task-position";
 
@@ -67,6 +68,7 @@ async function createTask({
   customFields,
   draftAssetIds,
   issueType,
+  spec,
 }: {
   projectId: string;
   currentUserId: string;
@@ -81,11 +83,16 @@ async function createTask({
   customFields?: CustomFieldInput[];
   draftAssetIds?: string[];
   issueType?: string;
+  spec?: unknown;
 }) {
   const resolvedStatus = status || "to-do";
   const resolvedPriority = priority || "no-priority";
   const resolvedIssueType = issueType || "task";
   const normalizedCustomFields = deduplicateCustomFields(customFields);
+  const parsedSpec = parseSpec(resolvedIssueType, spec);
+  const resolvedDescription = parsedSpec
+    ? specToDescription(resolvedIssueType, parsedSpec, description || "")
+    : description || "";
 
   const normalizedUserId = userId?.trim() || undefined;
 
@@ -183,10 +190,11 @@ async function createTask({
         columnId: column?.id ?? null,
         startDate: startDate || null,
         dueDate: dueDate || null,
-        description: description || "",
+        description: resolvedDescription,
         priority: resolvedPriority,
         recurrence: recurrence ?? null,
         issueType: resolvedIssueType,
+        spec: parsedSpec ?? null,
         number: taskNumber,
         position: nextPosition,
       })
