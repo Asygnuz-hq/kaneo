@@ -1,5 +1,5 @@
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
-import { useId, useMemo } from "react";
+import { useId, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
@@ -10,6 +10,11 @@ import {
   isApiKeyExpiration,
 } from "@/components/settings/api-keys/api-key-expirations";
 import { ApiKeyExpiryToggle } from "@/components/settings/api-keys/api-key-expiry-toggle";
+import {
+  ApiKeyScopePicker,
+  EMPTY_API_KEY_SCOPE,
+  scopeToPermissions,
+} from "@/components/settings/api-keys/api-key-scope-picker";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -54,6 +59,7 @@ export function CreateApiKeyDialog({
   const { t } = useTranslation();
   const { mutateAsync: createApiKey, isPending } = useCreateApiKey();
   const expiresLabelId = useId();
+  const [scope, setScope] = useState(EMPTY_API_KEY_SCOPE);
 
   const schema = useMemo(
     () =>
@@ -78,8 +84,10 @@ export function CreateApiKeyDialog({
       const result = await createApiKey({
         name: data.name,
         expiresIn: getExpirationSeconds(data.expiresIn),
+        permissions: scopeToPermissions(scope),
       });
       form.reset();
+      setScope(EMPTY_API_KEY_SCOPE);
       onSuccess(result);
       onClose();
     } catch (error) {
@@ -94,6 +102,7 @@ export function CreateApiKeyDialog({
   const handleClose = () => {
     if (isPending) return;
     form.reset();
+    setScope(EMPTY_API_KEY_SCOPE);
     onClose();
   };
 
@@ -156,6 +165,11 @@ export function CreateApiKeyDialog({
                     />
                   </FormItem>
                 )}
+              />
+              <ApiKeyScopePicker
+                scope={scope}
+                onChange={setScope}
+                disabled={isPending}
               />
             </DialogPanel>
             <DialogFooter>

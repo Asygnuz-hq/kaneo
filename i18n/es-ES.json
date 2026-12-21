@@ -706,7 +706,9 @@
 				"validation": {
 					"nameRequired": "Introduce un nombre",
 					"nameShort": "Usa al menos 3 caracteres"
-				}
+				},
+				"scopedLabel": "Limitar acceso",
+				"scopedDescription": "Restringe esta clave solo a las acciones que elijas abajo, sin importar lo que pueda hacer tu propia cuenta."
 			},
 			"row": {
 				"actions": "Acciones para {{name}}",

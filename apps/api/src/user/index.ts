@@ -13,6 +13,7 @@ import { listActiveSessions } from "../sessions/list-active-sessions";
 import { boundedRequestBody } from "../utils/bounded-request-body";
 import { requireUserSession } from "../utils/require-user-session";
 import { MAX_AVATAR_BYTES, MAX_AVATAR_REQUEST_BYTES } from "./avatar";
+import createScopedApiKey from "./controllers/create-scoped-api-key";
 import deleteAvatar from "./controllers/delete-avatar";
 import getCurrentUser from "./controllers/get-current-user";
 import revokeOwnSession from "./controllers/revoke-own-session";
@@ -25,8 +26,13 @@ import {
   avatarDeletedSchema,
   avatarSchema,
   currentUserSchema,
+  scopedApiKeySchema,
 } from "./response";
-import { uploadAvatarBody, userSessionParam } from "./schema";
+import {
+  createScopedApiKeyBody,
+  uploadAvatarBody,
+  userSessionParam,
+} from "./schema";
 
 const getCurrentUserRoute = createRoute({
   method: "get",
@@ -129,7 +135,42 @@ const revokeSessionRoute = createRoute({
   },
 });
 
+// ASYGNUZ: Like upstream's account operations, key creation needs a real user
+// session, so a narrowed key can never mint a broader one.
+const createScopedApiKeyRoute = createRoute({
+  method: "post",
+  operationId: "createScopedApiKey",
+  path: "/api-key",
+  tags: ["User"],
+  summary: "Create an API key with a narrowed permission scope",
+  description:
+    "Like the generic Better Auth API key creation, but lets you also set `permissions` to narrow what this specific key can do (e.g. only read/update tasks), useful for handing a key to an external integration without giving it full account access. A key can never exceed the workspace role of the user who created it; this only narrows further. The raw key is returned once, in this response. Requires a user session; API keys are rejected.",
+  middleware: [requireUserSession] as const,
+  request: {
+    body: {
+      required: true,
+      content: { "application/json": { schema: createScopedApiKeyBody } },
+    },
+  },
+  responses: {
+    200: jsonResponse("The created API key", scopedApiKeySchema),
+    400: errorResponse("Invalid body"),
+    401: errorResponse("Unauthorized"),
+    403: errorResponse("Authenticated with an API key"),
+  },
+});
+
 const user = apiRouter()
+  .openapi(createScopedApiKeyRoute, async (c) => {
+    const { name, expiresIn, permissions } = c.req.valid("json");
+    const created = await createScopedApiKey({
+      userId: c.get("userId"),
+      name,
+      expiresIn,
+      permissions,
+    });
+    return c.json(created, 200);
+  })
   .openapi(getCurrentUserRoute, async (c) =>
     c.json(await getCurrentUser(c.get("userId")), 200),
   )

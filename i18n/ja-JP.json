@@ -815,7 +815,9 @@
 				"validation": {
 					"nameRequired": "名前を入力してください",
 					"nameShort": "3 文字以上で入力してください"
-				}
+				},
+				"scopedDescription": "Restrict this key to only the actions you pick below, no matter what your own account can do.",
+				"scopedLabel": "Limit access"
 			},
 			"row": {
 				"actions": "{{name}} の操作",
