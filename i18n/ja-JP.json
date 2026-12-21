@@ -3228,6 +3228,10 @@
 				"title": "時間計測を開始しました",
 				"contentWithTask": "タスク「{{taskTitle}}」の時間計測を開始しました",
 				"contentWithoutTask": "タスクの時間計測を開始しました"
+			},
+			"task_updated": {
+				"content": "\"{{taskTitle}}\" was updated",
+				"title": "Task updated"
 			}
 		},
 		"inbox": {
@@ -3251,6 +3255,10 @@
 			"taskLoadError": "This task couldn’t be loaded.",
 			"actionError": "受信トレイを更新できませんでした。もう一度お試しください。",
 			"readCleared": "既読の通知を削除しました"
+		},
+		"sound": {
+			"turnOff": "Turn notification sound off",
+			"turnOn": "Turn notification sound on"
 		}
 	},
 	"activity": {

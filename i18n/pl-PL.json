@@ -842,6 +842,10 @@
 				"title": "Rozpoczęto śledzenie czasu",
 				"contentWithTask": "Rozpoczęto śledzenie czasu dla zadania: {{taskTitle}}",
 				"contentWithoutTask": "Rozpoczęto śledzenie czasu dla zadania"
+			},
+			"task_updated": {
+				"content": "\"{{taskTitle}}\" was updated",
+				"title": "Task updated"
 			}
 		},
 		"inbox": {
@@ -865,6 +869,10 @@
 			"taskLoadError": "This task couldn’t be loaded.",
 			"actionError": "Nie udało się zaktualizować skrzynki odbiorczej. Spróbuj ponownie.",
 			"readCleared": "Usunięto przeczytane powiadomienia"
+		},
+		"sound": {
+			"turnOff": "Turn notification sound off",
+			"turnOn": "Turn notification sound on"
 		}
 	},
 	"workspace": {

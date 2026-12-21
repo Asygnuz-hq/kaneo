@@ -1,6 +1,11 @@
-import { eq } from "drizzle-orm";
+import { and, eq, gt, sql } from "drizzle-orm";
 import db from "../database";
-import { projectTable, taskTable } from "../database/schema";
+import {
+  notificationTable,
+  projectTable,
+  taskTable,
+  workspaceUserTable,
+} from "../database/schema";
 import { subscribeToEvent } from "../events";
 import {
   apiRouter,
@@ -254,26 +259,119 @@ subscribeToEvent<{
   title: string;
   projectId: string;
 }>("task.created", async (data) => {
-  if (data.userId && data.userId !== data.currentUserId) {
-    const [project] = await db
-      .select({ workspaceId: projectTable.workspaceId })
-      .from(projectTable)
-      .where(eq(projectTable.id, data.projectId))
-      .limit(1);
+  const [project] = await db
+    .select({ workspaceId: projectTable.workspaceId })
+    .from(projectTable)
+    .where(eq(projectTable.id, data.projectId))
+    .limit(1);
+  if (!project) return;
 
+  // Whoever got the task, plus the workspace owner/admin -- they want to
+  // know a task exists at all, not just the ones handed to them. Neither
+  // hears about their own action, even when they are both at once.
+  const recipients = new Set<string>();
+  if (data.userId && data.userId !== data.currentUserId) {
+    recipients.add(data.userId);
+  }
+  const leads = await db
+    .select({ userId: workspaceUserTable.userId })
+    .from(workspaceUserTable)
+    .where(
+      and(
+        eq(workspaceUserTable.workspaceId, project.workspaceId),
+        // A member can hold several comma-separated roles.
+        sql`string_to_array(${workspaceUserTable.role}, ',') && ARRAY['owner', 'admin']`,
+      ),
+    );
+  for (const lead of leads) {
+    if (lead.userId !== data.currentUserId) {
+      recipients.add(lead.userId);
+    }
+  }
+
+  for (const userId of recipients) {
     await createNotification({
-      userId: data.userId,
+      userId,
       type: "task_created",
       eventData: {
         taskTitle: data.title,
         projectId: data.projectId,
-        workspaceId: project?.workspaceId ?? null,
+        workspaceId: project.workspaceId,
       },
       resourceId: data.taskId,
       resourceType: "task",
     });
   }
 });
+
+// A burst of edits to one task (typing a description, nudging a date) should
+// ring once, not once per keystroke.
+const TASK_UPDATE_COALESCE_MS = 60_000;
+
+async function notifyTaskUpdated(
+  data: { taskId: string; userId: string },
+  change: "title" | "description" | "priority" | "due_date",
+) {
+  const [task] = await db
+    .select({
+      title: taskTable.title,
+      projectId: taskTable.projectId,
+      assigneeId: taskTable.userId,
+      workspaceId: projectTable.workspaceId,
+    })
+    .from(taskTable)
+    .innerJoin(projectTable, eq(taskTable.projectId, projectTable.id))
+    .where(eq(taskTable.id, data.taskId))
+    .limit(1);
+  if (!task?.assigneeId || task.assigneeId === data.userId) return;
+
+  const [recent] = await db
+    .select({ id: notificationTable.id })
+    .from(notificationTable)
+    .where(
+      and(
+        eq(notificationTable.userId, task.assigneeId),
+        eq(notificationTable.resourceId, data.taskId),
+        eq(notificationTable.type, "task_updated"),
+        gt(
+          notificationTable.createdAt,
+          new Date(Date.now() - TASK_UPDATE_COALESCE_MS),
+        ),
+      ),
+    )
+    .limit(1);
+  if (recent) return;
+
+  await createNotification({
+    userId: task.assigneeId,
+    type: "task_updated",
+    eventData: {
+      taskTitle: task.title,
+      change,
+      projectId: task.projectId,
+      workspaceId: task.workspaceId,
+    },
+    resourceId: data.taskId,
+    resourceType: "task",
+  });
+}
+
+subscribeToEvent<{ taskId: string; userId: string }>(
+  "task.title_changed",
+  (data) => notifyTaskUpdated(data, "title"),
+);
+subscribeToEvent<{ taskId: string; userId: string }>(
+  "task.description_changed",
+  (data) => notifyTaskUpdated(data, "description"),
+);
+subscribeToEvent<{ taskId: string; userId: string }>(
+  "task.priority_changed",
+  (data) => notifyTaskUpdated(data, "priority"),
+);
+subscribeToEvent<{ taskId: string; userId: string }>(
+  "task.due_date_changed",
+  (data) => notifyTaskUpdated(data, "due_date"),
+);
 
 subscribeToEvent<{
   workspaceId: string;

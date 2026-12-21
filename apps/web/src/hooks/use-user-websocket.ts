@@ -10,6 +10,7 @@ import {
 } from "@/lib/evict-workspace-cache";
 import { authClient } from "@/lib/auth-client";
 import { reconcileProjectAccess } from "@/lib/reconcile-project-access";
+import { playNotificationSound } from "@/lib/notification-sound";
 
 export function getUserWsUrl() {
   const base = getApiUrl("ws");
@@ -207,6 +208,7 @@ export function useUserWebSocket() {
           }
           if (message.type === "NOTIFICATION_CREATED") {
             queryClient.invalidateQueries({ queryKey: ["notifications"] });
+            playNotificationSound();
           }
         } catch {
           // Ignore malformed messages

@@ -3376,6 +3376,10 @@
 			"task_overdue": {
 				"title": "Завдання прострочено",
 				"content": "Дата завершення {{taskTitle}} вже минула"
+			},
+			"task_updated": {
+				"content": "\"{{taskTitle}}\" was updated",
+				"title": "Task updated"
 			}
 		},
 		"reminderLeadTime": {
@@ -3413,6 +3417,10 @@
 			"taskLoadError": "This task couldn’t be loaded.",
 			"actionError": "Не вдалося оновити вхідні. Спробуйте ще раз.",
 			"readCleared": "Прочитані сповіщення видалено"
+		},
+		"sound": {
+			"turnOff": "Turn notification sound off",
+			"turnOn": "Turn notification sound on"
 		}
 	},
 	"activity": {

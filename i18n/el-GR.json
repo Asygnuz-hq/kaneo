@@ -3274,6 +3274,10 @@
 			"task_overdue": {
 				"title": "Εκπρόθεσμη εργασία",
 				"content": "Η εργασία {{taskTitle}} έχει ξεπεράσει την ημερομηνία λήξης της"
+			},
+			"task_updated": {
+				"content": "\"{{taskTitle}}\" was updated",
+				"title": "Task updated"
 			}
 		},
 		"reminderLeadTime": {
@@ -3305,6 +3309,10 @@
 			"taskLoadError": "This task couldn’t be loaded.",
 			"actionError": "Δεν ήταν δυνατή η ενημέρωση των εισερχομένων. Δοκιμάστε ξανά.",
 			"readCleared": "Οι αναγνωσμένες ειδοποιήσεις διαγράφηκαν"
+		},
+		"sound": {
+			"turnOff": "Turn notification sound off",
+			"turnOn": "Turn notification sound on"
 		}
 	},
 	"activity": {

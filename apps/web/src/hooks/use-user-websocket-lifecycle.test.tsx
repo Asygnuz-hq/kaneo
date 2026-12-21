@@ -9,7 +9,7 @@ import {
 } from "vite-plus/test";
 import { useUserWebSocket } from "./use-user-websocket";
 
-const { client, auth, navigate, evictProject } = vi.hoisted(() => ({
+const { client, auth, navigate, evictProject, playSound } = vi.hoisted(() => ({
   client: {
     invalidateQueries: vi.fn(),
     cancelQueries: vi.fn(),
@@ -22,6 +22,7 @@ const { client, auth, navigate, evictProject } = vi.hoisted(() => ({
   },
   navigate: vi.fn(),
   evictProject: vi.fn(),
+  playSound: vi.fn(),
   auth: {
     userId: "user-a" as string | null,
     sessionId: "session-a",
@@ -57,6 +58,9 @@ vi.mock("@/lib/auth-client", () => ({
   },
 }));
 vi.mock("@kaneo/libs", () => ({ windowId: "local-test" }));
+vi.mock("@/lib/notification-sound", () => ({
+  playNotificationSound: playSound,
+}));
 vi.mock("@/lib/evict-project-cache", () => ({
   evictProjectCache: evictProject,
 }));
@@ -97,6 +101,7 @@ class TestSocket {
 describe("user WebSocket lifecycle", () => {
   beforeEach(() => {
     vi.useFakeTimers();
+    playSound.mockClear();
     vi.stubGlobal("WebSocket", TestSocket);
     vi.stubEnv("VITE_API_URL", "http://localhost:1337");
     TestSocket.instances = [];
@@ -270,6 +275,8 @@ describe("user WebSocket lifecycle", () => {
     expect(client.invalidateQueries).toHaveBeenCalledWith({
       queryKey: ["notifications"],
     });
+    // Only a live notification from the current socket chimes, once.
+    expect(playSound).toHaveBeenCalledOnce();
     unmount();
     act(() => current.onclose?.());
     expect(current.close).toHaveBeenCalledOnce();

@@ -3228,6 +3228,10 @@
 				"title": "已開始計時",
 				"contentWithTask": "已開始為任務 {{taskTitle}} 計時",
 				"contentWithoutTask": "已開始為某個任務計時"
+			},
+			"task_updated": {
+				"content": "\"{{taskTitle}}\" was updated",
+				"title": "Task updated"
 			}
 		},
 		"inbox": {
@@ -3251,6 +3255,10 @@
 			"taskLoadError": "無法載入這個任務。",
 			"actionError": "無法更新收件匣，請再試一次。",
 			"readCleared": "已刪除已讀通知"
+		},
+		"sound": {
+			"turnOff": "Turn notification sound off",
+			"turnOn": "Turn notification sound on"
 		}
 	},
 	"activity": {

@@ -3335,6 +3335,10 @@
 				"title": "Tracciamento tempo iniziato",
 				"contentWithTask": "Tracciamento tempo iniziato sull'attività: {{taskTitle}}",
 				"contentWithoutTask": "Tracciamento tempo iniziato su un'attività"
+			},
+			"task_updated": {
+				"content": "\"{{taskTitle}}\" was updated",
+				"title": "Task updated"
 			}
 		},
 		"newCount_many": "{{count}} nuove",
@@ -3359,6 +3363,10 @@
 			"taskLoadError": "This task couldn’t be loaded.",
 			"actionError": "Impossibile aggiornare la posta in arrivo. Riprova.",
 			"readCleared": "Notifiche lette eliminate"
+		},
+		"sound": {
+			"turnOff": "Turn notification sound off",
+			"turnOn": "Turn notification sound on"
 		}
 	},
 	"activity": {

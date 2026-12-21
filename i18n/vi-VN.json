@@ -3228,6 +3228,10 @@
 				"title": "Đã bắt đầu theo dõi thời gian",
 				"contentWithTask": "Đã bắt đầu theo dõi thời gian trên công việc: {{taskTitle}}",
 				"contentWithoutTask": "Đã bắt đầu theo dõi thời gian trên một công việc"
+			},
+			"task_updated": {
+				"content": "\"{{taskTitle}}\" was updated",
+				"title": "Task updated"
 			}
 		},
 		"inbox": {
@@ -3251,6 +3255,10 @@
 			"taskLoadError": "This task couldn’t be loaded.",
 			"actionError": "Không thể cập nhật hộp thư đến. Hãy thử lại.",
 			"readCleared": "Đã xóa các thông báo đã đọc"
+		},
+		"sound": {
+			"turnOff": "Turn notification sound off",
+			"turnOn": "Turn notification sound on"
 		}
 	},
 	"activity": {

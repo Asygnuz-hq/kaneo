@@ -3335,6 +3335,10 @@
 				"title": "Registro de tempo iniciado",
 				"contentWithTask": "Registro de tempo iniciado na tarefa: {{taskTitle}}",
 				"contentWithoutTask": "Registro de tempo iniciado em uma tarefa"
+			},
+			"task_updated": {
+				"content": "\"{{taskTitle}}\" was updated",
+				"title": "Task updated"
 			}
 		},
 		"newCount_many": "{{count}} novas",
@@ -3359,6 +3363,10 @@
 			"taskLoadError": "This task couldn’t be loaded.",
 			"actionError": "Não foi possível atualizar sua caixa de entrada. Tente novamente.",
 			"readCleared": "Notificações lidas excluídas"
+		},
+		"sound": {
+			"turnOff": "Turn notification sound off",
+			"turnOn": "Turn notification sound on"
 		}
 	},
 	"activity": {

@@ -3282,6 +3282,10 @@
 				"title": "समय ट्रैकिंग शुरू",
 				"contentWithTask": "कार्य पर समय ट्रैकिंग शुरू: {{taskTitle}}",
 				"contentWithoutTask": "एक कार्य पर समय ट्रैकिंग शुरू"
+			},
+			"task_updated": {
+				"content": "\"{{taskTitle}}\" was updated",
+				"title": "Task updated"
 			}
 		},
 		"inbox": {
@@ -3305,6 +3309,10 @@
 			"taskLoadError": "This task couldn’t be loaded.",
 			"actionError": "आपका इनबॉक्स अपडेट नहीं हो सका। फिर से कोशिश करें।",
 			"readCleared": "पढ़ी गई सूचनाएँ हटा दी गईं"
+		},
+		"sound": {
+			"turnOff": "Turn notification sound off",
+			"turnOn": "Turn notification sound on"
 		}
 	},
 	"activity": {

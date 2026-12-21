@@ -3282,6 +3282,10 @@
 				"title": "Time tracking started",
 				"contentWithTask": "Time tracking started on task: {{taskTitle}}",
 				"contentWithoutTask": "Time tracking started on a task"
+			},
+			"task_updated": {
+				"title": "Task updated",
+				"content": "\"{{taskTitle}}\" was updated"
 			}
 		},
 		"inbox": {
@@ -3305,6 +3309,10 @@
 			"taskLoadError": "This task couldn’t be loaded.",
 			"actionError": "Couldn't update your inbox. Try again.",
 			"readCleared": "Deleted read notifications"
+		},
+		"sound": {
+			"turnOn": "Turn notification sound on",
+			"turnOff": "Turn notification sound off"
 		}
 	},
 	"activity": {

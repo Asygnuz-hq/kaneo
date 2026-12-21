@@ -69,6 +69,11 @@ export function getNotificationTitle(
           ...eventData,
           defaultValue: notification.title ?? notification.type,
         });
+      case "task_updated":
+        return t("notifications:events.task_updated.title", {
+          ...eventData,
+          defaultValue: notification.title ?? notification.type,
+        });
       case "task_comment":
         return t("notifications:events.task_comment.title", {
           ...eventData,
@@ -133,6 +138,11 @@ export function getNotificationContent(
             });
       case "task_mention":
         return t("notifications:events.task_mention.content", {
+          ...eventData,
+          defaultValue: notification.content ?? "",
+        });
+      case "task_updated":
+        return t("notifications:events.task_updated.content", {
           ...eventData,
           defaultValue: notification.content ?? "",
         });

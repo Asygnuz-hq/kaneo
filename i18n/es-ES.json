@@ -3324,6 +3324,10 @@
 			"task_overdue": {
 				"title": "Tarea vencida",
 				"content": "{{taskTitle}} ha superado su fecha de vencimiento"
+			},
+			"task_updated": {
+				"title": "Tarea actualizada",
+				"content": "Se actualizó \"{{taskTitle}}\""
 			}
 		},
 		"reminderLeadTime": {
@@ -3359,6 +3363,10 @@
 			"taskLoadError": "No se pudo cargar esta tarea.",
 			"actionError": "No se pudo actualizar tu bandeja de entrada. Inténtalo de nuevo.",
 			"readCleared": "Notificaciones leídas eliminadas"
+		},
+		"sound": {
+			"turnOn": "Activar el sonido de notificaciones",
+			"turnOff": "Silenciar el sonido de notificaciones"
 		}
 	},
 	"activity": {

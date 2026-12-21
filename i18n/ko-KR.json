@@ -3223,6 +3223,10 @@
 			"task_overdue": {
 				"title": "작업 기한 초과",
 				"content": "{{taskTitle}}이(가) 마감일을 지났습니다"
+			},
+			"task_updated": {
+				"content": "\"{{taskTitle}}\" was updated",
+				"title": "Task updated"
 			}
 		},
 		"reminderLeadTime": {
@@ -3251,6 +3255,10 @@
 			"taskLoadError": "This task couldn’t be loaded.",
 			"actionError": "받은 편지함을 업데이트하지 못했습니다. 다시 시도해 주세요.",
 			"readCleared": "읽은 알림을 삭제했습니다"
+		},
+		"sound": {
+			"turnOff": "Turn notification sound off",
+			"turnOn": "Turn notification sound on"
 		}
 	},
 	"activity": {

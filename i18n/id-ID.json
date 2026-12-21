@@ -3223,6 +3223,10 @@
 			"task_overdue": {
 				"title": "Tugas terlambat",
 				"content": "{{taskTitle}} telah melewati tenggatnya"
+			},
+			"task_updated": {
+				"content": "\"{{taskTitle}}\" was updated",
+				"title": "Task updated"
 			}
 		},
 		"reminderLeadTime": {
@@ -3251,6 +3255,10 @@
 			"taskLoadError": "This task couldn’t be loaded.",
 			"actionError": "Kotak masuk tidak dapat diperbarui. Coba lagi.",
 			"readCleared": "Notifikasi yang sudah dibaca dihapus"
+		},
+		"sound": {
+			"turnOff": "Turn notification sound off",
+			"turnOn": "Turn notification sound on"
 		}
 	},
 	"activity": {

@@ -3282,6 +3282,10 @@
 				"title": "Vaxtın izlənməsi başladı",
 				"contentWithTask": "Tapşırıqda vaxtın izlənməsi başladı: {{taskTitle}}",
 				"contentWithoutTask": "Tapşırıqda vaxtın izlənməsi başladı"
+			},
+			"task_updated": {
+				"content": "\"{{taskTitle}}\" was updated",
+				"title": "Task updated"
 			}
 		},
 		"inbox": {
@@ -3305,6 +3309,10 @@
 			"taskLoadError": "This task couldn’t be loaded.",
 			"actionError": "Gələnlər qutusu yenilənmədi. Yenidən cəhd edin.",
 			"readCleared": "Oxunmuş bildirişlər silindi"
+		},
+		"sound": {
+			"turnOff": "Turn notification sound off",
+			"turnOn": "Turn notification sound on"
 		}
 	},
 	"activity": {

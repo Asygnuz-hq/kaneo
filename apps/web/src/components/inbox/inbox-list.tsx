@@ -22,6 +22,7 @@ import {
   type InboxFilter,
 } from "./group-notifications";
 import { InboxListItem } from "./inbox-list-item";
+import { NotificationSoundToggle } from "./notification-sound-toggle";
 import { useInboxShortcuts } from "./use-inbox-shortcuts";
 
 type InboxListProps = {
@@ -113,6 +114,7 @@ export function InboxList({
           ))}
         </fieldset>
         <div className="ms-auto flex items-center gap-0.5">
+          <NotificationSoundToggle />
           <Button
             variant="ghost"
             size="icon-xs"

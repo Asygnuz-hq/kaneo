@@ -3324,6 +3324,10 @@
 			"task_overdue": {
 				"title": "Tâche en retard",
 				"content": "{{taskTitle}} a dépassé sa date d'échéance"
+			},
+			"task_updated": {
+				"content": "\"{{taskTitle}}\" was updated",
+				"title": "Task updated"
 			}
 		},
 		"reminderLeadTime": {
@@ -3359,6 +3363,10 @@
 			"taskLoadError": "Impossible de charger cette tâche.",
 			"actionError": "Impossible de mettre à jour votre boîte de réception. Réessayez.",
 			"readCleared": "Notifications lues supprimées"
+		},
+		"sound": {
+			"turnOff": "Turn notification sound off",
+			"turnOn": "Turn notification sound on"
 		}
 	},
 	"activity": {

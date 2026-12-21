@@ -175,6 +175,15 @@ function buildDeliveryContent(
           : "You were mentioned in a Kaneo task.",
       };
     }
+    case "task_updated": {
+      const taskTitle = getStringValue(notification.eventData, "taskTitle");
+      return {
+        title: "Task updated",
+        body: taskTitle
+          ? `${taskTitle} was updated.`
+          : "A task was updated in Kaneo.",
+      };
+    }
     case "task_comment": {
       const taskTitle = getStringValue(notification.eventData, "taskTitle");
       const commenterName = getStringValue(
@@ -488,7 +497,16 @@ export async function deliverNotification(
 
   const deliveries: Array<Promise<void>> = [];
 
-  if (decryptedPreference.emailEnabled && rule.emailEnabled && user.email) {
+  // ASYGNUZ: email is noisy at every status change, comment or mention. Only
+  // a new task pulls someone out of the inbox; the rest stays in the bell.
+  const EMAIL_NOTIFIED_TYPES = new Set(["task_created"]);
+
+  if (
+    EMAIL_NOTIFIED_TYPES.has(notification.type) &&
+    decryptedPreference.emailEnabled &&
+    rule.emailEnabled &&
+    user.email
+  ) {
     const recipient = user.email;
     deliveries.push(
       (async () => {

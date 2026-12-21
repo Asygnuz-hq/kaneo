@@ -3274,6 +3274,10 @@
 			"task_overdue": {
 				"title": "Taak te laat",
 				"content": "{{taskTitle}} is over de einddatum heen"
+			},
+			"task_updated": {
+				"content": "\"{{taskTitle}}\" was updated",
+				"title": "Task updated"
 			}
 		},
 		"reminderLeadTime": {
@@ -3305,6 +3309,10 @@
 			"taskLoadError": "This task couldn’t be loaded.",
 			"actionError": "Je inbox kon niet worden bijgewerkt. Probeer het opnieuw.",
 			"readCleared": "Gelezen meldingen verwijderd"
+		},
+		"sound": {
+			"turnOff": "Turn notification sound off",
+			"turnOn": "Turn notification sound on"
 		}
 	},
 	"activity": {
