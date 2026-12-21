@@ -101,6 +101,7 @@ const PROJECT_SECTIONS = [
   { id: "general", labelKey: "settings:projectGeneral.title" },
   { id: "workflow", labelKey: "settings:projectWorkflow.title" },
   { id: "custom-fields", labelKey: "settings:projectCustomFields.title" },
+  { id: "templates", labelKey: "settings:taskTemplates.title" },
   { id: "visibility", labelKey: "settings:projectVisibility.title" },
   { id: "integrations", labelKey: "settings:projectIntegrations.title" },
   { id: "calendar", labelKey: "settings:calendarFeeds.title" },

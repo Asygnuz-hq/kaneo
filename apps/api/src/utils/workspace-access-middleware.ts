@@ -18,7 +18,10 @@ type LookupResource =
   | "workflowRule"
   | "customField"
   | "sprint"
-  | "externalContact";
+  | "externalContact"
+  | "taskTemplate"
+  | "goal"
+  | "docPage";
 
 type WorkspaceIdSource =
   | { type: "query"; key: string }
@@ -50,6 +53,9 @@ const RESOURCE_NOT_FOUND: Record<LookupResource, string> = {
   customField: "Custom field not found",
   sprint: "Sprint not found",
   externalContact: "External contact not found",
+  taskTemplate: "Task template not found",
+  goal: "Goal not found",
+  docPage: "Doc page not found",
 };
 
 type WorkspaceAccessMiddlewareConfig = {
@@ -404,6 +410,54 @@ async function lookupScope(
       return sprint ?? null;
     }
 
+    case "taskTemplate": {
+      const [row] = await db
+        .select({
+          workspaceId: schema.projectTable.workspaceId,
+          projectId: schema.projectTable.id,
+        })
+        .from(schema.taskTemplateTable)
+        .innerJoin(
+          schema.projectTable,
+          eq(schema.taskTemplateTable.projectId, schema.projectTable.id),
+        )
+        .where(eq(schema.taskTemplateTable.id, id))
+        .limit(1);
+      return row ?? null;
+    }
+
+    case "goal": {
+      const [row] = await db
+        .select({
+          workspaceId: schema.projectTable.workspaceId,
+          projectId: schema.projectTable.id,
+        })
+        .from(schema.goalTable)
+        .innerJoin(
+          schema.projectTable,
+          eq(schema.goalTable.projectId, schema.projectTable.id),
+        )
+        .where(eq(schema.goalTable.id, id))
+        .limit(1);
+      return row ?? null;
+    }
+
+    case "docPage": {
+      const [row] = await db
+        .select({
+          workspaceId: schema.projectTable.workspaceId,
+          projectId: schema.projectTable.id,
+        })
+        .from(schema.docPageTable)
+        .innerJoin(
+          schema.projectTable,
+          eq(schema.docPageTable.projectId, schema.projectTable.id),
+        )
+        .where(eq(schema.docPageTable.id, id))
+        .limit(1);
+      return row ?? null;
+    }
+
     // ASYGNUZ: workspace-scoped, not tied to a single project.
     case "externalContact": {
       const [externalContact] = await db
@@ -528,6 +582,31 @@ export const workspaceAccess = {
   fromSprint: (idKey = "id") =>
     workspaceAccessMiddleware({
       sources: [{ type: "lookup", resource: "sprint", idKey }],
+    }),
+
+  // ASYGNUZ
+  fromTaskTemplate: (idKey = "id") =>
+    workspaceAccessMiddleware({
+      sources: [
+        { type: "lookup", resource: "taskTemplate", idKey },
+        { type: "query", key: "workspaceId" },
+      ],
+    }),
+
+  fromGoal: (idKey = "id") =>
+    workspaceAccessMiddleware({
+      sources: [
+        { type: "lookup", resource: "goal", idKey },
+        { type: "query", key: "workspaceId" },
+      ],
+    }),
+
+  fromDocPage: (idKey = "id") =>
+    workspaceAccessMiddleware({
+      sources: [
+        { type: "lookup", resource: "docPage", idKey },
+        { type: "query", key: "workspaceId" },
+      ],
     }),
 
   fromProjectId: (idKey = "projectId") =>

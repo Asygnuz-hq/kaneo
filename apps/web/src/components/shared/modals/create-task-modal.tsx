@@ -59,11 +59,19 @@ import {
 import { useGetColumns } from "@/hooks/queries/column/use-get-columns";
 import { getColumnIcon } from "@/lib/column";
 import { getStatusDisplayLabel } from "@/lib/i18n/domain";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import useCreateLabel from "@/hooks/mutations/label/use-create-label";
 import useCreateTask from "@/hooks/mutations/task/use-create-task";
 import useGetCustomFieldsByProject from "@/hooks/queries/custom-field/use-get-custom-fields-by-project";
 import useGetLabelsByWorkspace from "@/hooks/queries/label/use-get-labels-by-workspace";
 import useGetProjects from "@/hooks/queries/project/use-get-projects";
+import { useGetTaskTemplates } from "@/hooks/queries/task-template/use-get-task-templates";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import { useGetActiveWorkspaceUsers } from "@/hooks/queries/workspace-users/use-get-active-workspace-users";
 import useGetProjectMembers from "@/hooks/queries/workspace-users/use-get-project-members";
@@ -247,6 +255,10 @@ function CreateTaskModalContent({
   // The dialog only needs the editor's draft on submit or close. Rendering
   // the full form on every keystroke interrupts composition on Android.
   const descriptionRef = useRef("");
+  const [templateDescription, setTemplateDescription] = useState<
+    string | undefined
+  >();
+  const [appliedTemplateId, setAppliedTemplateId] = useState("");
   const [priority, setPriority] = useState<Priority>("no-priority");
   const [issueType, setIssueType] = useState<IssueType>("task");
   const [assigneeId, setAssigneeId] = useState("");
@@ -338,6 +350,33 @@ function CreateTaskModalContent({
   const [isPreparingDraft, setIsPreparingDraft] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [editorVersion, setEditorVersion] = useState(0);
+
+  const { data: taskTemplates } = useGetTaskTemplates(resolvedProjectId);
+  const applyTemplate = (templateId: string | null) => {
+    if (!templateId) return;
+    setAppliedTemplateId(templateId);
+    const template = taskTemplates?.find(
+      (candidate) => candidate.id === templateId,
+    );
+    if (!template) return;
+
+    if (template.title) setTitle(template.title);
+    if (template.description) {
+      descriptionRef.current = template.description;
+      setTemplateDescription(template.description);
+      setEditorVersion((version) => version + 1);
+    }
+    setPriority(template.priority as Priority);
+    setIssueType(template.issueType as IssueType);
+    if (template.labelIds.length > 0) {
+      setLabels(
+        workspaceLabels.filter(
+          (label): label is typeof label & { workspaceId: string } =>
+            !!label.workspaceId && template.labelIds.includes(label.id),
+        ),
+      );
+    }
+  };
   const didSubmitRef = useRef(false);
 
   const { mutateAsync: createTask } = useCreateTask();
@@ -629,6 +668,8 @@ function CreateTaskModalContent({
       if (createMore) {
         setTitle("");
         descriptionRef.current = "";
+        setTemplateDescription(undefined);
+        setAppliedTemplateId("");
         setPriority("no-priority");
         setIssueType("task");
         setAssigneeId("");
@@ -838,6 +879,27 @@ function CreateTaskModalContent({
           className="flex flex-col flex-1 min-h-0 space-y-6"
         >
           <div className="flex-1 min-h-0 overflow-y-auto space-y-6 px-6">
+            {taskTemplates && taskTemplates.length > 0 && (
+              <Select value={appliedTemplateId} onValueChange={applyTemplate}>
+                <SelectTrigger className="w-56 h-8 text-sm">
+                  <SelectValue
+                    placeholder={t("settings:taskTemplates.useTemplate")}
+                  >
+                    {taskTemplates.find(
+                      (template) => template.id === appliedTemplateId,
+                    )?.name ?? t("settings:taskTemplates.useTemplate")}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {taskTemplates.map((template) => (
+                    <SelectItem key={template.id} value={template.id}>
+                      {template.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+
             <textarea
               ref={titleRef}
               rows={1}
@@ -860,6 +922,7 @@ function CreateTaskModalContent({
             <div className="min-h-[200px]">
               <TaskDescriptionEditor
                 key={editorVersion}
+                value={templateDescription}
                 onChange={(value) => {
                   descriptionRef.current = value;
                 }}

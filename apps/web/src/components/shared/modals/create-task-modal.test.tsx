@@ -192,6 +192,10 @@ vi.mock("@/hooks/queries/project/use-get-projects", () => ({
   default: () => ({ data: projects }),
 }));
 
+vi.mock("@/hooks/queries/task-template/use-get-task-templates", () => ({
+  useGetTaskTemplates: () => ({ data: [] }),
+}));
+
 vi.mock("@/store/project", () => ({
   default: () => ({ project: storedProject, setProject }),
 }));

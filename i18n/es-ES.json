@@ -10,7 +10,8 @@
 			"markAllRead": "Marcar todos como leídos",
 			"remove": "Borrar",
 			"reset": "Restablecer",
-			"filter": "Filtrar"
+			"filter": "Filtrar",
+			"edit": "Editar"
 		},
 		"a11y": {
 			"toggleSidebar": "Mostrar barra lateral"
@@ -2928,6 +2929,36 @@
 			"secretHint": "Deja este campo vacío para conservar el secreto actual. Usa el mismo secreto en Tangled.",
 			"webhookUrl": "URL del webhook",
 			"repositoryDidHint": "Para cambiar el DID del repositorio, desconecta Tangled y vuelve a conectarlo."
+		},
+		"taskTemplates": {
+			"pageTitle": "Plantillas de tareas",
+			"title": "Plantillas de tareas",
+			"subtitle": "Puntos de partida reutilizables para tareas nuevas en este proyecto.",
+			"loading": "Cargando...",
+			"empty": "Todavía no hay plantillas de tareas",
+			"emptyDescription": "Crea una para no volver a escribir el mismo título, descripción, prioridad o etiquetas cada vez.",
+			"createTemplate": "Nueva plantilla",
+			"editTemplate": "Editar plantilla",
+			"formDescription": "Estos valores precargan el formulario de crear tarea cuando se elige esta plantilla.",
+			"nameLabel": "Nombre de la plantilla",
+			"namePlaceholder": "ej. Reporte de bug",
+			"nameRequired": "Ponle un nombre a la plantilla",
+			"defaultTitleLabel": "Título por defecto",
+			"defaultTitlePlaceholder": "Déjalo vacío para escribir un título cada vez",
+			"defaultDescriptionLabel": "Descripción por defecto",
+			"priorityLabel": "Prioridad",
+			"issueTypeLabel": "Tipo",
+			"labelsLabel": "Etiquetas",
+			"saveTemplate": "Guardar plantilla",
+			"createSuccess": "Plantilla de tarea creada",
+			"updateSuccess": "Plantilla de tarea actualizada",
+			"deleteSuccess": "Plantilla de tarea eliminada",
+			"saveError": "No se pudo guardar la plantilla",
+			"deleteError": "No se pudo eliminar la plantilla",
+			"deleteConfirmTitle": "¿Eliminar esta plantilla?",
+			"deleteConfirmDescription": "Esto no afecta las tareas ya creadas desde \"{{name}}\". No se puede deshacer.",
+			"useTemplate": "Usar plantilla",
+			"noTemplate": "Sin plantilla"
 		}
 	},
 	"navigation": {
