@@ -729,6 +729,13 @@
       "when": 1795887239170,
       "tag": "0103_asygnuz_merge_snapshot",
       "breakpoints": true
+    },
+    {
+      "idx": 104,
+      "version": "7",
+      "when": 1795887239171,
+      "tag": "0104_asygnuz_adopt_upstream_access",
+      "breakpoints": true
     }
   ]
 }
