@@ -1,5 +1,6 @@
 import { and, eq, isNotNull } from "drizzle-orm";
 import db from "../../database";
+import { projectAccessCondition } from "../../project-access/project-access-condition";
 import { projectTable, taskTable } from "../../database/schema";
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -10,7 +11,10 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000;
 // negative = early. Workspace-wide (every project's closed, dated work),
 // not per-project -- an admin cares about overall estimate reliability
 // across the whole operation, same framing as the other three reports.
-async function getWorkspaceScheduleCompliance(workspaceId: string) {
+async function getWorkspaceScheduleCompliance(
+  workspaceId: string,
+  userId: string,
+) {
   const rows = await db
     .select({
       dueDate: taskTable.dueDate,
@@ -21,6 +25,7 @@ async function getWorkspaceScheduleCompliance(workspaceId: string) {
     .where(
       and(
         eq(projectTable.workspaceId, workspaceId),
+        projectAccessCondition(userId, projectTable.id),
         isNotNull(taskTable.completedAt),
         isNotNull(taskTable.dueDate),
       ),

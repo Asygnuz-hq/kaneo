@@ -1178,7 +1178,10 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
   })
   .openapi(listWorkspaceRequirementsRoute, async (c) => {
     const { workspaceId } = c.req.valid("query");
-    return c.json(await getWorkspaceRequirements(workspaceId), 200);
+    return c.json(
+      await getWorkspaceRequirements(workspaceId, c.get("userId")),
+      200,
+    );
   })
   .openapi(bulkUpdateTasksRoute, async (c) => {
     const { taskIds, operation, value, dueDateTimeZone, expectedColumn } =

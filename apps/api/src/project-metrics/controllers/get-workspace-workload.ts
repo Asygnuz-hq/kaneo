@@ -6,6 +6,7 @@ import {
   taskTable,
   userTable,
 } from "../../database/schema";
+import { projectAccessCondition } from "../../project-access/project-access-condition";
 import { taskAssignment } from "../task-assignment";
 
 type ProjectBreakdown = {
@@ -29,7 +30,7 @@ type WorkspaceWorkloadEntry = {
 // summed across every non-archived project in the workspace instead of one —
 // the point is seeing who is overloaded across the whole operation, not just
 // within a single project's board.
-async function getWorkspaceWorkload(workspaceId: string) {
+async function getWorkspaceWorkload(workspaceId: string, userId: string) {
   const rows = await db
     .select({
       id: taskTable.id,
@@ -50,6 +51,7 @@ async function getWorkspaceWorkload(workspaceId: string) {
       and(
         eq(projectTable.workspaceId, workspaceId),
         isNull(projectTable.archivedAt),
+        projectAccessCondition(userId, projectTable.id),
       ),
     );
 

@@ -6,6 +6,7 @@ import {
   taskTable,
   userTable,
 } from "../../database/schema";
+import { projectAccessCondition } from "../../project-access/project-access-condition";
 import { taskAssignment } from "../task-assignment";
 
 const DEFAULT_DAYS = 30;
@@ -32,6 +33,7 @@ type PersonProjection = {
 // dueDate happens to fall in range.
 async function getWorkspaceUpcomingWorkload(
   workspaceId: string,
+  userId: string,
   days = DEFAULT_DAYS,
 ) {
   const now = new Date();
@@ -59,6 +61,7 @@ async function getWorkspaceUpcomingWorkload(
       and(
         eq(projectTable.workspaceId, workspaceId),
         isNull(projectTable.archivedAt),
+        projectAccessCondition(userId, projectTable.id),
         gte(taskTable.dueDate, now),
         lte(taskTable.dueDate, until),
       ),

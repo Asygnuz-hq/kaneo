@@ -7,6 +7,7 @@ import {
   userTable,
 } from "../../database/schema";
 import { HISTORY_DAYS, projectPerson } from "../forecast";
+import { projectAccessCondition } from "../../project-access/project-access-condition";
 import { taskAssignment } from "../task-assignment";
 import getWorkspaceScheduleCompliance from "./get-workspace-schedule-compliance";
 
@@ -20,7 +21,11 @@ const UNASSIGNED = "__unassigned__";
 // closed per week over the last eight, so "can the team take what is coming?"
 // has an answer instead of just a count. It reads dates and assignees only;
 // it has no notion of effort, so three small tasks weigh like three big ones.
-async function getWorkspaceForecast(workspaceId: string, days = DEFAULT_DAYS) {
+async function getWorkspaceForecast(
+  workspaceId: string,
+  userId: string,
+  days = DEFAULT_DAYS,
+) {
   const now = new Date();
   const until = new Date(now.getTime() + days * DAY_MS);
   const since = new Date(now.getTime() - HISTORY_DAYS * DAY_MS);
@@ -34,6 +39,7 @@ async function getWorkspaceForecast(workspaceId: string, days = DEFAULT_DAYS) {
       and(
         eq(projectTable.workspaceId, workspaceId),
         isNull(projectTable.archivedAt),
+        projectAccessCondition(userId, projectTable.id),
         isNotNull(taskTable.completedAt),
         gte(taskTable.completedAt, since),
       ),
@@ -55,6 +61,7 @@ async function getWorkspaceForecast(workspaceId: string, days = DEFAULT_DAYS) {
       and(
         eq(projectTable.workspaceId, workspaceId),
         isNull(projectTable.archivedAt),
+        projectAccessCondition(userId, projectTable.id),
         isNotNull(taskTable.dueDate),
       ),
     );
@@ -147,7 +154,7 @@ async function getWorkspaceForecast(workspaceId: string, days = DEFAULT_DAYS) {
   const totalUpcoming = team.upcoming;
   const totalOverdue = team.overdue;
 
-  const compliance = await getWorkspaceScheduleCompliance(workspaceId);
+  const compliance = await getWorkspaceScheduleCompliance(workspaceId, userId);
 
   return {
     windowDays: days,

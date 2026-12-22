@@ -1,5 +1,6 @@
 import { and, desc, eq, gte, isNotNull } from "drizzle-orm";
 import db from "../../database";
+import { projectAccessCondition } from "../../project-access/project-access-condition";
 import { projectTable, taskTable, userTable } from "../../database/schema";
 
 const DEFAULT_DAYS = 7;
@@ -9,6 +10,7 @@ const DEFAULT_DAYS = 7;
 // view in Kaneo already shows for a task's owner.
 async function getWorkspaceRecentlyClosed(
   workspaceId: string,
+  userId: string,
   days = DEFAULT_DAYS,
 ) {
   const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
@@ -30,6 +32,7 @@ async function getWorkspaceRecentlyClosed(
     .where(
       and(
         eq(projectTable.workspaceId, workspaceId),
+        projectAccessCondition(userId, projectTable.id),
         isNotNull(taskTable.completedAt),
         gte(taskTable.completedAt, since),
       ),

@@ -164,26 +164,44 @@ const projectMetrics = apiRouter()
     c.json(await getProjectMetrics(c.req.valid("param").projectId), 200),
   )
   .openapi(getWorkspaceWorkloadRoute, async (c) =>
-    c.json(await getWorkspaceWorkload(c.req.valid("param").workspaceId), 200),
+    c.json(
+      await getWorkspaceWorkload(
+        c.req.valid("param").workspaceId,
+        c.get("userId"),
+      ),
+      200,
+    ),
   )
   .openapi(getWorkspaceRecentlyClosedRoute, async (c) => {
     const { workspaceId } = c.req.valid("param");
     const { days } = c.req.valid("query");
-    return c.json(await getWorkspaceRecentlyClosed(workspaceId, days), 200);
+    return c.json(
+      await getWorkspaceRecentlyClosed(workspaceId, c.get("userId"), days),
+      200,
+    );
   })
   .openapi(getWorkspaceUpcomingWorkloadRoute, async (c) => {
     const { workspaceId } = c.req.valid("param");
     const { days } = c.req.valid("query");
-    return c.json(await getWorkspaceUpcomingWorkload(workspaceId, days), 200);
+    return c.json(
+      await getWorkspaceUpcomingWorkload(workspaceId, c.get("userId"), days),
+      200,
+    );
   })
   .openapi(getWorkspaceForecastRoute, async (c) => {
     const { workspaceId } = c.req.valid("param");
     const { days } = c.req.valid("query");
-    return c.json(await getWorkspaceForecast(workspaceId, days), 200);
+    return c.json(
+      await getWorkspaceForecast(workspaceId, c.get("userId"), days),
+      200,
+    );
   })
   .openapi(getWorkspaceScheduleComplianceRoute, async (c) =>
     c.json(
-      await getWorkspaceScheduleCompliance(c.req.valid("param").workspaceId),
+      await getWorkspaceScheduleCompliance(
+        c.req.valid("param").workspaceId,
+        c.get("userId"),
+      ),
       200,
     ),
   )
