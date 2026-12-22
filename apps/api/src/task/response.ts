@@ -49,6 +49,7 @@ export const taskSchema = z
       .nullable()
       .optional()
       .openapi({ description: executedPctDescription }),
+    isMilestone: z.boolean(),
     createdAt: responseTimestamp,
     customFields: z
       .array(z.object({ fieldId: z.string(), value: z.string() }))
@@ -150,6 +151,10 @@ export const boardTaskSchema = z
     isBlocked: z.boolean().optional().openapi({
       description:
         "ASYGNUZ: the task is blocked, waiting on something external.",
+    }),
+    isMilestone: z.boolean().openapi({
+      description:
+        "Renders as a diamond marker at dueDate in the Gantt view instead of a bar.",
     }),
     position: z.number().nullable(),
     createdAt: responseTimestamp,

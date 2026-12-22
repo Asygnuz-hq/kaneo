@@ -32,6 +32,9 @@ vi.mock("@/components/page-title", () => ({ default: () => null }));
 vi.mock("@/components/task/task-details-sheet", () => ({
   default: () => null,
 }));
+vi.mock("@/hooks/queries/task-relation/use-get-project-task-relations", () => ({
+  default: () => ({ data: [] }),
+}));
 vi.mock("@/hooks/queries/task/use-get-tasks", () => ({
   useGetTasks: () => ({
     data: {

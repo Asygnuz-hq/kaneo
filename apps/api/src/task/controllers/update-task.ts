@@ -29,6 +29,7 @@ async function updateTask(
   userId?: string,
   currentUserId?: string,
   issueType?: string,
+  isMilestone?: boolean,
 ) {
   assertTaskPosition(position);
 
@@ -124,6 +125,7 @@ async function updateTask(
         position,
         userId: normalizedUserId ?? null,
         ...(issueType !== undefined ? { issueType } : {}),
+        ...(isMilestone !== undefined ? { isMilestone } : {}),
       })
       .where(and(eq(taskTable.id, id), eq(taskTable.projectId, projectId)))
       .returning({

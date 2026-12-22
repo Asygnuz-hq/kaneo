@@ -68,6 +68,7 @@ import updateTaskAssignee from "./controllers/update-task-assignee";
 import updateTaskBlocked from "./controllers/update-task-blocked";
 import updateTaskDescription from "./controllers/update-task-description";
 import updateTaskDueDate from "./controllers/update-task-due-date";
+import updateTaskMilestone from "./controllers/update-task-milestone";
 import updateTaskPriority from "./controllers/update-task-priority";
 import updateTaskRecurrence from "./controllers/update-task-recurrence";
 import updateTaskStartDate from "./controllers/update-task-start-date";
@@ -122,6 +123,7 @@ import {
   updateBlockedBody,
   updateDescriptionBody,
   updateDueDateBody,
+  updateMilestoneBody,
   updatePriorityBody,
   updateRecurrenceBody,
   updateSpecBody,
@@ -677,6 +679,36 @@ const updateTaskBlockedRoute = createRoute({
     body: {
       required: true,
       content: { "application/json": { schema: updateBlockedBody } },
+    },
+  },
+  responses: {
+    200: jsonResponse("The updated task", taskSchema),
+    403: errorResponse(
+      "No workspace access, or missing task:update permission",
+    ),
+    404: errorResponse("Unknown task"),
+  },
+});
+
+// ASYGNUZ: marca/desmarca una tarea como hito del Gantt.
+const updateTaskMilestoneRoute = createRoute({
+  method: "put",
+  operationId: "updateTaskMilestone",
+  path: "/milestone/{id}",
+  tags: ["Tasks"],
+  summary: "Update task milestone flag",
+  description:
+    "Mark or unmark a task as a Gantt milestone. Marking it forces startDate to equal dueDate, if the task already has a dueDate.",
+  middleware: [
+    workspaceAccess.fromTask(),
+    requireWorkspacePermission({ task: ["update"] }),
+    requireEntitlement,
+  ] as const,
+  request: {
+    params: taskParam,
+    body: {
+      required: true,
+      content: { "application/json": { schema: updateMilestoneBody } },
     },
   },
   responses: {
@@ -1320,6 +1352,7 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
       projectId,
       position,
       userId,
+      isMilestone,
     } = c.req.valid("json");
 
     const currentUserId = c.get("userId");
@@ -1348,6 +1381,7 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
       userId,
       currentUserId,
       issueType,
+      isMilestone,
     );
 
     return c.json(task, 200);
@@ -1410,6 +1444,18 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
     const task = await updateTaskBlocked({
       id,
       isBlocked,
+      currentUserId: c.get("userId"),
+    });
+
+    return c.json(task, 200);
+  })
+  .openapi(updateTaskMilestoneRoute, async (c) => {
+    const { id } = c.req.valid("param");
+    const { isMilestone } = c.req.valid("json");
+
+    const task = await updateTaskMilestone({
+      id,
+      isMilestone,
       currentUserId: c.get("userId"),
     });
 

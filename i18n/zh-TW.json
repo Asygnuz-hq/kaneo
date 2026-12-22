@@ -3600,7 +3600,10 @@
 			"blockedError": "Failed to update the blocked flag",
 			"blockedHint": "Mark as blocked -- the task keeps its column but shows a red badge",
 			"unblock": "Unblock",
-			"clientTicketBadge": "Ticket from {{name}}"
+			"clientTicketBadge": "Ticket from {{name}}",
+			"milestone": "Milestone",
+			"milestoneError": "Failed to update the milestone flag",
+			"milestoneHint": "Mark as a milestone -- shows as a diamond on the Gantt instead of a bar"
 		},
 		"move": {
 			"title": "移動任務",
@@ -3774,7 +3777,17 @@
 			"previousPeriod": "上一個期間",
 			"nextPeriod": "下一個期間",
 			"periodStart": "時間軸開始日期",
-			"showTaskDates": "顯示任務日期"
+			"showTaskDates": "顯示任務日期",
+			"criticalPath": "On the critical path -- delaying this task pushes back the project's finish date",
+			"criticalPathLegend": "Critical path",
+			"milestoneAriaLabel": "{{title}} (milestone): open or drag to move",
+			"undatedChildren_other": "+{{count}} subtasks without a date",
+			"zoom": {
+				"day": "Day",
+				"month": "Month",
+				"quarter": "Quarter",
+				"week": "Week"
+			}
 		},
 		"delete": {
 			"title": "刪除任務？",

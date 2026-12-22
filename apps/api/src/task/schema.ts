@@ -151,6 +151,7 @@ export const updateTaskBody = z.object({
   projectId: z.string(),
   position: z.number().int().min(0).max(MAX_TASK_POSITION),
   userId: z.string().optional(),
+  isMilestone: z.boolean().optional(),
 });
 
 export const patchTaskBody = z.strictObject({
@@ -190,6 +191,7 @@ export const updateStatusBody = z.object({ status: z.string() });
 export const updatePriorityBody = z.object({ priority });
 
 export const updateBlockedBody = z.object({ isBlocked: z.boolean() });
+export const updateMilestoneBody = z.object({ isMilestone: z.boolean() });
 export const updateIssueTypeBody = z.object({ issueType });
 export const updateAssigneeBody = z.object({
   userId: z.string().nullable().openapi({ description: "Null unassigns." }),

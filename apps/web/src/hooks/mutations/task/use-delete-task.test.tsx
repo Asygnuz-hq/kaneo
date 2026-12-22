@@ -96,6 +96,7 @@ describe("useDeleteTask", () => {
       priority: "no-priority",
       issueType: "task",
       sprintId: null,
+      isMilestone: false,
       spec: null,
     };
     queryClient.setQueryData(["tasks", project.id], project);

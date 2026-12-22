@@ -8,6 +8,7 @@ import { getPriorityLabel } from "@/lib/i18n/domain";
 import { getPriorityIcon } from "@/lib/priority";
 import { summarizeAssignees } from "../assignee-summary";
 import { TaskBlockedToggle } from "../task-blocked-toggle";
+import { TaskMilestoneToggle } from "../task-milestone-toggle";
 import { TaskCustomFieldRows } from "../custom-fields/task-custom-field-rows";
 import TaskAssigneePopover from "../task-assignee-popover";
 import TaskDueDatePopover from "../task-due-date-popover";
@@ -88,6 +89,7 @@ export function PropertiesRail({
 
         <div className="pl-1">
           <TaskBlockedToggle task={task} />
+          <TaskMilestoneToggle task={task} />
         </div>
 
         <PropertyRow label={t("tasks:assignee.label")}>

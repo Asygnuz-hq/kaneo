@@ -28,6 +28,17 @@ type GanttTaskBarProps = {
   };
   pixelsPerDay: number;
   isMobile?: boolean;
+  isCritical?: boolean;
+  // 0-100. No hay un campo de "progreso" en el modelo de datos; se deriva
+  // de en qué columna vive la tarea (ver columnProgress en gantt.tsx).
+  progressPct?: number;
+  // ASYGNUZ: gantt.tsx mide con esto la posición real de la barra para
+  // dibujar las flechas de dependencia. Tiene que apuntar al elemento
+  // posicionado por gridColumn (el ancho real del día/rango de la tarea),
+  // nunca al contenedor de la fila completa -- ese abarca todo el ancho
+  // del timeline sin importar la fecha, lo que dibujaba flechas que salían
+  // del borde del gráfico en vez del borde real de la barra.
+  barRef?: (el: HTMLDivElement | null) => void;
   onOpenTask: () => void;
 };
 
@@ -55,11 +66,34 @@ function toIsoDay(d: Date) {
   return startOfDay(d).toISOString();
 }
 
+// ASYGNUZ: franja de color a la izquierda de la barra según prioridad --
+// mismos tokens semánticos que ya usa el ícono de prioridad en
+// lib/priority.tsx (destructive/warning/info), no colores nuevos. Un
+// elemento propio en vez de border-l-* para no pelear en especificidad
+// contra el "border border-primary/25" que ya trae la barra.
+function getPriorityAccentClass(priority: string | null) {
+  switch (priority) {
+    case "urgent":
+      return "bg-destructive";
+    case "high":
+      return "bg-warning";
+    case "medium":
+      return "bg-warning/50";
+    case "low":
+      return "bg-info/70";
+    default:
+      return "bg-transparent";
+  }
+}
+
 export function GanttTaskBar({
   task,
   timeline,
   pixelsPerDay,
   isMobile = false,
+  isCritical = false,
+  progressPct = 0,
+  barRef,
   onOpenTask,
 }: GanttTaskBarProps) {
   const { t } = useTranslation();
@@ -302,6 +336,58 @@ export function GanttTaskBar({
     isMobile && barWidthPx < MIN_INLINE_LABEL_PX && lineEnd <= trackCount;
   const showResizeHandles = !isMobile || barWidthPx >= MIN_TOUCH_RESIZABLE_PX;
 
+  // ASYGNUZ: un hito no tiene duracion que redimensionar -- se dibuja como
+  // un rombo en su unico dia en vez de una barra, y solo se puede mover
+  // (arrastrar), no estirar. Reusa el mismo handleMovePointerDown: con
+  // duracion 0 (startDate === dueDate) ya mueve ambas fechas juntas sin
+  // ningun cambio.
+  if (task.isMilestone) {
+    return (
+      <div
+        className="pointer-events-none absolute inset-0 z-[1] grid items-center"
+        style={{ gridTemplateColumns: timeline.gridTemplateColumns }}
+      >
+        <div
+          ref={barRef}
+          style={{ gridColumn: `${lineStart} / ${lineEnd}` }}
+          className="group pointer-events-auto relative flex h-full min-h-[44px] items-center justify-center sm:min-h-0"
+        >
+          <button
+            type="button"
+            aria-label={t("tasks:gantt.milestoneAriaLabel", {
+              title: task.title,
+            })}
+            onPointerDown={handleMovePointerDown}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onOpenTask();
+              }
+            }}
+            className={cn(
+              "flex size-6 shrink-0 touch-none cursor-grab items-center justify-center active:cursor-grabbing sm:size-4",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
+            )}
+          >
+            <span
+              aria-hidden="true"
+              className={cn(
+                "size-3 rotate-45 border shadow-sm transition-colors group-hover:border-primary/70",
+                "border-primary/40",
+                task.priority
+                  ? getPriorityAccentClass(task.priority)
+                  : "bg-primary",
+              )}
+            />
+          </button>
+          <span className="pointer-events-none absolute left-1/2 top-full mt-1 max-w-[8rem] -translate-x-1/2 truncate text-[10px] font-medium text-foreground">
+            {task.title}
+          </span>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       className="pointer-events-none absolute inset-0 z-[1] grid items-center"
@@ -310,9 +396,23 @@ export function GanttTaskBar({
       }}
     >
       <div
+        ref={barRef}
         style={{ gridColumn: `${lineStart} / ${lineEnd}` }}
-        className="group pointer-events-auto relative mx-1 flex min-h-[44px] min-w-0 items-stretch overflow-hidden rounded-md border border-primary/25 bg-background text-left text-sm font-medium leading-none text-foreground shadow-sm transition-colors hover:border-primary/40 sm:h-11 sm:min-h-0"
+        title={isCritical ? t("tasks:gantt.criticalPath") : undefined}
+        className={cn(
+          "group pointer-events-auto relative mx-1 flex min-h-[44px] min-w-0 items-stretch overflow-hidden rounded-md border bg-background text-left text-sm font-medium leading-none text-foreground shadow-sm transition-colors sm:h-11 sm:min-h-0",
+          isCritical
+            ? "border-destructive/70 hover:border-destructive"
+            : "border-primary/25 hover:border-primary/40",
+        )}
       >
+        <span
+          aria-hidden="true"
+          className={cn(
+            "absolute inset-y-0 left-0 z-20 w-1",
+            getPriorityAccentClass(task.priority),
+          )}
+        />
         {showResizeHandles && (
           <button
             type="button"
@@ -339,6 +439,13 @@ export function GanttTaskBar({
           }}
         >
           <div className="absolute inset-0 z-0 bg-primary/12 transition-colors group-hover:bg-primary/18" />
+          {progressPct > 0 ? (
+            <div
+              aria-hidden="true"
+              className="absolute inset-y-0 left-0 z-[1] bg-primary/25 transition-[width] group-hover:bg-primary/32"
+              style={{ width: `${Math.min(progressPct, 100)}%` }}
+            />
+          ) : null}
           <span
             className={cn(
               "relative z-10 block truncate",
