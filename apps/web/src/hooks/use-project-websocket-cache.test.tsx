@@ -204,6 +204,14 @@ describe("board realtime races", () => {
     });
   });
 
+  it("refreshes capacity when a task changes", () => {
+    renderHook(() => useProjectWebSocket("p"));
+    Socket.current.message("TASK_UPDATED", { taskId: "a" });
+    expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ["capacity"],
+    });
+  });
+
   it("refreshes a project-wide task update with no task id", () => {
     renderHook(() => useProjectWebSocket("p"));
     Socket.current.message("TASK_UPDATED", { taskId: "" });

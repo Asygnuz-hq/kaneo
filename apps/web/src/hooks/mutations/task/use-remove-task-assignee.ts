@@ -1,3 +1,4 @@
+import { invalidateMyWork } from "@/lib/invalidate-my-work";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import removeTaskAssignee from "@/fetchers/task/remove-task-assignee";
 
@@ -14,6 +15,7 @@ export function useRemoveTaskAssignee() {
       projectId: string;
     }) => removeTaskAssignee(taskId, userId),
     onSuccess: (_, variables) => {
+      invalidateMyWork(queryClient);
       queryClient.invalidateQueries({
         queryKey: ["task", variables.taskId],
       });

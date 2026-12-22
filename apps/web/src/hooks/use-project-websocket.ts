@@ -318,6 +318,18 @@ export function useProjectWebSocket(projectId: string) {
           const boardIsLoading =
             queryClient.getQueryState(["tasks", projectId])?.fetchStatus ===
             "fetching";
+          // Capacity reads estimates, columns and assignees live.
+          if (
+            !boardIsLoading &&
+            [
+              "TASK_CREATED",
+              "TASK_UPDATED",
+              "TASK_MOVED",
+              "TASK_DELETED",
+            ].includes(message.type)
+          ) {
+            void queryClient.invalidateQueries({ queryKey: ["capacity"] });
+          }
           if (boardIsLoading) {
             if (
               [
