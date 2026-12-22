@@ -9,7 +9,7 @@ import {
   addClientConnection,
   deliverToClientConnections,
 } from "../../apps/api/src/ws/client-connections";
-import { mockAnonymousSession } from "./helpers/auth";
+import { mockAnonymousSession, mockAuthenticatedSession } from "./helpers/auth";
 import { resetTestDatabase } from "./helpers/database";
 import {
   createProjectFixture,
@@ -178,6 +178,43 @@ describe("API integration: client portal", () => {
     ]);
     expect(JSON.stringify(detail)).not.toContain("internal:");
     expect(JSON.stringify(detail)).not.toContain("github");
+  });
+
+  it("shows team replies to the client only when posted with visibleToClient", async () => {
+    const member = await createWorkspaceMember();
+    const { project } = await createProjectFixture({
+      workspaceId: member.workspace.id,
+    });
+    const client = await seedClient("a@example.com", [project.id]);
+    const ticket = await (
+      await request(client.cookie, "/tickets", {
+        method: "POST",
+        body: { projectId: project.id, title: "Help" },
+      })
+    ).json();
+
+    mockAuthenticatedSession(member.user);
+    const { app } = createApp();
+    const reply = (comment: string, visibleToClient?: boolean) =>
+      app.request("/api/activity/comment", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          taskId: ticket.id,
+          comment,
+          ...(visibleToClient === undefined ? {} : { visibleToClient }),
+        }),
+      });
+    expect((await reply("internal note")).status).toBe(200);
+    expect((await reply("still internal", false)).status).toBe(200);
+    expect((await reply("hello client", true)).status).toBe(200);
+
+    const detail = await (
+      await request(client.cookie, `/tickets/${ticket.id}`)
+    ).json();
+    expect(detail.comments.map((c: { content: string }) => c.content)).toEqual([
+      "hello client",
+    ]);
   });
 
   it("sends WebSocket signals only for the client's own tickets", async () => {

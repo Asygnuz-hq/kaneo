@@ -1922,6 +1922,13 @@
                 "items": {
                   "$ref": "#/components/schemas/TaskExternalAssignee"
                 }
+              },
+              "requestedByClientId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Set only when the task originated as a Service Desk ticket from the client portal."
               }
             },
             "required": [
@@ -19069,6 +19076,10 @@
                   "comment": {
                     "type": "string",
                     "maxLength": 10000
+                  },
+                  "visibleToClient": {
+                    "type": "boolean",
+                    "description": "Show this team comment to the client who requested the task in the Service Desk portal. Comments are internal by default."
                   }
                 },
                 "required": [

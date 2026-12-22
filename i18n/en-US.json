@@ -3342,6 +3342,7 @@
 			"added": "Comment added",
 			"failedToAdd": "Failed to add comment",
 			"leavePlaceholder": "Leave a comment...",
+			"visibleToClient": "Visible to client",
 			"attachFile": "Attach file",
 			"submitShortcut": "Submit comment",
 			"editor": {

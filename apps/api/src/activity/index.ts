@@ -254,9 +254,10 @@ const activity = apiRouter<BaseVariables & { workspaceId: string }>()
     );
   })
   .openapi(createCommentRoute, async (c) => {
-    const { taskId, comment } = c.req.valid("json");
+    const { taskId, comment, visibleToClient } = c.req.valid("json");
     return c.json(
       await createComment(taskId, c.get("userId"), comment, {
+        visibleToClient,
         workspaceId: c.get("workspaceId"),
       }),
       200,

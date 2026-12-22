@@ -3,6 +3,7 @@ import Activity from "@/components/activity";
 import CommentInput from "@/components/activity/comment-input";
 import useAuth from "@/components/providers/auth-provider/hooks/use-auth";
 import { Timeline } from "@/components/ui/timeline";
+import useGetTask from "@/hooks/queries/task/use-get-task";
 import useGetActivitiesByTaskId from "@/hooks/queries/activity/use-get-activities-by-task-id";
 import { cn } from "@/lib/cn";
 
@@ -19,6 +20,7 @@ export function TaskActivity({
 }: TaskActivityProps) {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const { data: task } = useGetTask(taskId);
   const { data: newestFirst = [] } = useGetActivitiesByTaskId(taskId);
   const activities = [...newestFirst].reverse();
 
@@ -45,7 +47,11 @@ export function TaskActivity({
 
       {user?.id && (
         <div className="pt-2">
-          <CommentInput taskId={taskId} projectId={projectId} />
+          <CommentInput
+            taskId={taskId}
+            projectId={projectId}
+            canShareWithClient={Boolean(task?.requestedByClientId)}
+          />
         </div>
       )}
     </section>

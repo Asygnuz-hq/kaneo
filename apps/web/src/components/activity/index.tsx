@@ -465,6 +465,10 @@ function Activity({
             externalSource={activity.externalSource}
             externalUrl={activity.externalUrl}
             reactions={activity.reactions}
+            visibleToClient={
+              (activity.eventData as { visibleToClient?: boolean } | null)
+                ?.visibleToClient === true
+            }
           />
         </TimelineContent>
       </TimelineItem>

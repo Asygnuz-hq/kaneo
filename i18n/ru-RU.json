@@ -3542,7 +3542,8 @@
 			"commentedOnForge": "прокомментировал на {{forge}}",
 			"reactions": {
 				"addReaction": "Add reaction"
-			}
+			},
+			"visibleToClient": "Visible to client"
 		},
 		"moved": "переместил задачу из «{{from}}» в «{{to}}»",
 		"created": "создал эту задачу",

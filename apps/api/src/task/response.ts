@@ -96,6 +96,10 @@ export const taskWithAssigneeSchema = taskSchema
       )
       .optional(),
     externalAssignees: z.array(taskExternalAssigneeSchema).optional(),
+    requestedByClientId: z.string().nullable().optional().openapi({
+      description:
+        "Set only when the task originated as a Service Desk ticket from the client portal.",
+    }),
   })
   .openapi("TaskWithAssignee");
 

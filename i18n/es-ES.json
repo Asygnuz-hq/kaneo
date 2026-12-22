@@ -3394,6 +3394,7 @@
 			"added": "Comentario añadido",
 			"failedToAdd": "Error al añadir comentario",
 			"leavePlaceholder": "Añadir un comentario...",
+			"visibleToClient": "Visible para el cliente",
 			"attachFile": "Adjuntar un fichero",
 			"submitShortcut": "Enviar comentario",
 			"editor": {

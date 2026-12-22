@@ -1288,7 +1288,8 @@
 			"commentedOnForge": "commented on {{forge}}",
 			"reactions": {
 				"addReaction": "Add reaction"
-			}
+			},
+			"visibleToClient": "Visible to client"
 		},
 		"created": "utworzył(a) to zadanie",
 		"githubUser": "Użytkownik GitHub",

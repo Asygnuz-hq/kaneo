@@ -27,6 +27,10 @@ export const createActivityBody = z.object({
 export const createCommentBody = z.object({
   taskId: z.string(),
   comment: z.string().max(10_000),
+  visibleToClient: z.boolean().optional().openapi({
+    description:
+      "Show this team comment to the client who requested the task in the Service Desk portal. Comments are internal by default.",
+  }),
 });
 
 export const updateCommentBody = z.object({

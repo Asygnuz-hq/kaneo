@@ -96,7 +96,11 @@ vi.mock("@/components/ui/tooltip", async () => {
   };
 });
 
-function renderCommentCard(externalSource?: string, importedBy?: string) {
+function renderCommentCard(
+  externalSource?: string,
+  importedBy?: string,
+  visibleToClient?: boolean,
+) {
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: { retry: false },
@@ -109,6 +113,7 @@ function renderCommentCard(externalSource?: string, importedBy?: string) {
       <CommentCard
         externalSource={externalSource}
         importedBy={importedBy}
+        visibleToClient={visibleToClient}
         commentId="comment-1"
         taskId="task-1"
         content="Test comment"
@@ -135,6 +140,18 @@ describe("CommentCard", () => {
       ).toBeVisible();
     },
   );
+
+  it("badges comments the client can see", () => {
+    renderCommentCard(undefined, undefined, true);
+    expect(screen.getByText("activity:comment.visibleToClient")).toBeVisible();
+  });
+
+  it("does not badge internal comments", () => {
+    renderCommentCard();
+    expect(
+      screen.queryByText("activity:comment.visibleToClient"),
+    ).not.toBeInTheDocument();
+  });
 
   it("does not label ordinary comments as imports", () => {
     renderCommentCard();

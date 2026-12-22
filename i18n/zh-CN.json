@@ -3428,7 +3428,8 @@
 			"commentedOnForge": "在 {{forge}} 上评论",
 			"reactions": {
 				"addReaction": "Add reaction"
-			}
+			},
+			"visibleToClient": "Visible to client"
 		},
 		"movedFromOtherProject": "将任务从其它项目移动到「{{to}}」"
 	},

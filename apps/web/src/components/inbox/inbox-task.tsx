@@ -196,7 +196,11 @@ export function InboxTask({ taskId, workspaceId }: InboxTaskProps) {
           )
         )}
         {canUpdateTasks() && (
-          <CommentInput taskId={taskId} projectId={task?.projectId} />
+          <CommentInput
+            taskId={taskId}
+            projectId={task?.projectId}
+            canShareWithClient={Boolean(task?.requestedByClientId)}
+          />
         )}
       </div>
     </div>

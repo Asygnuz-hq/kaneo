@@ -3428,7 +3428,8 @@
 			"commentedOnForge": "heeft gereageerd op {{forge}}",
 			"reactions": {
 				"addReaction": "Add reaction"
-			}
+			},
+			"visibleToClient": "Visible to client"
 		},
 		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
 	},

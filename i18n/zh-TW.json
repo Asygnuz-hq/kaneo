@@ -3374,7 +3374,8 @@
 			"commentedOnForge": "在 {{forge}} 上留言",
 			"reactions": {
 				"addReaction": "Add reaction"
-			}
+			},
+			"visibleToClient": "Visible to client"
 		},
 		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
 	},

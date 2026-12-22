@@ -3374,7 +3374,8 @@
 			"commentedOnForge": "đã bình luận trên {{forge}}",
 			"reactions": {
 				"addReaction": "Add reaction"
-			}
+			},
+			"visibleToClient": "Visible to client"
 		},
 		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
 	},

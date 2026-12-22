@@ -14,6 +14,7 @@ import { GitlabIcon } from "@/components/icons/gitlab-icon";
 import { useAuth } from "@/components/providers/auth-provider/hooks/use-auth";
 import { CommentReactions } from "@/components/activity/comment-reactions";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   HoverCard,
@@ -60,6 +61,7 @@ type CommentCardProps = {
   reactions?: { emoji: string; count: number; reactedByMe: boolean }[];
   externalSource?: string | null;
   externalUrl?: string | null;
+  visibleToClient?: boolean;
 };
 
 export default function CommentCard({
@@ -72,6 +74,7 @@ export default function CommentCard({
   externalUrl,
   importedBy,
   reactions = [],
+  visibleToClient = false,
 }: CommentCardProps) {
   const { t } = useTranslation();
   const { user: currentUser } = useAuth();
@@ -234,6 +237,12 @@ export default function CommentCard({
               <p className="text-xs">{fullTimestamp}</p>
             </TooltipContent>
           </Tooltip>
+
+          {visibleToClient && (
+            <Badge variant="info" size="sm">
+              {t("activity:comment.visibleToClient")}
+            </Badge>
+          )}
 
           {commentUrl && forge && (
             <>

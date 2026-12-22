@@ -4,6 +4,7 @@ import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import CommentEditor from "@/components/activity/comment-editor";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { ShortcutKeys } from "@/components/shortcuts/shortcut-keys";
 import {
   Tooltip,
@@ -18,11 +19,18 @@ import { toast } from "@/lib/toast";
 type CommentInputProps = {
   taskId: string;
   projectId?: string;
+  // Only tasks requested by a client can share a reply with the portal.
+  canShareWithClient?: boolean;
 };
 
-export default function CommentInput({ taskId, projectId }: CommentInputProps) {
+export default function CommentInput({
+  taskId,
+  projectId,
+  canShareWithClient = false,
+}: CommentInputProps) {
   const { t } = useTranslation();
   const [content, setContent] = useState("");
+  const [visibleToClient, setVisibleToClient] = useState(false);
   const [attachAction, setAttachAction] = useState<(() => void) | null>(null);
   const { mutateAsync: createComment, isPending } = useCreateComment();
   const queryClient = useQueryClient();
@@ -37,9 +45,11 @@ export default function CommentInput({ taskId, projectId }: CommentInputProps) {
       await createComment({
         taskId,
         comment: content,
+        ...(canShareWithClient && visibleToClient ? { visibleToClient } : {}),
       });
 
       setContent("");
+      setVisibleToClient(false);
       await queryClient.invalidateQueries({ queryKey: ["activities", taskId] });
 
       toast.success(t("activity:comment.added"), { icon: MessageSquareIcon });
@@ -47,7 +57,15 @@ export default function CommentInput({ taskId, projectId }: CommentInputProps) {
       console.error("Failed to create comment:", error);
       toast.error(t("activity:comment.failedToAdd"));
     }
-  }, [content, createComment, queryClient, t, taskId]);
+  }, [
+    canShareWithClient,
+    content,
+    createComment,
+    queryClient,
+    t,
+    taskId,
+    visibleToClient,
+  ]);
 
   const handleAttachActionChange = useCallback(
     (nextAttachAction: (() => void) | null) => {
@@ -72,6 +90,16 @@ export default function CommentInput({ taskId, projectId }: CommentInputProps) {
           onSubmitShortcut={handleSubmit}
         />
         <div className="flex items-center justify-end gap-2 border-border/70 border-t px-2 py-2">
+          {canShareWithClient && (
+            <label className="mr-auto flex items-center gap-2 text-muted-foreground text-xs">
+              <Switch
+                checked={visibleToClient}
+                onCheckedChange={setVisibleToClient}
+                aria-label={t("activity:comment.visibleToClient")}
+              />
+              {t("activity:comment.visibleToClient")}
+            </label>
+          )}
           <Button
             size="xs"
             variant="ghost"
