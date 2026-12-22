@@ -53,6 +53,10 @@ const input = {
   allocations: [
     { streamId: "stream_SECRET_1", userId: "user_SECRET_1", hoursPerDay: 3 },
   ],
+  milestones: [
+    { streamId: "stream_SECRET_1", title: "Entrega 1", date: "2026-03-10" },
+    { streamId: "stream_unknown", title: "Huérfano", date: "2026-03-11" },
+  ],
   tasks: [
     {
       streamId: "stream_SECRET_1",
@@ -104,6 +108,7 @@ describe("toClientCapacityView", () => {
         "byKind",
         "clientLabel",
         "cycle",
+        "milestones",
         "name",
         "pending",
         "people",
@@ -143,6 +148,12 @@ describe("toClientCapacityView", () => {
         "team",
       ].sort(),
     );
+  });
+
+  it("exposes milestones by stream position, title and date only", () => {
+    expect(view.milestones).toEqual([
+      { stream: 0, title: "Entrega 1", date: "2026-03-10" },
+    ]);
   });
 
   it("keeps names and roles, and refers to people by position", () => {

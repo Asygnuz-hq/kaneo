@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { ClientGantt } from "./client-gantt";
 import { KIND_COLOR, streamColor } from "./light";
 import { formatHours } from "./matrix-totals";
 import type { ClientView } from "./types";
@@ -221,6 +222,10 @@ export function ClientViewDocument({ view }: { view: ClientView }) {
             </div>
           ))}
         </div>
+      </Section>
+
+      <Section title={t("capacity:client.gantt")}>
+        <ClientGantt view={view} />
       </Section>
 
       <Section title={t("capacity:client.matrix")}>

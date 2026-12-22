@@ -149,6 +149,27 @@ describe("API integration: client portal capacity", () => {
     );
   });
 
+  it("exposes milestone tasks with title and date only", async () => {
+    const { account, project, columns, cookie } = await setup();
+    await db.insert(schema.taskTable).values({
+      projectId: project.id,
+      title: "Go live",
+      description: "SECRET-DESC",
+      status: "done",
+      columnId: columns.done.id,
+      number: 2,
+      position: 2,
+      isMilestone: true,
+      dueDate: new Date("2026-03-10T00:00:00Z"),
+    });
+    const text = await (await get(cookie, `/${account.id}`)).text();
+    expect(JSON.parse(text).milestones).toEqual([
+      { stream: 0, title: "Go live", date: "2026-03-10" },
+    ]);
+    expect(text).not.toContain("SECRET");
+    expect(text).not.toContain("Trabajo");
+  });
+
   it("answers 404 when the account is not visible to the client", async () => {
     const { account, cookie } = await setup();
     await db

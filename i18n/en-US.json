@@ -5776,7 +5776,8 @@
 			"pending": "To confirm",
 			"portalTitle": "Installed capacity",
 			"back": "Back",
-			"notFound": "This view is not available."
+			"notFound": "This view is not available.",
+			"gantt": "Timeline"
 		},
 		"board": {
 			"pageTitle": "Capacity · {{name}}",

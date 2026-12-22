@@ -54,6 +54,8 @@ export type AccountInput = {
   tasks: OpenTask[];
   /** Team-wide holidays/eves stored in workspace_absence. */
   calendarExtras?: CalendarEntry[];
+  /** Dated milestone tasks of the linked projects, for the client Gantt. */
+  milestones?: { streamId: string; title: string; date: string }[];
 };
 
 export type PersonResult = {

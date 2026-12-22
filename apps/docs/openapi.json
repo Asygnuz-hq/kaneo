@@ -6428,6 +6428,28 @@
               ]
             }
           },
+          "milestones": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "stream": {
+                  "type": "number"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "stream",
+                "title",
+                "date"
+              ]
+            }
+          },
           "totals": {
             "type": "object",
             "properties": {
@@ -6484,6 +6506,7 @@
           "streams",
           "byKind",
           "unitGroups",
+          "milestones",
           "totals",
           "pending"
         ]

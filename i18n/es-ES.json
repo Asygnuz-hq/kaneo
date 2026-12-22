@@ -5873,7 +5873,8 @@
 			"pending": "Por confirmar",
 			"portalTitle": "Capacidad instalada",
 			"back": "Volver",
-			"notFound": "Esta vista no está disponible."
+			"notFound": "Esta vista no está disponible.",
+			"gantt": "Cronograma"
 		},
 		"board": {
 			"pageTitle": "Capacidad · {{name}}",

@@ -5723,7 +5723,8 @@
 			"visible": "The client can see this view.",
 			"back": "Back",
 			"notFound": "This view is not available.",
-			"portalTitle": "Installed capacity"
+			"portalTitle": "Installed capacity",
+			"gantt": "Timeline"
 		},
 		"conflict": {
 			"description": "Someone saved a newer version first. We reloaded it and your last change was not applied. Review it and try again.",

@@ -208,6 +208,13 @@ export const clientViewSchema = z
         streams: z.array(z.number()),
       }),
     ),
+    milestones: z.array(
+      z.object({
+        stream: z.number(),
+        title: z.string(),
+        date: z.string(),
+      }),
+    ),
     totals: z.object({
       dayH: z.number(),
       reserveH: z.number(),

@@ -42,6 +42,8 @@ export type ClientCapacityView = {
     hoursPerDay: number;
     streams: number[];
   }[];
+  /** Milestone tasks of the linked projects: title and date only. */
+  milestones: { stream: number; title: string; date: string }[];
   totals: { dayH: number; reserveH: number; freeH: number; overH: number };
   pending: { code: PendingCode; subjects: string[]; hours?: number }[];
 };
@@ -145,6 +147,12 @@ export function toClientCapacityView(
       project: result.totals.byKind.project,
     },
     unitGroups: [...groups.values()],
+    milestones: (input.milestones ?? []).flatMap((m) => {
+      const stream = streamIdx.get(m.streamId);
+      return stream === undefined
+        ? []
+        : [{ stream, title: m.title, date: m.date }];
+    }),
     totals: {
       dayH: result.totals.capacityH,
       reserveH: result.totals.reserveH,

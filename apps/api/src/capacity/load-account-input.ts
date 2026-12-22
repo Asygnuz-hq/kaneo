@@ -158,6 +158,7 @@ export async function loadAccountInput(
     allocations,
     tasks: live.tasks,
     calendarExtras: teamDayEntries(absences),
+    milestones: live.milestones,
   };
   return { input, members, streams, allocations, ...live };
 }
@@ -173,6 +174,7 @@ export async function loadLive(
     tasks: [] as OpenTask[],
     actualHours: [] as { userId: string; hours: number }[],
     blockedTasks: [] as { streamId: string; count: number }[],
+    milestones: [] as { streamId: string; title: string; date: string }[],
   };
   if (projectIds.length === 0) return empty;
   const streamOf = new Map(
@@ -263,6 +265,29 @@ export async function loadLive(
     }
   }
 
+  // Done milestones stay on the Gantt, so this ignores the open-task filter.
+  const milestoneRows = await db
+    .select({
+      projectId: taskTable.projectId,
+      title: taskTable.title,
+      dueDate: taskTable.dueDate,
+      startDate: taskTable.startDate,
+    })
+    .from(taskTable)
+    .where(
+      and(
+        inArray(taskTable.projectId, projectIds),
+        eq(taskTable.isMilestone, true),
+      ),
+    );
+  const milestones = milestoneRows
+    .flatMap((m) => {
+      const streamId = streamOf.get(m.projectId);
+      const date = isoOf(m.dueDate ?? m.startDate);
+      return streamId && date ? [{ streamId, title: m.title, date }] : [];
+    })
+    .sort((a, b) => a.date.localeCompare(b.date));
+
   const memberIds = members.map((m) => m.userId);
   const logged = memberIds.length
     ? await db
@@ -291,6 +316,7 @@ export async function loadLive(
     actualHours: logged.flatMap((l) =>
       l.userId ? [{ userId: l.userId, hours: l.seconds / 3600 }] : [],
     ),
+    milestones,
     blockedTasks: [...blockedByStream].map(([streamId, count]) => ({
       streamId,
       count,
