@@ -6,6 +6,7 @@ import { Logo } from "@/components/common/logo";
 import PageTitle from "@/components/page-title";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { usePortalLocale } from "@/hooks/use-portal-locale";
 import {
   clientPortalAuth,
   listClientPortalCapacity,
@@ -23,6 +24,7 @@ export const Route = createFileRoute("/portal/")({
 function ClientPortalHome() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  usePortalLocale();
 
   const { data: account, isLoading: isAccountLoading } = useQuery({
     queryKey: ["client-portal", "me"],

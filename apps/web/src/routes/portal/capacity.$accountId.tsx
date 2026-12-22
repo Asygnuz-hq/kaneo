@@ -4,6 +4,7 @@ import { ArrowLeft, Loader2, Printer } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { capacityLiveRefresh } from "@/hooks/queries/capacity/use-capacity-queries";
 import { ClientViewDocument } from "@/components/capacity/client-view";
+import { usePortalLocale } from "@/hooks/use-portal-locale";
 import PageTitle from "@/components/page-title";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,6 +23,7 @@ function ClientPortalCapacity() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { accountId } = Route.useParams();
+  const localeReady = usePortalLocale();
 
   const { data: account, isLoading: isAccountLoading } = useQuery({
     queryKey: ["client-portal", "me"],
@@ -40,7 +42,7 @@ function ClientPortalCapacity() {
     ...capacityLiveRefresh,
   });
 
-  if (isAccountLoading) {
+  if (isAccountLoading || !localeReady) {
     return (
       <div className="flex h-svh w-full items-center justify-center bg-background">
         <Loader2 className="w-6 h-6 animate-spin text-primary" />
@@ -60,14 +62,11 @@ function ClientPortalCapacity() {
           <Button variant="outline" size="sm" render={<Link to="/portal" />}>
             <ArrowLeft /> {t("capacity:client.back")}
           </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={!view}
-            onClick={() => window.print()}
-          >
-            <Printer /> {t("capacity:client.print")}
-          </Button>
+          {view ? (
+            <Button size="sm" variant="outline" onClick={() => window.print()}>
+              <Printer /> {t("capacity:client.print")}
+            </Button>
+          ) : null}
         </div>
         {isLoading ? (
           <div className="flex justify-center py-8">
