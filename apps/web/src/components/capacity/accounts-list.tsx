@@ -90,19 +90,24 @@ export function AccountsList({ workspaceId }: { workspaceId: string }) {
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {accounts.map((a) => (
-            <Card key={a.id}>
+            <Card
+              key={a.id}
+              className="relative transition-colors hover:bg-accent/40"
+            >
               <CardHeader>
                 <CardTitle className="flex items-center justify-between gap-2 text-base">
                   <Link
                     to="/dashboard/workspace/$workspaceId/capacity/$accountId"
                     params={{ workspaceId, accountId: a.id }}
-                    className="truncate hover:underline"
+                    // The pseudo-element stretches the link over the whole card.
+                    className="truncate hover:underline after:absolute after:inset-0"
                   >
                     {a.name}
                   </Link>
                   <Button
                     variant="ghost"
                     size="icon-xs"
+                    className="relative z-10"
                     aria-label={t("capacity:list.archiveNamed", {
                       name: a.name,
                     })}
