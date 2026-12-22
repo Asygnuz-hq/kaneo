@@ -35,10 +35,10 @@ import type {
 const STICKY = "sticky z-10 bg-background";
 const LEFT = `${STICKY} left-0`;
 const RIGHT = {
-  assigned: `${STICKY} right-72 w-20 min-w-20`,
-  reserve: `${STICKY} right-52 w-20 min-w-20`,
-  free: `${STICKY} right-32 w-20 min-w-20`,
-  status: `${STICKY} right-0 w-32 min-w-32`,
+  assigned: `${STICKY} right-88 w-20 min-w-20`,
+  reserve: `${STICKY} right-68 w-20 min-w-20`,
+  free: `${STICKY} right-48 w-20 min-w-20`,
+  status: `${STICKY} right-0 w-48 min-w-48`,
 };
 
 type AllocationMatrixProps = {
