@@ -67,7 +67,7 @@ describe("ClientGantt", () => {
     expect(
       marker?.closest("[data-stream-row]")?.getAttribute("data-stream-row"),
     ).toBe("1");
-    expect(marker?.getAttribute("aria-label")).toBe("Entrega 1 2026-03-12");
+    expect(marker?.getAttribute("aria-label")).toMatch(/^Entrega 1 .*2026/);
   });
 
   it("renders nothing for an unreadable cycle", () => {

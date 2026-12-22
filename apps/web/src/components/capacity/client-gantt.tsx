@@ -1,6 +1,7 @@
 import { differenceInCalendarDays, format } from "date-fns";
 import { buildGanttTimeline, parseTaskDate } from "../gantt/timeline";
-import { streamColor } from "./light";
+import { formatDay } from "./format-day";
+import { KIND_COLOR } from "./light";
 import type { ClientView } from "./types";
 
 // Read-only, stream-level Gantt for the client. It deliberately shares only
@@ -94,7 +95,7 @@ export function ClientGantt({
           ))}
         </div>
         {rows.map((r) => {
-          const color = streamColor(r.stream.color, r.index);
+          const color = KIND_COLOR[r.stream.kind];
           return (
             <div
               key={`${r.stream.name}|${r.index}`}
@@ -132,8 +133,8 @@ export function ClientGantt({
                     key={`${m.title}|${m.date.toISOString()}`}
                     data-milestone={m.title}
                     role="img"
-                    aria-label={`${m.title} ${format(m.date, "yyyy-MM-dd")}`}
-                    title={`${m.title} · ${format(m.date, "yyyy-MM-dd")}`}
+                    aria-label={`${m.title} ${formatDay(format(m.date, "yyyy-MM-dd"), "")}`}
+                    title={`${m.title} · ${formatDay(format(m.date, "yyyy-MM-dd"), "")}`}
                     className="absolute top-1 size-4 -translate-x-1/2 rotate-45 border bg-foreground"
                     style={{ left: `${offset(m.date) + 50 / total}%` }}
                   />
@@ -155,7 +156,7 @@ export function ClientGantt({
           {view.milestones.map((m) => (
             <li key={`${m.stream}|${m.title}|${m.date}`}>
               {"◆ "}
-              {m.title} · {m.date}
+              {m.title} · {formatDay(m.date, "")}
             </li>
           ))}
         </ul>

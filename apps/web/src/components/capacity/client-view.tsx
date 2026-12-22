@@ -1,19 +1,44 @@
 import { useTranslation } from "react-i18next";
 import { ClientGantt } from "./client-gantt";
-import { KIND_COLOR, streamColor } from "./light";
+import { teamDaySegments } from "./day-segments";
+import { KIND_COLOR, RESERVE_COLOR, streamColor } from "./light";
+import { formatDay } from "./format-day";
 import { formatHours } from "./matrix-totals";
 import type { ClientView } from "./types";
 import { type BarSegment, UsageBar } from "./usage-bar";
 
 // @page cannot be scoped to an element, so it only exists while this view is
-// mounted. Everything outside the document is hidden when printing.
+// mounted. Everything outside the document is removed when printing, and every
+// ancestor is released from fixed heights and scroll containers so the page
+// breaks instead of clipping at one viewport.
 const PRINT_CSS = `
 @page { size: A4 landscape; margin: 10mm; }
 @media print {
-  body * { visibility: hidden !important; }
-  .capacity-print-root, .capacity-print-root * { visibility: visible !important; }
-  .capacity-print-root { position: absolute; left: 0; top: 0; width: 100%; }
-  .capacity-print-root section { break-inside: avoid; }
+  :root { color-scheme: light !important; }
+  html, body, *:has(.capacity-print-root) {
+    height: auto !important; max-height: none !important;
+    overflow: visible !important; position: static !important;
+    display: block !important; border: 0 !important;
+    background: #fff !important; padding: 0 !important;
+  }
+  body :not(:has(.capacity-print-root)):not(.capacity-print-root):not(.capacity-print-root *) {
+    display: none !important;
+  }
+  .capacity-print-root {
+    position: static !important; width: 100% !important;
+    background: #fff !important; color: #111 !important;
+    color-scheme: light;
+    --background: #fff; --foreground: #111; --muted: #f1f5f9;
+    --muted-foreground: #475569; --border: #cbd5e1;
+  }
+  .capacity-print-root, .capacity-print-root * {
+    print-color-adjust: exact; -webkit-print-color-adjust: exact;
+    border-color: #cbd5e1 !important;
+  }
+  .capacity-print-root section, .capacity-print-root li,
+  .capacity-print-root tr, .capacity-print-root .break-inside-avoid {
+    break-inside: avoid;
+  }
 }`;
 
 function Section({
@@ -37,12 +62,18 @@ const streamKey = (s: { name: string; kind: string; apps: string | null }) =>
 /** What the client sees. Read-only; only ever fed the allowlisted view. */
 export function ClientViewDocument({ view }: { view: ClientView }) {
   const { t } = useTranslation();
+  const tbd = t("capacity:tbd");
   const scale = Math.max(
     1,
     ...view.people.map((p) => Math.max(p.dayH, p.assignedH + p.reserveH)),
   );
   const colorOf = (i: number) => streamColor(view.streams[i]?.color ?? null, i);
-  const kinds = ["service", "management", "project"] as const;
+  const daySegments = teamDaySegments(
+    t,
+    view.byKind,
+    view.totals.reserveH,
+    view.totals.freeH,
+  );
 
   return (
     <article className="capacity-print-root space-y-6 bg-background p-4 text-foreground">
@@ -54,19 +85,18 @@ export function ClientViewDocument({ view }: { view: ClientView }) {
         ) : null}
         <p className="text-muted-foreground text-xs">
           {t("capacity:client.cycle", {
-            start: view.cycle.start,
-            end: view.cycle.end,
+            start: formatDay(view.cycle.start, tbd),
+            end: formatDay(view.cycle.end, tbd),
           })}
         </p>
       </header>
 
-      <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <section className="grid grid-cols-3 gap-3">
         {(
           [
             ["dayH", view.totals.dayH],
             ["reserveH", view.totals.reserveH],
             ["freeH", view.totals.freeH],
-            ["overH", view.totals.overH],
           ] as const
         ).map(([key, value]) => (
           <div key={key} className="rounded-lg border p-3">
@@ -81,27 +111,16 @@ export function ClientViewDocument({ view }: { view: ClientView }) {
       </section>
 
       <Section title={t("capacity:client.teamDay")}>
-        <UsageBar
-          max={Math.max(view.totals.dayH, 1)}
-          segments={[
-            ...kinds.map((k) => ({
-              key: k,
-              hours: view.byKind[k],
-              color: KIND_COLOR[k],
-              label: t(`capacity:kind.${k}`),
-            })),
-            {
-              key: "reserve",
-              hours: view.totals.reserveH,
-              className: "bg-muted-foreground/40",
-              label: t("capacity:summary.reserve"),
-            },
-          ]}
-        />
-        <ul className="flex flex-wrap gap-x-4 text-muted-foreground text-xs">
-          {kinds.map((k) => (
-            <li key={k}>
-              {t(`capacity:kind.${k}`)} {formatHours(view.byKind[k])}
+        <UsageBar max={Math.max(view.totals.dayH, 1)} segments={daySegments} />
+        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-muted-foreground text-xs">
+          {daySegments.map((g) => (
+            <li key={g.key} className="flex items-center gap-1.5">
+              <span
+                aria-hidden="true"
+                className="size-2 rounded-full"
+                style={{ backgroundColor: g.color }}
+              />
+              {g.label} {formatHours(g.hours)}
             </li>
           ))}
         </ul>
@@ -113,14 +132,14 @@ export function ClientViewDocument({ view }: { view: ClientView }) {
             ...p.segments.map((g) => ({
               key: `${g.stream}`,
               hours: g.hours,
-              color: colorOf(g.stream),
+              color: KIND_COLOR[g.kind],
               label: view.streams[g.stream]?.name ?? "",
               striped: p.allocationProvisional,
             })),
             {
               key: "reserve",
               hours: p.reserveH,
-              className: "bg-muted-foreground/40",
+              color: RESERVE_COLOR,
               label: t("capacity:summary.reserve"),
             },
           ];
@@ -206,9 +225,9 @@ export function ClientViewDocument({ view }: { view: ClientView }) {
                 <p className="text-muted-foreground text-xs">{s.apps}</p>
               ) : null}
               <p className="text-xs tabular-nums">
-                {s.startDate ?? "?"} → {s.endDate ?? "?"}
+                {formatDay(s.startDate, tbd)} → {formatDay(s.endDate, tbd)}
                 {s.projectedEnd
-                  ? ` · ${t("capacity:client.projected", { date: s.projectedEnd })}`
+                  ? ` · ${t("capacity:client.projected", { date: formatDay(s.projectedEnd, tbd) })}`
                   : ""}
                 {s.projectedEndNote ? ` (${s.projectedEndNote})` : ""}
               </p>
