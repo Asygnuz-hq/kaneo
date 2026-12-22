@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import db from "../../database";
 import { columnTable, taskTable, userTable } from "../../database/schema";
+import { taskAssignment } from "../task-assignment";
 
 type WorkloadEntry = {
   userId: string | null;
@@ -13,17 +14,19 @@ type WorkloadEntry = {
 async function getProjectMetrics(projectId: string) {
   const rows = await db
     .select({
+      id: taskTable.id,
       status: taskTable.status,
       priority: taskTable.priority,
       dueDate: taskTable.dueDate,
-      userId: taskTable.userId,
+      userId: taskAssignment.userId,
       userName: userTable.name,
       userImage: userTable.image,
       columnName: columnTable.name,
       isFinal: columnTable.isFinal,
     })
     .from(taskTable)
-    .leftJoin(userTable, eq(taskTable.userId, userTable.id))
+    .leftJoin(taskAssignment, eq(taskAssignment.taskId, taskTable.id))
+    .leftJoin(userTable, eq(taskAssignment.userId, userTable.id))
     .leftJoin(columnTable, eq(taskTable.columnId, columnTable.id))
     .where(eq(taskTable.projectId, projectId));
 
@@ -38,26 +41,35 @@ async function getProjectMetrics(projectId: string) {
   const priorityCounts = new Map<string, number>();
   const workload = new Map<string, WorkloadEntry>();
 
+  // A task with several assignees yields one row each: task-level stats count
+  // it once, the workload counts it once per person.
+  const seenTasks = new Set<string>();
+  let totalTasks = 0;
+
   for (const row of rows) {
     // A column without isFinal set (e.g. the task sits in the virtual
     // "planned"/"archived" bucket with no columnId) is never "done".
     const isDone = row.isFinal === true;
-    if (isDone) completedTasks++;
-    if (!isDone && row.dueDate && row.dueDate.getTime() < now.getTime()) {
-      overdueTasks++;
+    if (!seenTasks.has(row.id)) {
+      seenTasks.add(row.id);
+      totalTasks++;
+      if (isDone) completedTasks++;
+      if (!isDone && row.dueDate && row.dueDate.getTime() < now.getTime()) {
+        overdueTasks++;
+      }
+
+      const statusEntry = statusCounts.get(row.status) ?? {
+        columnName: row.columnName,
+        count: 0,
+      };
+      statusEntry.count++;
+      statusCounts.set(row.status, statusEntry);
+
+      priorityCounts.set(
+        row.priority,
+        (priorityCounts.get(row.priority) ?? 0) + 1,
+      );
     }
-
-    const statusEntry = statusCounts.get(row.status) ?? {
-      columnName: row.columnName,
-      count: 0,
-    };
-    statusEntry.count++;
-    statusCounts.set(row.status, statusEntry);
-
-    priorityCounts.set(
-      row.priority,
-      (priorityCounts.get(row.priority) ?? 0) + 1,
-    );
 
     const workloadKey = row.userId ?? "__unassigned__";
     const workloadEntry = workload.get(workloadKey) ?? {
@@ -73,7 +85,7 @@ async function getProjectMetrics(projectId: string) {
   }
 
   return {
-    totalTasks: rows.length,
+    totalTasks,
     completedTasks,
     overdueTasks,
     statusCounts: Array.from(statusCounts, ([status, value]) => ({

@@ -6,6 +6,7 @@ import {
   taskTable,
   userTable,
 } from "../../database/schema";
+import { taskAssignment } from "../task-assignment";
 
 type ProjectBreakdown = {
   projectId: string;
@@ -31,17 +32,19 @@ type WorkspaceWorkloadEntry = {
 async function getWorkspaceWorkload(workspaceId: string) {
   const rows = await db
     .select({
+      id: taskTable.id,
       projectId: taskTable.projectId,
       projectName: projectTable.name,
       dueDate: taskTable.dueDate,
-      userId: taskTable.userId,
+      userId: taskAssignment.userId,
       userName: userTable.name,
       userImage: userTable.image,
       isFinal: columnTable.isFinal,
     })
     .from(taskTable)
     .innerJoin(projectTable, eq(taskTable.projectId, projectTable.id))
-    .leftJoin(userTable, eq(taskTable.userId, userTable.id))
+    .leftJoin(taskAssignment, eq(taskAssignment.taskId, taskTable.id))
+    .leftJoin(userTable, eq(taskAssignment.userId, userTable.id))
     .leftJoin(columnTable, eq(taskTable.columnId, columnTable.id))
     .where(
       and(
@@ -54,14 +57,20 @@ async function getWorkspaceWorkload(workspaceId: string) {
   let totalOpenTasks = 0;
   let totalOverdueTasks = 0;
   const workload = new Map<string, WorkspaceWorkloadEntry>();
+  // A task with several assignees yields one row each: count it once for the
+  // workspace totals but once per person in their own workload.
+  const seenTasks = new Set<string>();
 
   for (const row of rows) {
     const isDone = row.isFinal === true;
     const isOverdue =
       !isDone && row.dueDate !== null && row.dueDate.getTime() < now.getTime();
 
-    if (!isDone) totalOpenTasks++;
-    if (isOverdue) totalOverdueTasks++;
+    if (!seenTasks.has(row.id)) {
+      seenTasks.add(row.id);
+      if (!isDone) totalOpenTasks++;
+      if (isOverdue) totalOverdueTasks++;
+    }
 
     const workloadKey = row.userId ?? "__unassigned__";
     const entry = workload.get(workloadKey) ?? {

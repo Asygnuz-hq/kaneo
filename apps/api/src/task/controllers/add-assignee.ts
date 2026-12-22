@@ -49,6 +49,12 @@ async function addTaskAssignee({
     userId,
   });
 
+  // Keep task.user_id as the primary (first) assignee: notifications, search,
+  // exports and reminders still read that column.
+  if (!existingTask.userId) {
+    await db.update(taskTable).set({ userId }).where(eq(taskTable.id, taskId));
+  }
+
   const assigneeName = (
     await db
       .select({ name: userTable.name })

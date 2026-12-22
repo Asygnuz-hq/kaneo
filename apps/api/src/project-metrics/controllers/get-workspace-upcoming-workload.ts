@@ -6,6 +6,7 @@ import {
   taskTable,
   userTable,
 } from "../../database/schema";
+import { taskAssignment } from "../task-assignment";
 
 const DEFAULT_DAYS = 30;
 
@@ -44,14 +45,15 @@ async function getWorkspaceUpcomingWorkload(
       dueDate: taskTable.dueDate,
       projectId: taskTable.projectId,
       projectName: projectTable.name,
-      userId: taskTable.userId,
+      userId: taskAssignment.userId,
       userName: userTable.name,
       userImage: userTable.image,
       isFinal: columnTable.isFinal,
     })
     .from(taskTable)
     .innerJoin(projectTable, eq(taskTable.projectId, projectTable.id))
-    .leftJoin(userTable, eq(taskTable.userId, userTable.id))
+    .leftJoin(taskAssignment, eq(taskAssignment.taskId, taskTable.id))
+    .leftJoin(userTable, eq(taskAssignment.userId, userTable.id))
     .leftJoin(columnTable, eq(taskTable.columnId, columnTable.id))
     .where(
       and(

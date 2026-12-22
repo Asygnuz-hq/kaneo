@@ -7,6 +7,7 @@ import {
   userTable,
 } from "../../database/schema";
 import { HISTORY_DAYS, projectPerson } from "../forecast";
+import { taskAssignment } from "../task-assignment";
 import getWorkspaceScheduleCompliance from "./get-workspace-schedule-compliance";
 
 const DEFAULT_DAYS = 30;
@@ -25,9 +26,10 @@ async function getWorkspaceForecast(workspaceId: string, days = DEFAULT_DAYS) {
   const since = new Date(now.getTime() - HISTORY_DAYS * DAY_MS);
 
   const closedRows = await db
-    .select({ userId: taskTable.userId })
+    .select({ id: taskTable.id, userId: taskAssignment.userId })
     .from(taskTable)
     .innerJoin(projectTable, eq(taskTable.projectId, projectTable.id))
+    .leftJoin(taskAssignment, eq(taskAssignment.taskId, taskTable.id))
     .where(
       and(
         eq(projectTable.workspaceId, workspaceId),
@@ -39,13 +41,15 @@ async function getWorkspaceForecast(workspaceId: string, days = DEFAULT_DAYS) {
 
   const openRows = await db
     .select({
-      userId: taskTable.userId,
+      id: taskTable.id,
+      userId: taskAssignment.userId,
       dueDate: taskTable.dueDate,
       status: taskTable.status,
       isFinal: columnTable.isFinal,
     })
     .from(taskTable)
     .innerJoin(projectTable, eq(taskTable.projectId, projectTable.id))
+    .leftJoin(taskAssignment, eq(taskAssignment.taskId, taskTable.id))
     .leftJoin(columnTable, eq(taskTable.columnId, columnTable.id))
     .where(
       and(
@@ -66,15 +70,30 @@ async function getWorkspaceForecast(workspaceId: string, days = DEFAULT_DAYS) {
     return entry;
   };
 
+  // A task with several assignees yields one row each: it counts for every
+  // assignee, but only once toward the team totals.
+  const team = { closed: 0, upcoming: 0, overdue: 0 };
+  const seenClosed = new Set<string>();
+  const seenOpen = new Set<string>();
+
   for (const row of closedRows) {
     bucket(row.userId).closed++;
+    if (!seenClosed.has(row.id)) {
+      seenClosed.add(row.id);
+      team.closed++;
+    }
   }
   for (const row of openRows) {
     if (row.isFinal || row.status === "archived" || !row.dueDate) continue;
-    if (row.dueDate < now) {
-      bucket(row.userId).overdue++;
-    } else if (row.dueDate <= until) {
-      bucket(row.userId).upcoming++;
+    const isOverdue = row.dueDate < now;
+    if (!isOverdue && row.dueDate > until) continue;
+    const entry = bucket(row.userId);
+    if (isOverdue) entry.overdue++;
+    else entry.upcoming++;
+    if (!seenOpen.has(row.id)) {
+      seenOpen.add(row.id);
+      if (isOverdue) team.overdue++;
+      else team.upcoming++;
     }
   }
 
@@ -124,18 +143,9 @@ async function getWorkspaceForecast(workspaceId: string, days = DEFAULT_DAYS) {
 
   // The team's pace counts everything closed, including work nobody was
   // assigned to, while its demand counts everything that is due.
-  const totalClosed = [...counts.values()].reduce(
-    (sum, entry) => sum + entry.closed,
-    0,
-  );
-  const totalUpcoming = [...counts.values()].reduce(
-    (sum, entry) => sum + entry.upcoming,
-    0,
-  );
-  const totalOverdue = [...counts.values()].reduce(
-    (sum, entry) => sum + entry.overdue,
-    0,
-  );
+  const totalClosed = team.closed;
+  const totalUpcoming = team.upcoming;
+  const totalOverdue = team.overdue;
 
   const compliance = await getWorkspaceScheduleCompliance(workspaceId);
 

@@ -35,6 +35,7 @@ import {
   descriptionDeferred,
   projectDescriptionDeferred,
 } from "../description-pages";
+import { assignedToCondition } from "../assigned-to-condition";
 import { subtaskIsCompleted } from "../task-is-completed";
 import { isSubtask } from "../is-subtask";
 import { getSubtaskCounts } from "../get-subtask-counts";
@@ -140,7 +141,7 @@ async function getTasksPage(
   }
 
   if (options.assigneeId) {
-    conditions.push(eq(taskTable.userId, options.assigneeId));
+    conditions.push(assignedToCondition(options.assigneeId));
   }
 
   if (options.dueBefore) {

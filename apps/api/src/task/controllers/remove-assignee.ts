@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
 import { taskAssigneeTable, taskTable } from "../../database/schema";
@@ -42,6 +42,18 @@ async function removeTaskAssignee({
         eq(taskAssigneeTable.userId, userId),
       ),
     );
+
+  // If the primary left, promote the earliest remaining assignee (or clear it).
+  if (existingTask.userId === userId) {
+    const next = await db.query.taskAssigneeTable.findFirst({
+      where: eq(taskAssigneeTable.taskId, taskId),
+      orderBy: asc(taskAssigneeTable.createdAt),
+    });
+    await db
+      .update(taskTable)
+      .set({ userId: next?.userId ?? null })
+      .where(eq(taskTable.id, taskId));
+  }
 
   await publishEvent("task.unassigned", {
     taskId: existingTask.id,
