@@ -3057,7 +3057,8 @@
 			"home": "Home",
 			"inbox": "Inbox",
 			"myTasks": "My tasks",
-			"invitePeople": "Invite people"
+			"invitePeople": "Invite people",
+			"capacity": "Capacity"
 		},
 		"projectList": {
 			"viewProject": "View Project",
@@ -5572,6 +5573,203 @@
 			"unratedCostWarning": "{{hours}}h of billable time has no cost rate set yet, so it isn't counted in internal cost.",
 			"internalCost": "Internal cost",
 			"margin": "Margin"
+		}
+	},
+	"capacity": {
+		"pageTitle": "Capacity",
+		"loading": "Loading...",
+		"loadError": "Could not load the capacity account.",
+		"forbidden": "You need permission to manage workspace settings to see capacity.",
+		"save": "Save",
+		"perDay": "h/day",
+		"tabs": {
+			"params": "Parameters",
+			"team": "Team",
+			"streams": "Streams and allocation",
+			"calendar": "Calendar",
+			"summary": "Summary",
+			"client": "Client view"
+		},
+		"kind": {
+			"service": "Service",
+			"management": "Management",
+			"project": "Project"
+		},
+		"light": {
+			"green": "On track",
+			"amber": "Tight",
+			"red": "Over"
+		},
+		"conflict": {
+			"title": "The account changed elsewhere",
+			"description": "Someone saved a newer version first. We reloaded it and your last change was not applied. Review it and try again.",
+			"dismiss": "Dismiss"
+		},
+		"list": {
+			"newName": "New account name",
+			"create": "Create account",
+			"emptyTitle": "No capacity accounts yet",
+			"emptyDescription": "An account groups the projects and services you run for one client and the people allocated to them.",
+			"visible": "Visible to client",
+			"archiveNamed": "Archive {{name}}",
+			"archiveTitle": "Archive {{name}}?",
+			"archiveDescription": "The account disappears from this list. Its configuration is kept.",
+			"archive": "Archive"
+		},
+		"params": {
+			"name": "Account name",
+			"client": "Client",
+			"hoursPerDay": "Hours per day",
+			"hoursPerDayHint": "Default workday for people without their own.",
+			"cycleStart": "Cycle start",
+			"cycleEnd": "Cycle end",
+			"badCycle": "The end cannot be before the start.",
+			"reservePct": "Reserve (%)",
+			"reservePctHint": "Share of each workday kept for the unexpected. People flagged without reserve skip it.",
+			"eveFactor": "Eve factor",
+			"eveFactorHint": "How much of a day counts on the eve of a holiday (0.5 = half).",
+			"visibleToClient": "Visible to the client",
+			"clientPending": "Pending for the client",
+			"clientPendingHint": "One item per line. The client sees these.",
+			"internalNotes": "Internal notes",
+			"internalNotesHint": "Never shown to the client."
+		},
+		"team": {
+			"pick": "Add a workspace member",
+			"add": "Add",
+			"empty": "No people in this account yet.",
+			"person": "Person",
+			"role": "Role",
+			"dailyHours": "Hours/day",
+			"hoursTbc": "Hours estimated",
+			"allocationTbc": "Provisional allocation",
+			"noReserve": "No reserve",
+			"note": "Internal note",
+			"remove": "Remove {{name}}",
+			"hint": "Empty hours/day uses the account default. Notes are internal."
+		},
+		"streams": {
+			"title": "Streams",
+			"add": "Add stream",
+			"edit": "Edit stream",
+			"empty": "No streams yet.",
+			"name": "Name",
+			"kind": "Type",
+			"project": "Kaneo project",
+			"projectHint": "Linking a project brings its open tasks into the calculation.",
+			"noProject": "No project (service without a board)",
+			"units": "Business units",
+			"unitsHint": "Separate several with commas.",
+			"apps": "Application",
+			"color": "Color",
+			"start": "Start",
+			"end": "End",
+			"projectedEnd": "Projected end",
+			"projectedEndNote": "Projected end note",
+			"dates": "Dates",
+			"editNamed": "Edit {{name}}",
+			"removeNamed": "Delete {{name}}",
+			"removeTitle": "Delete {{name}}?",
+			"removeDescription": "Its allocations are deleted too.",
+			"remove": "Delete"
+		},
+		"matrix": {
+			"title": "Allocation (hours per day)",
+			"hint": "Hours each person gives to each stream per day. Leave empty for none.",
+			"empty": "Add people and streams to allocate hours.",
+			"person": "Person",
+			"assigned": "Assigned",
+			"reserve": "Reserve",
+			"free": "Free",
+			"status": "Status",
+			"streamTotal": "Stream total",
+			"overload": "Over by {{hours}} h"
+		},
+		"calendar": {
+			"computed": "Holidays and eves in the cycle",
+			"computedHint": "Colombian holidays are calculated. The cycle counts {{days}} working days.",
+			"noneInCycle": "No holidays in this cycle.",
+			"holiday": "Holiday",
+			"eve": "Eve ({{factor}})",
+			"entries": "Absences and extra days",
+			"who": "Who",
+			"team": "Whole team",
+			"kind": "Type",
+			"kinds": {
+				"absence": "Absence",
+				"holiday": "Holiday",
+				"eve": "Eve"
+			},
+			"from": "From",
+			"to": "To",
+			"name": "Name",
+			"add": "Add",
+			"empty": "No entries in this cycle.",
+			"remove": "Delete entry",
+			"other": "Another person"
+		},
+		"summary": {
+			"capacity": "Team day",
+			"reserve": "Reserve",
+			"free": "Free",
+			"overload": "Overload",
+			"utilization": "Utilization",
+			"teamDay": "Team day by type",
+			"people": "People",
+			"peopleHint": "Each bar is one workday. The line marks the hours agreed.",
+			"agreed": "Agreed: {{hours}} h",
+			"units": "Business units (h/day)",
+			"unit": {
+				"shared": "Shared",
+				"none": "No unit"
+			},
+			"streams": "Streams and projects",
+			"streamsHint": "Pending, extra and progress come live from the project boards.",
+			"hoursPerDay": "h/day",
+			"pending": "Pending h",
+			"extra": "Extra h",
+			"progress": "Progress",
+			"blocked": "Blocked",
+			"late": "Late {{days}} d",
+			"actual": "Hours by person",
+			"actualHint": "Internal. Logged hours come from time entries in the cycle.",
+			"agreedCycle": "Net cycle h",
+			"occupiedCycle": "Occupied h",
+			"logged": "Logged h",
+			"attention": "Needs attention"
+		},
+		"pending": {
+			"provisional_allocation": "Allocation to confirm: {{subjects}}",
+			"over_allocated": "Over-allocated: {{subjects}} ({{hours}} h/day)",
+			"stream_without_people": "Stream without people: {{subjects}}",
+			"missing_dates": "Dates to define: {{subjects}}",
+			"partial_dates": "Incomplete dates: {{subjects}}",
+			"missing_unit": "Business unit to define: {{subjects}}",
+			"manual": "{{subjects}}",
+			"tasks_without_estimate": "{{subjects}}: {{hours}} open tasks without an estimate",
+			"tasks_unassigned": "{{subjects}}: {{hours}} h of open tasks without an assignee"
+		},
+		"client": {
+			"visible": "The client can see this view.",
+			"hidden": "The client cannot see this yet. Turn on \"Visible to the client\" in Parameters.",
+			"print": "Print (A4 landscape)",
+			"cycle": "Cycle {{start}} to {{end}}",
+			"kpi": {
+				"dayH": "Team day (h)",
+				"reserveH": "Reserve (h)",
+				"freeH": "Free (h)",
+				"overH": "Over (h)"
+			},
+			"teamDay": "Team day",
+			"people": "Team",
+			"provisional": "(provisional)",
+			"legend": "* estimated hours. Striped bars are provisional allocation. The line marks the hours agreed.",
+			"units": "Business units",
+			"streams": "Services and projects",
+			"projected": "projected {{date}}",
+			"late": "late",
+			"matrix": "Allocation (h/day)",
+			"pending": "To confirm"
 		}
 	}
 }

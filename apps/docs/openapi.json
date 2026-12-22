@@ -5850,6 +5850,28 @@
               "pending"
             ]
           },
+          "calendarDays": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "factor": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "date",
+                "name",
+                "factor"
+              ]
+            }
+          },
           "actualHours": {
             "type": "array",
             "items": {
@@ -5893,6 +5915,7 @@
           "streams",
           "allocations",
           "calculated",
+          "calendarDays",
           "actualHours",
           "blockedTasks"
         ]
@@ -29707,6 +29730,9 @@
                   "version": {
                     "type": "integer",
                     "minimum": 1
+                  },
+                  "archived": {
+                    "type": "boolean"
                   }
                 },
                 "required": [

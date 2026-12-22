@@ -3106,7 +3106,8 @@
 			"home": "Inicio",
 			"inbox": "Bandeja de entrada",
 			"invitePeople": "Invitar personas",
-			"myTasks": "Mis tareas"
+			"myTasks": "Mis tareas",
+			"capacity": "Capacidad"
 		},
 		"projectList": {
 			"viewProject": "Ver Proyecto",
@@ -5669,6 +5670,203 @@
 			"unratedCostWarning": "{{hours}}h de tiempo facturable no tienen tarifa de costo definida todavía, así que no están contadas en el costo interno.",
 			"internalCost": "Costo interno",
 			"margin": "Margen"
+		}
+	},
+	"capacity": {
+		"pageTitle": "Capacidad",
+		"loading": "Cargando...",
+		"loadError": "No se pudo cargar la cuenta de capacidad.",
+		"forbidden": "Necesitas permiso para gestionar los ajustes del workspace para ver la capacidad.",
+		"save": "Guardar",
+		"perDay": "h/día",
+		"tabs": {
+			"params": "Parámetros",
+			"team": "Equipo",
+			"streams": "Frentes y reparto",
+			"calendar": "Calendario",
+			"summary": "Resumen",
+			"client": "Vista cliente"
+		},
+		"kind": {
+			"service": "Servicio",
+			"management": "Gestión",
+			"project": "Proyecto"
+		},
+		"light": {
+			"green": "En orden",
+			"amber": "Justo",
+			"red": "Excedido"
+		},
+		"conflict": {
+			"title": "La cuenta cambió en otro lado",
+			"description": "Alguien guardó antes una versión más nueva. La recargamos y tu último cambio no se aplicó. Revísala e inténtalo de nuevo.",
+			"dismiss": "Cerrar aviso"
+		},
+		"list": {
+			"newName": "Nombre de la nueva cuenta",
+			"create": "Crear cuenta",
+			"emptyTitle": "Aún no hay cuentas de capacidad",
+			"emptyDescription": "Una cuenta agrupa los proyectos y servicios de un cliente y las personas asignadas.",
+			"visible": "Visible para el cliente",
+			"archiveNamed": "Archivar {{name}}",
+			"archiveTitle": "¿Archivar {{name}}?",
+			"archiveDescription": "La cuenta desaparece de esta lista. Su configuración se conserva.",
+			"archive": "Archivar"
+		},
+		"params": {
+			"name": "Nombre de la cuenta",
+			"client": "Cliente",
+			"hoursPerDay": "Horas por día",
+			"hoursPerDayHint": "Jornada por defecto para quien no tiene una propia.",
+			"cycleStart": "Inicio del ciclo",
+			"cycleEnd": "Fin del ciclo",
+			"badCycle": "El fin no puede ser anterior al inicio.",
+			"reservePct": "Reserva (%)",
+			"reservePctHint": "Parte de cada jornada que se guarda para imprevistos. Quien tenga \"sin reserva\" no la aplica.",
+			"eveFactor": "Factor de víspera",
+			"eveFactorHint": "Cuánto de un día cuenta en la víspera de un festivo (0,5 = medio día).",
+			"visibleToClient": "Visible para el cliente",
+			"clientPending": "Pendientes para el cliente",
+			"clientPendingHint": "Uno por línea. El cliente los ve.",
+			"internalNotes": "Notas internas",
+			"internalNotesHint": "Nunca se muestran al cliente."
+		},
+		"team": {
+			"pick": "Agregar un miembro del workspace",
+			"add": "Agregar",
+			"empty": "Aún no hay personas en esta cuenta.",
+			"person": "Persona",
+			"role": "Rol",
+			"dailyHours": "Horas/día",
+			"hoursTbc": "Horas estimadas",
+			"allocationTbc": "Reparto provisional",
+			"noReserve": "Sin reserva",
+			"note": "Nota interna",
+			"remove": "Quitar a {{name}}",
+			"hint": "Si dejas las horas/día vacías se usa la jornada de la cuenta. Las notas son internas."
+		},
+		"streams": {
+			"title": "Frentes",
+			"add": "Agregar frente",
+			"edit": "Editar frente",
+			"empty": "Aún no hay frentes.",
+			"name": "Nombre",
+			"kind": "Tipo",
+			"project": "Proyecto de Kaneo",
+			"projectHint": "Al enlazar un proyecto, sus tareas abiertas entran al cálculo.",
+			"noProject": "Sin proyecto (servicio sin tablero)",
+			"units": "Unidades de negocio",
+			"unitsHint": "Separa varias con comas.",
+			"apps": "Aplicativo",
+			"color": "Color",
+			"start": "Inicio",
+			"end": "Fin",
+			"projectedEnd": "Fin proyectado",
+			"projectedEndNote": "Nota del fin proyectado",
+			"dates": "Fechas",
+			"editNamed": "Editar {{name}}",
+			"removeNamed": "Borrar {{name}}",
+			"removeTitle": "¿Borrar {{name}}?",
+			"removeDescription": "También se borran sus asignaciones.",
+			"remove": "Borrar"
+		},
+		"matrix": {
+			"title": "Reparto (horas por día)",
+			"hint": "Horas por día que cada persona da a cada frente. Déjalo vacío si no aplica.",
+			"empty": "Agrega personas y frentes para repartir horas.",
+			"person": "Persona",
+			"assigned": "Asignado",
+			"reserve": "Reserva",
+			"free": "Libre",
+			"status": "Estado",
+			"streamTotal": "Total del frente",
+			"overload": "Excede {{hours}} h"
+		},
+		"calendar": {
+			"computed": "Festivos y vísperas del ciclo",
+			"computedHint": "Los festivos de Colombia se calculan. El ciclo cuenta {{days}} días hábiles.",
+			"noneInCycle": "No hay festivos en este ciclo.",
+			"holiday": "Festivo",
+			"eve": "Víspera ({{factor}})",
+			"entries": "Ausencias y días extra",
+			"who": "Quién",
+			"team": "Todo el equipo",
+			"kind": "Tipo",
+			"kinds": {
+				"absence": "Ausencia",
+				"holiday": "Festivo",
+				"eve": "Víspera"
+			},
+			"from": "Desde",
+			"to": "Hasta",
+			"name": "Nombre",
+			"add": "Agregar",
+			"empty": "No hay registros en este ciclo.",
+			"remove": "Borrar registro",
+			"other": "Otra persona"
+		},
+		"summary": {
+			"capacity": "Día del equipo",
+			"reserve": "Reserva",
+			"free": "Libre",
+			"overload": "Sobrecarga",
+			"utilization": "Utilización",
+			"teamDay": "Día del equipo por tipo",
+			"people": "Personas",
+			"peopleHint": "Cada barra es una jornada. La línea marca las horas acordadas.",
+			"agreed": "Acordado: {{hours}} h",
+			"units": "Unidades de negocio (h/día)",
+			"unit": {
+				"shared": "Compartida",
+				"none": "Sin unidad"
+			},
+			"streams": "Frentes y proyectos",
+			"streamsHint": "Pendiente, extra y avance vienen en vivo de los tableros.",
+			"hoursPerDay": "h/día",
+			"pending": "h pendientes",
+			"extra": "h extra",
+			"progress": "Avance",
+			"blocked": "Bloqueadas",
+			"late": "Atrasado {{days}} d",
+			"actual": "Horas por persona",
+			"actualHint": "Interno. Las horas registradas salen de los registros de tiempo del ciclo.",
+			"agreedCycle": "h netas del ciclo",
+			"occupiedCycle": "h ocupadas",
+			"logged": "h registradas",
+			"attention": "Requiere atención"
+		},
+		"pending": {
+			"provisional_allocation": "Reparto por confirmar: {{subjects}}",
+			"over_allocated": "Sobreasignado: {{subjects}} ({{hours}} h/día)",
+			"stream_without_people": "Frente sin personas: {{subjects}}",
+			"missing_dates": "Fechas por definir: {{subjects}}",
+			"partial_dates": "Fechas incompletas: {{subjects}}",
+			"missing_unit": "Unidad de negocio por definir: {{subjects}}",
+			"manual": "{{subjects}}",
+			"tasks_without_estimate": "{{subjects}}: {{hours}} tareas abiertas sin estimación",
+			"tasks_unassigned": "{{subjects}}: {{hours}} h de tareas abiertas sin responsable"
+		},
+		"client": {
+			"visible": "El cliente puede ver esta vista.",
+			"hidden": "El cliente aún no la ve. Activa \"Visible para el cliente\" en Parámetros.",
+			"print": "Imprimir (A4 apaisado)",
+			"cycle": "Ciclo del {{start}} al {{end}}",
+			"kpi": {
+				"dayH": "Día del equipo (h)",
+				"reserveH": "Reserva (h)",
+				"freeH": "Libre (h)",
+				"overH": "Exceso (h)"
+			},
+			"teamDay": "Día del equipo",
+			"people": "Equipo",
+			"provisional": "(provisional)",
+			"legend": "* horas estimadas. Las barras rayadas son reparto provisional. La línea marca las horas acordadas.",
+			"units": "Unidades de negocio",
+			"streams": "Servicios y proyectos",
+			"projected": "proyectado {{date}}",
+			"late": "atrasado",
+			"matrix": "Reparto (h/día)",
+			"pending": "Por confirmar"
 		}
 	}
 }

@@ -3,6 +3,7 @@ import { HTTPException } from "hono/http-exception";
 import db from "../../database";
 import { capacityAccountTable } from "../../database/schema";
 import { toClientCapacityView } from "../engine/client-view";
+import { nonWorkingDays } from "../engine/calendar-days";
 import { computeAccount } from "../engine/compute-account";
 import { loadAccountInput } from "../load-account-input";
 
@@ -30,6 +31,7 @@ export async function getLiveAccount(
 ) {
   const account = await loadAccount(workspaceId, accountId);
   const loaded = await loadAccountInput(account, viewerId);
+  const calculated = computeAccount(loaded.input);
   return {
     account,
     members: loaded.members,
@@ -38,7 +40,13 @@ export async function getLiveAccount(
       return { ...rest, projectName };
     }),
     allocations: loaded.allocations,
-    calculated: computeAccount(loaded.input),
+    calculated,
+    calendarDays: nonWorkingDays({
+      start: calculated.cycle.start,
+      end: calculated.cycle.end,
+      eveFactor: loaded.input.eveFactor,
+      extras: loaded.input.calendarExtras,
+    }),
     actualHours: loaded.actualHours,
     blockedTasks: loaded.blockedTasks,
   };

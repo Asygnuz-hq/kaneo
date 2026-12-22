@@ -1,6 +1,7 @@
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import {
   CircleCheck,
+  Gauge,
   House,
   Inbox,
   type LucideIcon,
@@ -19,6 +20,7 @@ import { usePendingInvitations } from "@/hooks/queries/invitation/use-pending-in
 import useGetNotifications from "@/hooks/queries/notification/use-get-notifications";
 import useGetAssignedTasks from "@/hooks/queries/task/use-get-assigned-tasks";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 
 type NavItem = {
@@ -27,6 +29,8 @@ type NavItem = {
   url: string;
   count?: number;
   emphasizeCount?: boolean;
+  /** Also active on sub-pages. */
+  matchChildren?: boolean;
 };
 
 export function NavMain() {
@@ -39,6 +43,7 @@ export function NavMain() {
   const { data: invitations = [] } = usePendingInvitations();
   const { data: notifications = [] } = useGetNotifications(workspace?.id);
   const { data: assignedTasks } = useGetAssignedTasks(workspace?.id, true);
+  const { canManageSettings } = useWorkspacePermission();
 
   if (!workspace) return null;
 
@@ -69,6 +74,15 @@ export function NavMain() {
     },
   ];
 
+  if (canManageSettings()) {
+    navItems.push({
+      title: t("navigation:sidebar.capacity"),
+      icon: Gauge,
+      url: `${homeUrl}/capacity`,
+      matchChildren: true,
+    });
+  }
+
   // Invitations to other workspaces only matter while one is waiting.
   if (invitations.length > 0) {
     navItems.push({
@@ -88,7 +102,10 @@ export function NavMain() {
             <SidebarMenuItem key={item.url}>
               <SidebarMenuButton
                 tooltip={item.title}
-                isActive={pathname === item.url}
+                isActive={
+                  pathname === item.url ||
+                  (!!item.matchChildren && pathname.startsWith(`${item.url}/`))
+                }
                 size="default"
                 className="h-8 text-sm"
                 onClick={() => navigate({ to: item.url })}

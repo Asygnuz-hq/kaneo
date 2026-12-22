@@ -145,6 +145,10 @@ export const liveAccountSchema = z
     streams: z.array(streamSchema),
     allocations: z.array(allocationSchema),
     calculated: calculatedSchema,
+    // Holidays and eves inside the cycle (weekends are implied).
+    calendarDays: z.array(
+      z.object({ date: z.string(), name: z.string(), factor: z.number() }),
+    ),
     // Internal only: logged time per person inside the cycle.
     actualHours: z.array(z.object({ userId: z.string(), hours: z.number() })),
     blockedTasks: z.array(

@@ -50,8 +50,16 @@ export async function createAccount(
 export async function updateAccount(
   workspaceId: string,
   accountId: string,
-  { version, ...values }: AccountValues & { version: number },
+  {
+    version,
+    archived,
+    ...rest
+  }: AccountValues & { version: number; archived?: boolean },
 ) {
+  const values: AccountValues =
+    archived === undefined
+      ? rest
+      : { ...rest, archivedAt: archived ? new Date() : null };
   const updated = await db.transaction(async (tx) => {
     const current = await lockAccount(tx, workspaceId, accountId);
     assertCycle(

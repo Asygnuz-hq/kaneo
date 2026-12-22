@@ -46,6 +46,8 @@ export const createAccountBody = z.object({
 
 export const updateAccountBody = createAccountBody.partial().extend({
   version: z.number().int().min(1),
+  // true hides the account from the list; false restores it.
+  archived: z.boolean().optional(),
 });
 
 export const memberBody = z.object({

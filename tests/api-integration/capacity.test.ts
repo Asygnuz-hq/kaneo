@@ -105,6 +105,40 @@ describe("capacity accounts", () => {
     expect(gone.status).toBe(404);
   });
 
+  it("archives an account out of the list and restores it", async () => {
+    const { app, ws, account } = await setup();
+    const path = `/workspace/${ws}/accounts/${account.id}`;
+    const archived = await send(app, "PUT", path, {
+      version: 1,
+      archived: true,
+    });
+    expect((await archived.json()).archivedAt).not.toBeNull();
+    const list = async () =>
+      (await (await send(app, "GET", `/workspace/${ws}/accounts`)).json()).map(
+        (a: { id: string }) => a.id,
+      );
+    expect(await list()).toEqual([]);
+    await send(app, "PUT", path, { version: 2, archived: false });
+    expect(await list()).toEqual([account.id]);
+  });
+
+  it("returns the holidays of the cycle with the live account", async () => {
+    const { app, ws, account } = await setup();
+    await send(app, "PUT", `/workspace/${ws}/accounts/${account.id}`, {
+      version: 1,
+      cycleStart: "2026-12-01",
+      cycleEnd: "2026-12-31",
+    });
+    const live = await (
+      await send(app, "GET", `/workspace/${ws}/accounts/${account.id}`)
+    ).json();
+    expect(live.calendarDays).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ date: "2026-12-08", factor: 0 }),
+      ]),
+    );
+  });
+
   it("rejects a stale version with 409 on the account and on its parts", async () => {
     const { owner, app, ws, account } = await setup();
     const path = `/workspace/${ws}/accounts/${account.id}`;
