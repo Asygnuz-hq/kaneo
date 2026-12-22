@@ -98,7 +98,7 @@ export function SummaryTab({ live }: { live: LiveAccount }) {
             <CardDescription>
               {t("capacity:summary.utilization")}
             </CardDescription>
-            <CardTitle className="flex items-center gap-2 text-2xl tabular-nums">
+            <CardTitle className="flex flex-wrap items-center gap-2 text-2xl tabular-nums">
               {utilizationLabel(totals.util)}
               <Badge variant={LIGHT_BADGE[totals.light]}>
                 {t(`capacity:light.${totals.light}`)}
