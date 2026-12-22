@@ -12,21 +12,22 @@ type WorkloadEntry = {
 };
 
 async function getProjectMetrics(projectId: string) {
+  const assignment = taskAssignment();
   const rows = await db
     .select({
       id: taskTable.id,
       status: taskTable.status,
       priority: taskTable.priority,
       dueDate: taskTable.dueDate,
-      userId: taskAssignment.userId,
+      userId: assignment.userId,
       userName: userTable.name,
       userImage: userTable.image,
       columnName: columnTable.name,
       isFinal: columnTable.isFinal,
     })
     .from(taskTable)
-    .leftJoin(taskAssignment, eq(taskAssignment.taskId, taskTable.id))
-    .leftJoin(userTable, eq(taskAssignment.userId, userTable.id))
+    .leftJoin(assignment, eq(assignment.taskId, taskTable.id))
+    .leftJoin(userTable, eq(assignment.userId, userTable.id))
     .leftJoin(columnTable, eq(taskTable.columnId, columnTable.id))
     .where(eq(taskTable.projectId, projectId));
 

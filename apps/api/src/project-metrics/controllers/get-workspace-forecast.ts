@@ -30,11 +30,12 @@ async function getWorkspaceForecast(
   const until = new Date(now.getTime() + days * DAY_MS);
   const since = new Date(now.getTime() - HISTORY_DAYS * DAY_MS);
 
+  const assignment = taskAssignment();
   const closedRows = await db
-    .select({ id: taskTable.id, userId: taskAssignment.userId })
+    .select({ id: taskTable.id, userId: assignment.userId })
     .from(taskTable)
     .innerJoin(projectTable, eq(taskTable.projectId, projectTable.id))
-    .leftJoin(taskAssignment, eq(taskAssignment.taskId, taskTable.id))
+    .leftJoin(assignment, eq(assignment.taskId, taskTable.id))
     .where(
       and(
         eq(projectTable.workspaceId, workspaceId),
@@ -48,14 +49,14 @@ async function getWorkspaceForecast(
   const openRows = await db
     .select({
       id: taskTable.id,
-      userId: taskAssignment.userId,
+      userId: assignment.userId,
       dueDate: taskTable.dueDate,
       status: taskTable.status,
       isFinal: columnTable.isFinal,
     })
     .from(taskTable)
     .innerJoin(projectTable, eq(taskTable.projectId, projectTable.id))
-    .leftJoin(taskAssignment, eq(taskAssignment.taskId, taskTable.id))
+    .leftJoin(assignment, eq(assignment.taskId, taskTable.id))
     .leftJoin(columnTable, eq(taskTable.columnId, columnTable.id))
     .where(
       and(

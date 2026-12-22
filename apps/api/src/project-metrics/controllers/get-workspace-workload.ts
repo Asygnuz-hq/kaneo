@@ -31,21 +31,22 @@ type WorkspaceWorkloadEntry = {
 // the point is seeing who is overloaded across the whole operation, not just
 // within a single project's board.
 async function getWorkspaceWorkload(workspaceId: string, userId: string) {
+  const assignment = taskAssignment();
   const rows = await db
     .select({
       id: taskTable.id,
       projectId: taskTable.projectId,
       projectName: projectTable.name,
       dueDate: taskTable.dueDate,
-      userId: taskAssignment.userId,
+      userId: assignment.userId,
       userName: userTable.name,
       userImage: userTable.image,
       isFinal: columnTable.isFinal,
     })
     .from(taskTable)
     .innerJoin(projectTable, eq(taskTable.projectId, projectTable.id))
-    .leftJoin(taskAssignment, eq(taskAssignment.taskId, taskTable.id))
-    .leftJoin(userTable, eq(taskAssignment.userId, userTable.id))
+    .leftJoin(assignment, eq(assignment.taskId, taskTable.id))
+    .leftJoin(userTable, eq(assignment.userId, userTable.id))
     .leftJoin(columnTable, eq(taskTable.columnId, columnTable.id))
     .where(
       and(
