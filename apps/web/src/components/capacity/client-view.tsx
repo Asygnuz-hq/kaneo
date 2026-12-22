@@ -63,10 +63,7 @@ const streamKey = (s: { name: string; kind: string; apps: string | null }) =>
 export function ClientViewDocument({ view }: { view: ClientView }) {
   const { t } = useTranslation();
   const tbd = t("capacity:tbd");
-  const scale = Math.max(
-    1,
-    ...view.people.map((p) => Math.max(p.dayH, p.assignedH + p.reserveH)),
-  );
+  const scale = Math.max(1, ...view.people.map((p) => p.dayH));
   const daySegments = teamDaySegments(
     t,
     view.byKind,

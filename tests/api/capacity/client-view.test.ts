@@ -161,6 +161,20 @@ describe("toClientCapacityView", () => {
     ).toEqual([]);
   });
 
+  it("clips an over-allocated person to their day so it cannot be deduced", () => {
+    const over = structuredClone(input);
+    over.allocations[0].hoursPerDay = 9;
+    const v = toClientCapacityView(over, computeAccount(over));
+    const p = v.people[0];
+    expect(p.dayH).toBe(8);
+    expect(p.reserveH + p.assignedH).toBeLessThanOrEqual(p.dayH);
+    expect(p.segments).toEqual([{ stream: 0, kind: "project", hours: 6.4 }]);
+    expect(v.streams[0].team).toEqual([{ person: 0, hours: 6.4 }]);
+    expect(v.streams[0].hoursPerDay).toBe(6.4);
+    expect(v.byKind.project).toBe(6.4);
+    expect(JSON.stringify(v)).not.toMatch(/\b9\b/);
+  });
+
   it("exposes milestones by stream position, title and date only", () => {
     expect(view.milestones).toEqual([
       { stream: 0, title: "Entrega 1", date: "2026-03-10" },

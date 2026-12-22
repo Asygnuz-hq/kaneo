@@ -64,12 +64,47 @@ export function toClientCapacityView(
       return p ? [{ m, p }] : [];
     })
     .sort((a, b) => b.p.jornada - a.p.jornada);
-  const personIdx = new Map(order.map((x, i) => [x.m.userId, i]));
   const streamIdx = new Map(input.streams.map((s, i) => [s.id, i]));
+
+  // Privacy: never let the client deduce that someone is over-allocated.
+  // Each person's reserve and segments are cut to their agreed day, so the
+  // raw (possibly larger) figures never leave the server.
+  const clipped = order.map(({ p }) => {
+    const reserveH = Math.min(p.reserveH, p.jornada);
+    let room = Math.max(0, p.jornada - reserveH);
+    const segments = p.segments
+      .filter((g) => streamIdx.has(g.streamId))
+      .flatMap((g) => {
+        const hours = Math.min(g.hours, room);
+        room -= hours;
+        return hours > 0
+          ? [
+              {
+                stream: streamIdx.get(g.streamId) as number,
+                kind: g.kind,
+                hours,
+              },
+            ]
+          : [];
+      });
+    return {
+      reserveH,
+      assignedH: segments.reduce((t, g) => t + g.hours, 0),
+      segments,
+    };
+  });
 
   const streams = input.streams.flatMap((s) => {
     const r = streamRes.get(s.id);
     if (!r) return [];
+    const i = streamIdx.get(s.id) as number;
+    const team = clipped
+      .flatMap((c, person) =>
+        c.segments
+          .filter((g) => g.stream === i)
+          .map((g) => ({ person, hours: g.hours })),
+      )
+      .sort((a, b) => a.person - b.person);
     return [
       {
         name: s.name,
@@ -81,14 +116,8 @@ export function toClientCapacityView(
         projectedEnd: s.projectedEnd,
         projectedEndNote: s.projectedEndNote,
         color: s.color,
-        hoursPerDay: r.hoursPerDay,
-        team: input.allocations
-          .filter((a) => a.streamId === s.id && personIdx.has(a.userId))
-          .map((a) => ({
-            person: personIdx.get(a.userId) as number,
-            hours: a.hoursPerDay,
-          }))
-          .sort((a, b) => a.person - b.person),
+        hoursPerDay: team.reduce((t, x) => t + x.hours, 0),
+        team,
         progressPct: r.progressPct,
         late: r.cycle.late,
       },
@@ -117,32 +146,34 @@ export function toClientCapacityView(
     groups.set(key, g);
   });
 
+  const kindHours = (kind: StreamKind) =>
+    streams
+      .filter((s) => s.kind === kind)
+      .reduce((t, s) => t + s.hoursPerDay, 0);
+
   return {
     name: input.name,
     clientLabel: input.clientLabel,
     cycle: { start: result.cycle.start, end: result.cycle.end },
-    people: order.map(({ m, p }) => ({
-      name: m.name,
-      roleLabel: m.roleLabel,
-      hoursEstimated: m.hoursTbc,
-      allocationProvisional: m.allocationTbc,
-      dayH: p.jornada,
-      reserveH: p.reserveH,
-      assignedH: p.assignedH,
-      freeH: Math.max(0, p.freeH - p.projectH),
-      segments: p.segments
-        .filter((g) => streamIdx.has(g.streamId))
-        .map((g) => ({
-          stream: streamIdx.get(g.streamId) as number,
-          kind: g.kind,
-          hours: g.hours,
-        })),
-    })),
+    people: order.map(({ m, p }, n) => {
+      const c = clipped[n] as (typeof clipped)[number];
+      return {
+        name: m.name,
+        roleLabel: m.roleLabel,
+        hoursEstimated: m.hoursTbc,
+        allocationProvisional: m.allocationTbc,
+        dayH: p.jornada,
+        reserveH: c.reserveH,
+        assignedH: c.assignedH,
+        freeH: Math.max(0, p.freeH - p.projectH),
+        segments: c.segments,
+      };
+    }),
     streams,
     byKind: {
-      service: result.totals.byKind.service,
-      management: result.totals.byKind.management,
-      project: result.totals.byKind.project,
+      service: kindHours("service"),
+      management: kindHours("management"),
+      project: kindHours("project"),
     },
     unitGroups: [...groups.values()],
     milestones: (input.milestones ?? []).flatMap((m) => {
