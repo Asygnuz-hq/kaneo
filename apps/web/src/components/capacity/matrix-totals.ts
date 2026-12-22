@@ -1,3 +1,4 @@
+import { formatNumber } from "@/lib/format";
 import type { Allocation } from "./types";
 
 const round = (n: number) => Math.round(n * 100) / 100;
@@ -35,5 +36,4 @@ export function grandTotal(allocations: Allocation[]) {
   return round(allocations.reduce((sum, a) => sum + a.hoursPerDay, 0));
 }
 
-export const formatHours = (n: number) =>
-  `${Number.isInteger(round(n)) ? round(n) : round(n).toFixed(2).replace(/0$/, "")}`;
+export const formatHours = (n: number) => formatNumber(round(n));

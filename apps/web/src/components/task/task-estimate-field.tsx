@@ -6,6 +6,7 @@ import {
 } from "@/components/ui/number-field";
 import { useUpdateTaskEstimate } from "@/hooks/mutations/task/use-update-task-estimate";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
+import { hoursInputProps } from "@/lib/hours-input";
 import { toast } from "@/lib/toast";
 import type Task from "@/types/task";
 
@@ -54,6 +55,7 @@ export function TaskEstimateField({ task }: { task: Task }) {
           aria-label={label}
           placeholder={t("tasks:properties.estimatePlaceholder")}
           className="text-left"
+          {...hoursInputProps(i18n.resolvedLanguage)}
           // Base UI commits on blur only; Enter should save too.
           onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
         />

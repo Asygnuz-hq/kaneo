@@ -102,3 +102,10 @@ export function formatRelativeTime(
 
   return formatter.format(0, "second");
 }
+
+/** A plain number in the user's locale (decimal comma in Spanish), up to `max` decimals. */
+export function formatNumber(value: number, max = 2, locale?: string) {
+  return new Intl.NumberFormat(getLocale(locale), {
+    maximumFractionDigits: max,
+  }).format(value);
+}

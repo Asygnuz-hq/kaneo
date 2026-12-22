@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { hoursInputProps } from "@/lib/hours-input";
 import {
   NumberField,
   NumberFieldGroup,
@@ -53,6 +54,7 @@ export function NumberInput({
           aria-label={label}
           placeholder={placeholder}
           className="text-left"
+          {...hoursInputProps(i18n.resolvedLanguage)}
         />
       </NumberFieldGroup>
     </NumberField>

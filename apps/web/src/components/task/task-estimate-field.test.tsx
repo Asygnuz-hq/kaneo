@@ -87,6 +87,15 @@ describe("TaskEstimateField", () => {
     );
   });
 
+  it("reads a lone comma as a decimal in en-US too", () => {
+    render(<TaskEstimateField task={task(null)} />);
+    edit("7,5");
+    expect(mutate).toHaveBeenCalledWith(
+      expect.objectContaining({ estimatedHours: 7.5 }),
+      expect.anything(),
+    );
+  });
+
   it("shows the hours unit", () => {
     render(<TaskEstimateField task={task(null)} />);
     expect(screen.getByText("tasks:properties.estimateUnit")).toBeTruthy();
