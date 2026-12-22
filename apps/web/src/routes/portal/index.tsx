@@ -1,12 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ChevronRight, Loader2, LogOut } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Logo } from "@/components/common/logo";
 import PageTitle from "@/components/page-title";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   clientPortalAuth,
+  listClientPortalCapacity,
   listClientPortalProjects,
 } from "@/lib/client-portal-api";
 
@@ -19,6 +21,7 @@ export const Route = createFileRoute("/portal/")({
 });
 
 function ClientPortalHome() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const { data: account, isLoading: isAccountLoading } = useQuery({
@@ -30,6 +33,12 @@ function ClientPortalHome() {
   const { data: projects, isLoading: isProjectsLoading } = useQuery({
     queryKey: ["client-portal", "projects"],
     queryFn: listClientPortalProjects,
+    enabled: !!account,
+  });
+
+  const { data: capacityAccounts } = useQuery({
+    queryKey: ["client-portal", "capacity"],
+    queryFn: listClientPortalCapacity,
     enabled: !!account,
   });
 
@@ -69,6 +78,30 @@ function ClientPortalHome() {
           </h1>
           <p className="text-sm text-muted-foreground">{account.email}</p>
         </div>
+
+        {capacityAccounts && capacityAccounts.length > 0 ? (
+          <div className="space-y-2">
+            <h2 className="text-sm font-medium text-muted-foreground">
+              {t("capacity:client.portalTitle")}
+            </h2>
+            {capacityAccounts.map((capacity) => (
+              <Link
+                key={capacity.id}
+                to="/portal/capacity/$accountId"
+                params={{ accountId: capacity.id }}
+              >
+                <Card className="transition-colors hover:bg-accent/40">
+                  <CardContent className="py-3 flex items-center justify-between">
+                    <p className="font-medium text-foreground">
+                      {capacity.name}
+                    </p>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  </CardContent>
+                </Card>
+              </Link>
+            ))}
+          </div>
+        ) : null}
 
         {isProjectsLoading ? (
           <div className="flex items-center justify-center py-8">

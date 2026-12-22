@@ -5773,7 +5773,10 @@
 			"projected": "projected {{date}}",
 			"late": "late",
 			"matrix": "Allocation (h/day)",
-			"pending": "To confirm"
+			"pending": "To confirm",
+			"portalTitle": "Installed capacity",
+			"back": "Back",
+			"notFound": "This view is not available."
 		},
 		"board": {
 			"pageTitle": "Capacity · {{name}}",

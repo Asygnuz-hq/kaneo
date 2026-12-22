@@ -33,6 +33,7 @@ import { Route as LayoutAuthenticatedInvitationsRouteImport } from './routes/_la
 import { Route as LayoutAuthenticatedOnboardingRouteImport } from './routes/_layout/_authenticated/onboarding'
 import { Route as LayoutAuthenticatedProfileSetupRouteImport } from './routes/_layout/_authenticated/profile-setup'
 import { Route as InvitationAcceptInviteIdRouteImport } from './routes/invitation/accept.$inviteId'
+import { Route as PortalCapacityAccountIdRouteImport } from './routes/portal/capacity.$accountId'
 import { Route as PortalProjectProjectIdRouteImport } from './routes/portal/project.$projectId'
 import { Route as LayoutAuthenticatedDashboardIndexRouteImport } from './routes/_layout/_authenticated/dashboard/index'
 import { Route as LayoutAuthenticatedDashboardInvitationsRouteImport } from './routes/_layout/_authenticated/dashboard/invitations'
@@ -214,6 +215,11 @@ const InvitationAcceptInviteIdRoute =
     path: '/invitation/accept/$inviteId',
     getParentRoute: () => rootRouteImport,
   } as any)
+const PortalCapacityAccountIdRoute = PortalCapacityAccountIdRouteImport.update({
+  id: '/portal/capacity/$accountId',
+  path: '/portal/capacity/$accountId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PortalProjectProjectIdRoute = PortalProjectProjectIdRouteImport.update({
   id: '/portal/project/$projectId',
   path: '/portal/project/$projectId',
@@ -628,6 +634,7 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof LayoutAuthenticatedOnboardingRoute
   '/profile-setup': typeof LayoutAuthenticatedProfileSetupRoute
   '/invitation/accept/$inviteId': typeof InvitationAcceptInviteIdRoute
+  '/portal/capacity/$accountId': typeof PortalCapacityAccountIdRoute
   '/portal/project/$projectId': typeof PortalProjectProjectIdRouteWithChildren
   '/dashboard/invitations': typeof LayoutAuthenticatedDashboardInvitationsRoute
   '/dashboard/settings': typeof LayoutAuthenticatedDashboardSettingsRouteWithChildren
@@ -707,6 +714,7 @@ export interface FileRoutesByTo {
   '/onboarding': typeof LayoutAuthenticatedOnboardingRoute
   '/profile-setup': typeof LayoutAuthenticatedProfileSetupRoute
   '/invitation/accept/$inviteId': typeof InvitationAcceptInviteIdRoute
+  '/portal/capacity/$accountId': typeof PortalCapacityAccountIdRoute
   '/portal/project/$projectId': typeof PortalProjectProjectIdRouteWithChildren
   '/dashboard/invitations': typeof LayoutAuthenticatedDashboardInvitationsRoute
   '/dashboard/settings': typeof LayoutAuthenticatedDashboardSettingsRouteWithChildren
@@ -789,6 +797,7 @@ export interface FileRoutesById {
   '/_layout/_authenticated/onboarding': typeof LayoutAuthenticatedOnboardingRoute
   '/_layout/_authenticated/profile-setup': typeof LayoutAuthenticatedProfileSetupRoute
   '/invitation/accept/$inviteId': typeof InvitationAcceptInviteIdRoute
+  '/portal/capacity/$accountId': typeof PortalCapacityAccountIdRoute
   '/portal/project/$projectId': typeof PortalProjectProjectIdRouteWithChildren
   '/_layout/_authenticated/dashboard/invitations': typeof LayoutAuthenticatedDashboardInvitationsRoute
   '/_layout/_authenticated/dashboard/settings': typeof LayoutAuthenticatedDashboardSettingsRouteWithChildren
@@ -872,6 +881,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/profile-setup'
     | '/invitation/accept/$inviteId'
+    | '/portal/capacity/$accountId'
     | '/portal/project/$projectId'
     | '/dashboard/invitations'
     | '/dashboard/settings'
@@ -951,6 +961,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/profile-setup'
     | '/invitation/accept/$inviteId'
+    | '/portal/capacity/$accountId'
     | '/portal/project/$projectId'
     | '/dashboard/invitations'
     | '/dashboard/settings'
@@ -1032,6 +1043,7 @@ export interface FileRouteTypes {
     | '/_layout/_authenticated/onboarding'
     | '/_layout/_authenticated/profile-setup'
     | '/invitation/accept/$inviteId'
+    | '/portal/capacity/$accountId'
     | '/portal/project/$projectId'
     | '/_layout/_authenticated/dashboard/invitations'
     | '/_layout/_authenticated/dashboard/settings'
@@ -1103,6 +1115,7 @@ export interface RootRouteChildren {
   PublicProjectProjectIdRoute: typeof PublicProjectProjectIdRoute
   PortalIndexRoute: typeof PortalIndexRoute
   InvitationAcceptInviteIdRoute: typeof InvitationAcceptInviteIdRoute
+  PortalCapacityAccountIdRoute: typeof PortalCapacityAccountIdRoute
   PortalProjectProjectIdRoute: typeof PortalProjectProjectIdRouteWithChildren
 }
 
@@ -1274,6 +1287,13 @@ declare module '@tanstack/react-router' {
       path: '/invitation/accept/$inviteId'
       fullPath: '/invitation/accept/$inviteId'
       preLoaderRoute: typeof InvitationAcceptInviteIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/portal/capacity/$accountId': {
+      id: '/portal/capacity/$accountId'
+      path: '/portal/capacity/$accountId'
+      fullPath: '/portal/capacity/$accountId'
+      preLoaderRoute: typeof PortalCapacityAccountIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/portal/project/$projectId': {
@@ -2016,6 +2036,7 @@ const rootRouteChildren: RootRouteChildren = {
   PublicProjectProjectIdRoute: PublicProjectProjectIdRoute,
   PortalIndexRoute: PortalIndexRoute,
   InvitationAcceptInviteIdRoute: InvitationAcceptInviteIdRoute,
+  PortalCapacityAccountIdRoute: PortalCapacityAccountIdRoute,
   PortalProjectProjectIdRoute: PortalProjectProjectIdRouteWithChildren,
 }
 export const routeTree = rootRouteImport

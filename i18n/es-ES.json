@@ -5870,7 +5870,10 @@
 			"projected": "proyectado {{date}}",
 			"late": "atrasado",
 			"matrix": "Reparto (h/día)",
-			"pending": "Por confirmar"
+			"pending": "Por confirmar",
+			"portalTitle": "Capacidad instalada",
+			"back": "Volver",
+			"notFound": "Esta vista no está disponible."
 		},
 		"board": {
 			"pageTitle": "Capacidad · {{name}}",

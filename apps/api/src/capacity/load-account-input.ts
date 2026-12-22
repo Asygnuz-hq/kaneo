@@ -27,9 +27,14 @@ const isoOf = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : null);
 
 /**
  * Config of the account plus live data from the linked projects, shaped for
- * the engine. Only projects the viewer can access contribute tasks and hours.
+ * the engine. Only projects the viewer can access contribute tasks and hours;
+ * a null viewer (the client portal, which authorizes per account) sees every
+ * linked project, since the view only exposes aggregates.
  */
-export async function loadAccountInput(account: Account, viewerId: string) {
+export async function loadAccountInput(
+  account: Account,
+  viewerId: string | null,
+) {
   const [members, streams, allocations] = await Promise.all([
     db
       .select({
@@ -101,7 +106,9 @@ export async function loadAccountInput(account: Account, viewerId: string) {
             and(
               inArray(projectTable.id, linked),
               isNull(projectTable.archivedAt),
-              projectAccessCondition(viewerId, projectTable.id),
+              viewerId
+                ? projectAccessCondition(viewerId, projectTable.id)
+                : undefined,
             ),
           )
       ).map((p) => p.id)

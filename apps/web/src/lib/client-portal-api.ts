@@ -1,4 +1,5 @@
 import { resolveApiBaseUrl } from "@kaneo/libs";
+import type { ClientView } from "@/components/capacity/types";
 
 // ASYGNUZ: Service Desk client portal. Deliberately plain `fetch` instead of
 // the typed Hono RPC `client` from @kaneo/libs -- client-auth/client-portal
@@ -129,5 +130,24 @@ export function createClientPortalTicketComment(
     "client-portal",
     `/tickets/${encodeURIComponent(ticketId)}/comments`,
     { method: "POST", body: JSON.stringify({ content }) },
+  );
+}
+
+// ASYGNUZ: vista de capacidad en vivo (allowlist; misma forma que la vista previa interna).
+
+export type ClientPortalCapacityAccount = {
+  id: string;
+  name: string;
+  clientLabel: string | null;
+};
+
+export function listClientPortalCapacity() {
+  return request<ClientPortalCapacityAccount[]>("client-portal", "/capacity");
+}
+
+export function getClientPortalCapacity(accountId: string) {
+  return request<ClientView>(
+    "client-portal",
+    `/capacity/${encodeURIComponent(accountId)}`,
   );
 }

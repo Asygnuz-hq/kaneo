@@ -5,8 +5,10 @@ import {
 } from "../client-auth/middleware";
 import createTicket from "./controllers/create-ticket";
 import createTicketComment from "./controllers/create-ticket-comment";
+import getClientCapacity from "./controllers/get-client-capacity";
 import getTicket from "./controllers/get-ticket";
 import listClientProjects from "./controllers/list-client-projects";
+import listClientCapacity from "./controllers/list-client-capacity";
 import listTickets from "./controllers/list-tickets";
 
 // ASYGNUZ: data routes for the Service Desk client portal itself (as
@@ -67,6 +69,18 @@ clientPortal.post("/tickets/:id/comments", async (c) => {
     body.content,
   );
   return c.json(comment, 201);
+});
+
+clientPortal.get("/capacity", async (c) => {
+  return c.json(await listClientCapacity(c.get("clientAccountId")));
+});
+
+clientPortal.get("/capacity/:accountId", async (c) => {
+  const view = await getClientCapacity(
+    c.get("clientAccountId"),
+    c.req.param("accountId"),
+  );
+  return c.json(view);
 });
 
 export default clientPortal;
