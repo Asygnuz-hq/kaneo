@@ -67,7 +67,6 @@ export function ClientViewDocument({ view }: { view: ClientView }) {
     1,
     ...view.people.map((p) => Math.max(p.dayH, p.assignedH + p.reserveH)),
   );
-  const colorOf = (i: number) => streamColor(view.streams[i]?.color ?? null, i);
   const daySegments = teamDaySegments(
     t,
     view.byKind,
@@ -205,7 +204,7 @@ export function ClientViewDocument({ view }: { view: ClientView }) {
 
       <Section title={t("capacity:client.streams")}>
         <div className="grid gap-2 sm:grid-cols-2">
-          {view.streams.map((s, i) => (
+          {view.streams.map((s) => (
             <div
               key={streamKey(s)}
               className="space-y-1 rounded-lg border p-3 text-sm"
@@ -214,7 +213,7 @@ export function ClientViewDocument({ view }: { view: ClientView }) {
                 <span
                   aria-hidden="true"
                   className="size-2.5 rounded-full"
-                  style={{ backgroundColor: colorOf(i) }}
+                  style={{ backgroundColor: streamColor(s.kind) }}
                 />
                 {s.name}
                 <span className="font-normal text-muted-foreground text-xs">

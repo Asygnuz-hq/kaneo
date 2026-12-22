@@ -8,6 +8,7 @@ const state = vi.hoisted(() => ({
   canManage: true,
 }));
 
+vi.mock("@/lib/i18n", () => ({ i18n: { resolvedLanguage: "en-US" } }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string, opts?: Record<string, unknown>) =>

@@ -41,8 +41,6 @@ type StreamDialogProps = {
   onOpenChange: (open: boolean) => void;
   stream?: AccountStream;
   projects: { id: string; name: string }[];
-  /** Accent proposed when the stream has none yet. */
-  defaultColor: string;
   onSubmit: (form: StreamForm) => Promise<boolean>;
 };
 
@@ -51,7 +49,6 @@ const empty = (v: string) => (v.trim() === "" ? null : v.trim());
 function StreamFields({
   stream,
   projects,
-  defaultColor,
   onSubmit,
   onClose,
 }: Omit<StreamDialogProps, "open" | "onOpenChange"> & { onClose: () => void }) {
@@ -65,7 +62,6 @@ function StreamFields({
   const [endDate, setEndDate] = useState(stream?.endDate ?? "");
   const [projectedEnd, setProjectedEnd] = useState(stream?.projectedEnd ?? "");
   const [note, setNote] = useState(stream?.projectedEndNote ?? "");
-  const [color, setColor] = useState(stream?.color ?? defaultColor);
 
   return (
     <form
@@ -85,7 +81,7 @@ function StreamFields({
           endDate: empty(endDate),
           projectedEnd: empty(projectedEnd),
           projectedEndNote: empty(note),
-          color,
+          color: stream?.color ?? null,
         });
         if (ok) onClose();
       }}
@@ -162,15 +158,6 @@ function StreamFields({
             id="st-units"
             value={units}
             onChange={(e) => setUnits(e.target.value)}
-          />
-        </LabeledField>
-        <LabeledField id="st-color" label={t("capacity:streams.color")}>
-          <input
-            id="st-color"
-            type="color"
-            className="block h-8 w-16 cursor-pointer rounded-md border border-input bg-background p-1"
-            value={color || defaultColor}
-            onChange={(e) => setColor(e.target.value)}
           />
         </LabeledField>
         <LabeledField id="st-start" label={t("capacity:streams.start")}>

@@ -55,13 +55,13 @@ export function AllocationMatrix({
       <TableHeader>
         <TableRow>
           <TableHead>{t("capacity:matrix.person")}</TableHead>
-          {streams.map((s, i) => (
+          {streams.map((s) => (
             <TableHead key={s.id} className="min-w-24">
               <span className="flex items-center gap-1.5">
                 <span
                   aria-hidden="true"
                   className="size-2 shrink-0 rounded-full"
-                  style={{ backgroundColor: streamColor(s.color, i) }}
+                  style={{ backgroundColor: streamColor(s.kind) }}
                 />
                 <span className="truncate">{s.name}</span>
               </span>
@@ -87,7 +87,7 @@ export function AllocationMatrix({
           return (
             <TableRow key={m.userId} data-person={m.userId}>
               <TableCell className="font-medium">{m.name}</TableCell>
-              {streams.map((s, i) => {
+              {streams.map((s) => {
                 const hours = cellValue(allocations, s.id, m.userId);
                 const share = r && r.jornada > 0 ? hours / r.jornada : 0;
                 return (
@@ -96,7 +96,7 @@ export function AllocationMatrix({
                     style={
                       hours > 0
                         ? {
-                            backgroundColor: `color-mix(in srgb, ${streamColor(s.color, i)} ${Math.round(Math.min(1, share) * 40)}%, transparent)`,
+                            backgroundColor: `color-mix(in srgb, ${streamColor(s.kind)} ${Math.round(Math.min(1, share) * 40)}%, transparent)`,
                           }
                         : undefined
                     }

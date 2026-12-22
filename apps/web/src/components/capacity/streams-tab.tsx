@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/table";
 import { formatDay } from "./format-day";
 import { AllocationMatrix } from "./allocation-matrix";
-import { STREAM_PALETTE, streamColor } from "./light";
+import { streamColor } from "./light";
 import { StreamDialog, type StreamForm } from "./stream-dialog";
 import type { AccountStream, CapacityEditor, LiveAccount } from "./types";
 
@@ -60,14 +60,14 @@ export function StreamsTab({ live, projects, editor }: StreamsTabProps) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {live.streams.map((s, i) => (
+              {live.streams.map((s) => (
                 <TableRow key={s.id}>
                   <TableCell className="font-medium">
                     <span className="flex items-center gap-2">
                       <span
                         aria-hidden="true"
                         className="size-2.5 rounded-full"
-                        style={{ backgroundColor: streamColor(s.color, i) }}
+                        style={{ backgroundColor: streamColor(s.kind) }}
                       />
                       {s.name}
                     </span>
@@ -151,14 +151,6 @@ export function StreamsTab({ live, projects, editor }: StreamsTabProps) {
         onOpenChange={(open) => !open && setEditing(null)}
         stream={editing && editing !== "new" ? editing : undefined}
         projects={projects}
-        defaultColor={
-          editing && editing !== "new"
-            ? streamColor(
-                editing.color,
-                live.streams.findIndex((s) => s.id === editing.id),
-              )
-            : STREAM_PALETTE[live.streams.length % STREAM_PALETTE.length]
-        }
         onSubmit={submit}
       />
       <ConfirmDialog

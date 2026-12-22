@@ -14,6 +14,7 @@ import type {
   PersonResult,
 } from "./types";
 
+vi.mock("@/lib/i18n", () => ({ i18n: { resolvedLanguage: "en-US" } }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     i18n: { resolvedLanguage: "en-US" },

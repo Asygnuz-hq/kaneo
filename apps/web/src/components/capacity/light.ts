@@ -1,4 +1,4 @@
-import type { Light } from "./types";
+import type { Light, StreamKind } from "./types";
 
 export const LIGHT_BADGE = {
   green: "success",
@@ -8,7 +8,7 @@ export const LIGHT_BADGE = {
 
 /**
  * One color per kind of hours, used by the team day, the per-person bars and
- * the client view alike. A stream's own color is only an accent in lists.
+ * the client view alike, and each stream wears the color of its kind.
  */
 export const KIND_COLOR = {
   service: "#2563eb",
@@ -20,16 +20,5 @@ export const FREE_COLOR = "#e2e8f0";
 /** Business-unit bars mix kinds, so they use a neutral color. */
 export const UNIT_COLOR = "#64748b";
 
-export const STREAM_PALETTE = [
-  "#2563eb",
-  "#059669",
-  "#d97706",
-  "#7c3aed",
-  "#db2777",
-  "#0891b2",
-  "#65a30d",
-  "#dc2626",
-];
-
-export const streamColor = (color: string | null, index: number) =>
-  color ?? STREAM_PALETTE[index % STREAM_PALETTE.length];
+/** A stream always takes the color of its kind: one color system everywhere. */
+export const streamColor = (kind: StreamKind) => KIND_COLOR[kind];
