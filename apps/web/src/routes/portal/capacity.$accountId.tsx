@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Loader2, Printer } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { capacityLiveRefresh } from "@/hooks/queries/capacity/use-capacity-queries";
 import { ClientViewDocument } from "@/components/capacity/client-view";
 import PageTitle from "@/components/page-title";
 import { Button } from "@/components/ui/button";
@@ -36,6 +37,7 @@ function ClientPortalCapacity() {
     queryFn: () => getClientPortalCapacity(accountId),
     enabled: !!account,
     retry: false,
+    ...capacityLiveRefresh,
   });
 
   if (isAccountLoading) {
