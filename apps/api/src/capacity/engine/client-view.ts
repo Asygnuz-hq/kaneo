@@ -47,6 +47,16 @@ export type ClientCapacityView = {
   pending: { code: PendingCode; subjects: string[]; hours?: number }[];
 };
 
+// Hours are sums of floats (1.2000000000000002); round every number we emit.
+const round2 = <T>(v: T): T =>
+  (typeof v === "number"
+    ? Math.round(v * 100) / 100
+    : Array.isArray(v)
+      ? v.map(round2)
+      : v && typeof v === "object"
+        ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, round2(x)]))
+        : v) as T;
+
 /**
  * The only door to the client. Every field is copied by name from the
  * internal model; never spread it, so new internal fields stay private.
@@ -151,7 +161,7 @@ export function toClientCapacityView(
       .filter((s) => s.kind === kind)
       .reduce((t, s) => t + s.hoursPerDay, 0);
 
-  return {
+  return round2({
     name: input.name,
     clientLabel: input.clientLabel,
     cycle: { start: result.cycle.start, end: result.cycle.end },
@@ -194,5 +204,5 @@ export function toClientCapacityView(
         subjects: [...p.subjects],
         ...(p.hours === undefined ? {} : { hours: p.hours }),
       })),
-  };
+  });
 }

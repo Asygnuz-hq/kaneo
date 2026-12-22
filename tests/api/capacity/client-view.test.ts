@@ -149,6 +149,15 @@ describe("toClientCapacityView", () => {
     );
   });
 
+  it("rounds float noise in emitted hours to 2 decimals", () => {
+    const noisy = structuredClone(input);
+    noisy.allocations[0].hoursPerDay = 0.1 + 0.2;
+    const v = toClientCapacityView(noisy, computeAccount(noisy));
+    expect(v.streams[0].team[0].hours).toBe(0.3);
+    const numbers = JSON.stringify(v).match(/\d+\.\d{3,}/g);
+    expect(numbers).toBeNull();
+  });
+
   it("does not name over-allocated people nor show an over KPI", () => {
     const over = structuredClone(input);
     over.allocations[0].hoursPerDay = 9;
