@@ -14,14 +14,19 @@ export const Route = createFileRoute(
 function RouteComponent() {
   const { t } = useTranslation();
   const { workspaceId, accountId } = Route.useParams();
-  const { canManageSettings, isCheckingPermissions } = useWorkspacePermission();
+  const { canManageSettings, isCheckingPermissions, role } =
+    useWorkspacePermission();
 
   return (
     <>
       <PageTitle title={t("capacity:pageTitle")} />
       <WorkspaceLayout title={t("capacity:pageTitle")}>
         <div className="h-full min-h-0 overflow-y-auto p-4">
-          {isCheckingPermissions ? null : canManageSettings() ? (
+          {isCheckingPermissions || !role ? (
+            <p className="text-muted-foreground text-sm">
+              {t("capacity:loading")}
+            </p>
+          ) : canManageSettings() ? (
             <AccountDetail workspaceId={workspaceId} accountId={accountId} />
           ) : (
             <p className="text-muted-foreground text-sm">
