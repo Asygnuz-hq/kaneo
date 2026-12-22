@@ -18,11 +18,14 @@ afterEach(() => {
 
 describe("usePortalLocale", () => {
   it("pins es-ES, then restores the previous language", async () => {
+    document.documentElement.lang = "en-US";
     const { result, unmount } = renderHook(() => usePortalLocale());
     expect(result.current).toBe(false);
     await waitFor(() => expect(result.current).toBe(true));
     expect(i18n.changeLanguage).toHaveBeenCalledWith("es-ES");
+    expect(document.documentElement.lang).toBe("es-ES");
     unmount();
+    expect(document.documentElement.lang).toBe("en-US");
     expect(i18n.changeLanguage).toHaveBeenLastCalledWith("en-US");
   });
 });

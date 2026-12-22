@@ -6,6 +6,7 @@ import {
   subDays,
 } from "date-fns";
 import { parseTaskDate } from "../gantt/timeline";
+import { formatDate } from "@/lib/format";
 import { formatDay } from "./format-day";
 import { KIND_COLOR } from "./light";
 import type { ClientView } from "./types";
@@ -31,7 +32,9 @@ export function ClientGantt({
 
   const milestones = view.milestones ?? [];
   const rows = view.streams.map((s, i) => {
-    const continuous = s.kind === "service" || (!s.startDate && !s.endDate);
+    const continuous = s.kind === "service";
+    // A non-service stream with no dates has nothing to draw: keep its row only.
+    const undated = !continuous && !s.startDate && !s.endDate;
     const start = (continuous ? null : dayOf(s.startDate)) ?? cycleStart;
     const end = (continuous ? null : dayOf(s.endDate)) ?? cycleEnd;
     const projected = dayOf(s.projectedEnd);
@@ -39,6 +42,7 @@ export function ClientGantt({
       stream: s,
       index: i,
       continuous,
+      undated,
       start,
       end,
       projected: projected && projected > end ? projected : null,
@@ -100,7 +104,7 @@ export function ClientGantt({
               className="absolute"
               style={{ left: `${offset(d)}%` }}
             >
-              {format(d, "MMM yyyy")}
+              {formatDate(d, { month: "short", year: "numeric" })}
             </span>
           ))}
         </div>
@@ -116,15 +120,17 @@ export function ClientGantt({
                 {r.stream.name}
               </span>
               <div className="relative h-6 flex-1 rounded bg-muted/40">
-                <div
-                  data-bar={r.continuous ? "cycle" : "stream"}
-                  className="absolute inset-y-1.5 rounded"
-                  style={{
-                    ...span(r.start, r.end),
-                    backgroundColor: color,
-                    opacity: r.continuous ? 0.35 : 1,
-                  }}
-                />
+                {r.undated ? null : (
+                  <div
+                    data-bar={r.continuous ? "cycle" : "stream"}
+                    className="absolute inset-y-1.5 rounded"
+                    style={{
+                      ...span(r.start, r.end),
+                      backgroundColor: color,
+                      opacity: r.continuous ? 0.35 : 1,
+                    }}
+                  />
+                )}
                 {r.projected ? (
                   <div
                     data-bar="projected"
