@@ -126,7 +126,8 @@ it.each([
       })
       .returning();
     await deliverNotification(notification.id);
-    expect(send.mock.calls[0]?.[2]).toMatchObject({ message });
+    // Fork policy: reminders are not emailed, only the webhook carries them.
+    expect(send).not.toHaveBeenCalled();
     const request = vi
       .mocked(sendOutboundRequest)
       .mock.calls.find(([url]) => url === webhookUrl);
@@ -155,16 +156,6 @@ describe("status, comment and mention delivery", () => {
       `<kaneo-mention id="${recipient.user.id}">Recipient</kaneo-mention>`,
     );
 
-    await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(1));
-    expect(send.mock.calls[0]).toEqual([
-      recipient.user.email,
-      "Jemand hat dich erwähnt",
-      expect.objectContaining({
-        title: "Jemand hat dich erwähnt",
-        message: "Jemand hat dich in „Notified task“ erwähnt",
-        locale: "de-DE",
-      }),
-    ]);
     await vi.waitFor(() =>
       expect(sendOutboundRequest).toHaveBeenCalledTimes(1),
     );
@@ -173,10 +164,12 @@ describe("status, comment and mention delivery", () => {
       title: "Jemand hat dich erwähnt",
       message: "Jemand hat dich in „Notified task“ erwähnt",
     });
+    // Fork policy: only new tasks are emailed.
+    expect(send).not.toHaveBeenCalled();
   });
 
   it.each(["status", "comment", "mention"] as const)(
-    "delivers %s notifications through the event, email and Gotify paths",
+    "delivers %s notifications through the event and Gotify paths, without email",
     async (kind) => {
       const { actor, recipient, assignee, task, send } = await fixture(
         kind === "mention",
@@ -196,26 +189,14 @@ describe("status, comment and mention delivery", () => {
             : "Please review",
         );
       }
-      await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(1));
-      expect(send.mock.calls[0][0]).toBe(recipient.user.email);
-      expect(send.mock.calls[0][2]).toEqual(
-        expect.objectContaining({
-          breadcrumb: expect.stringContaining(" / "),
-          settingsUrl: expect.stringContaining(
-            "/dashboard/settings/account/notifications",
-          ),
-          task: expect.objectContaining({
-            title: task.title,
-            ticket: expect.stringMatching(/-\d+$/),
-          }),
-        }),
-      );
       await vi.waitFor(() =>
         expect(sendOutboundRequest).toHaveBeenCalledTimes(1),
       );
       expect(vi.mocked(sendOutboundRequest).mock.calls[0][0]).toContain(
         "https://gotify.example/message",
       );
+      // Fork policy: only new tasks are emailed.
+      expect(send).not.toHaveBeenCalled();
       const notifications = await db.select().from(schema.notificationTable);
       expect(notifications).toHaveLength(kind === "mention" ? 2 : 1);
       expect(notifications).toEqual(

@@ -71,7 +71,7 @@ describe("manual external resource links", () => {
     const existing = await link(own.task.id, integration.id, "issue");
     const migration = readFileSync(
       new URL(
-        "../../apps/api/drizzle/0051_modern_corsair.sql",
+        "../../apps/api/drizzle/0073_modern_corsair.sql",
         import.meta.url,
       ),
       "utf8",

@@ -37,7 +37,7 @@ describe("Better Auth team schema upgrade", () => {
       );
       const migration = readFileSync(
         new URL(
-          "../../apps/api/drizzle/0067_better_auth_team_membership.sql",
+          "../../apps/api/drizzle/0089_better_auth_team_membership.sql",
           import.meta.url,
         ),
         "utf8",

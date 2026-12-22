@@ -307,7 +307,7 @@ describe("notification recipient boundaries", () => {
       userId: member.user.id,
       resourceType: "task",
       resourceId: task.id,
-      type: "task_comment",
+      type: "task_created",
       eventData: { taskTitle: task.title },
     });
     if (!notification) throw new Error("Expected member notification");
@@ -430,7 +430,7 @@ describe("notification recipient boundaries", () => {
         userId: member.user.id,
         resourceType,
         resourceId: resourceType === "task" ? task.id : actor.workspace.id,
-        type: resourceType === "task" ? "task_comment" : "workspace_created",
+        type: resourceType === "task" ? "task_created" : "workspace_created",
         eventData: {
           taskTitle: "Private title",
           workspaceName: "Private workspace",
@@ -438,8 +438,11 @@ describe("notification recipient boundaries", () => {
       };
       const notification = await createNotification(input);
       if (!notification) throw new Error("Expected readable notification");
+      // Fork policy: only task_created is emailed, so the workspace variant
+      // never sends email.
+      const emails = resourceType === "task" ? 1 : 0;
       await deliverNotification(notification.id);
-      expect(sendEmail).toHaveBeenCalledTimes(1);
+      expect(sendEmail).toHaveBeenCalledTimes(emails);
       expect(fetchMock).toHaveBeenCalledTimes(1);
 
       await db
@@ -447,7 +450,7 @@ describe("notification recipient boundaries", () => {
         .set({ permission: "{}" })
         .where(eq(schema.workspaceRoleTable.id, role.id));
       await deliverNotification(notification.id);
-      expect(sendEmail).toHaveBeenCalledTimes(1);
+      expect(sendEmail).toHaveBeenCalledTimes(emails);
       expect(fetchMock).toHaveBeenCalledTimes(1);
       expect(await createNotification(input)).toBeNull();
       expect(
