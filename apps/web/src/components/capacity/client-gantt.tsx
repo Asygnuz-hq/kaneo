@@ -1,11 +1,20 @@
-import { differenceInCalendarDays, format } from "date-fns";
-import { buildGanttTimeline, parseTaskDate } from "../gantt/timeline";
+import {
+  addDays,
+  differenceInCalendarDays,
+  eachDayOfInterval,
+  format,
+  subDays,
+} from "date-fns";
+import { parseTaskDate } from "../gantt/timeline";
 import { formatDay } from "./format-day";
 import { KIND_COLOR } from "./light";
 import type { ClientView } from "./types";
 
 // Read-only, stream-level Gantt for the client. It deliberately shares only
 // the date window maths with the internal Gantt, not its task bars or route.
+
+/** Days of breathing room around the first and last date. */
+const MARGIN = 3;
 
 const dayOf = (iso: string | null) => parseTaskDate(iso);
 
@@ -20,6 +29,7 @@ export function ClientGantt({
   const cycleEnd = dayOf(view.cycle.end);
   if (!cycleStart || !cycleEnd) return null;
 
+  const milestones = view.milestones ?? [];
   const rows = view.streams.map((s, i) => {
     const continuous = s.kind === "service" || (!s.startDate && !s.endDate);
     const start = (continuous ? null : dayOf(s.startDate)) ?? cycleStart;
@@ -32,7 +42,7 @@ export function ClientGantt({
       start,
       end,
       projected: projected && projected > end ? projected : null,
-      milestones: view.milestones
+      milestones: milestones
         .filter((m) => m.stream === i)
         .flatMap((m) => {
           const date = dayOf(m.date);
@@ -41,21 +51,21 @@ export function ClientGantt({
     };
   });
 
-  const spans = [
-    { scheduleStart: cycleStart, scheduleEnd: cycleEnd },
-    ...rows.flatMap((r) => [
-      {
-        scheduleStart: r.start,
-        scheduleEnd: r.projected ?? r.end,
-      },
-      ...r.milestones.map((m) => ({
-        scheduleStart: m.date,
-        scheduleEnd: m.date,
-      })),
-    ]),
-  ];
-  const timeline = buildGanttTimeline(spans, 1, 1, null, today);
-  if (!timeline) return null;
+  // Fit the range to the data (continuous streams already span the cycle), so
+  // there are no empty months around it.
+  const dates = rows.flatMap((r) => [
+    r.start,
+    r.projected ?? r.end,
+    ...r.milestones.map((m) => m.date),
+  ]);
+  if (dates.length === 0) return null;
+  const rangeStart = subDays(new Date(Math.min(...dates.map(Number))), MARGIN);
+  const rangeEnd = addDays(new Date(Math.max(...dates.map(Number))), MARGIN);
+  const timeline = {
+    rangeStart,
+    rangeEnd,
+    days: eachDayOfInterval({ start: rangeStart, end: rangeEnd }),
+  };
 
   const total = timeline.days.length;
   const offset = (d: Date) =>
@@ -151,9 +161,9 @@ export function ClientGantt({
           );
         })}
       </div>
-      {view.milestones.length > 0 ? (
+      {milestones.length > 0 ? (
         <ul className="ml-40 flex flex-wrap gap-x-4 pt-1 text-muted-foreground">
-          {view.milestones.map((m) => (
+          {milestones.map((m) => (
             <li key={`${m.stream}|${m.title}|${m.date}`}>
               {"◆ "}
               {m.title} · {formatDay(m.date, "")}

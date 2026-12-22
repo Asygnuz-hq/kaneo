@@ -75,4 +75,29 @@ describe("ClientGantt", () => {
     const { container } = render(<ClientGantt view={bad} />);
     expect(container).toBeEmptyDOMElement();
   });
+
+  it("fits the range to the data, without empty months", () => {
+    const { container } = render(
+      <ClientGantt
+        today={today}
+        view={view([
+          stream({
+            startDate: "2026-03-04",
+            endDate: "2026-03-13",
+            projectedEnd: "2026-03-20",
+          }),
+        ])}
+      />,
+    );
+    const text = container.textContent ?? "";
+    expect(text).toContain("Mar 2026");
+    expect(text).not.toMatch(/Feb 2026|Apr 2026|May 2026|Jun 2026/);
+  });
+
+  it("does not break when milestones are missing", () => {
+    const v = { ...view([stream({ name: "A" })]), milestones: undefined };
+    expect(() =>
+      render(<ClientGantt today={today} view={v as unknown as ClientView} />),
+    ).not.toThrow();
+  });
 });
