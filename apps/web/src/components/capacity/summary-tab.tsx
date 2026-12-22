@@ -17,7 +17,7 @@ import {
 import { teamDaySegments } from "./day-segments";
 import { KIND_COLOR, LIGHT_BADGE, RESERVE_COLOR, UNIT_COLOR } from "./light";
 import { formatHours } from "./matrix-totals";
-import { barScale, unitHours } from "./summary-model";
+import { barScale, unitHours, utilizationLabel } from "./summary-model";
 import type { LiveAccount } from "./types";
 import { type BarSegment, UsageBar } from "./usage-bar";
 
@@ -99,13 +99,20 @@ export function SummaryTab({ live }: { live: LiveAccount }) {
               {t("capacity:summary.utilization")}
             </CardDescription>
             <CardTitle className="flex items-center gap-2 text-2xl tabular-nums">
-              {totals.util === null || !Number.isFinite(totals.util)
-                ? "-"
-                : `${Math.round(totals.util * 100)}%`}
+              {utilizationLabel(totals.util)}
               <Badge variant={LIGHT_BADGE[totals.light]}>
                 {t(`capacity:light.${totals.light}`)}
               </Badge>
             </CardTitle>
+            <CardDescription
+              title={
+                totals.util !== null && Number.isFinite(totals.util)
+                  ? `${Math.round(totals.util * 100)}%`
+                  : undefined
+              }
+            >
+              {t("capacity:summary.utilizationBase")}
+            </CardDescription>
           </CardHeader>
         </Card>
       </div>

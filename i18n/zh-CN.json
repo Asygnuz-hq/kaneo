@@ -5756,7 +5756,8 @@
 				"shared": "Shared"
 			},
 			"units": "Business units (h/day)",
-			"utilization": "Utilization"
+			"utilization": "Utilization",
+			"utilizationBase": "Of the hours available for projects in the cycle"
 		},
 		"tabs": {
 			"calendar": "Calendar",

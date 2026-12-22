@@ -5821,6 +5821,7 @@
 			"free": "Libre",
 			"overload": "Sobreasignado",
 			"utilization": "Utilización",
+			"utilizationBase": "Sobre las horas disponibles para proyectos en el ciclo",
 			"teamDay": "Día del equipo por tipo",
 			"people": "Personas",
 			"peopleHint": "Cada barra es una jornada. La línea marca las horas acordadas.",

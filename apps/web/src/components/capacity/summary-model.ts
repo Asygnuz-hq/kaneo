@@ -36,3 +36,13 @@ export function barScale(people: PersonResult[]) {
     ...people.map((p) => Math.max(p.jornada, p.assignedH + p.reserveH)),
   );
 }
+
+export const UTILIZATION_CAP = 2;
+
+/** Utilization as a percentage; anything past 200 % reads ">200%" so one odd cycle does not dominate. */
+export function utilizationLabel(util: number | null) {
+  if (util === null || !Number.isFinite(util)) return "-";
+  return util > UTILIZATION_CAP
+    ? `>${UTILIZATION_CAP * 100}%`
+    : `${Math.round(util * 100)}%`;
+}

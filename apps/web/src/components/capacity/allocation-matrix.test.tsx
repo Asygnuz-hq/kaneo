@@ -117,4 +117,20 @@ describe("AllocationMatrix", () => {
     edit(screen.getByRole("textbox", { name: "Ana · Support" }), "");
     expect(onChange).toHaveBeenCalledWith("s1", "u1", 0);
   });
+
+  it("reads a lone comma as a decimal", () => {
+    const onChange = setup();
+    edit(screen.getByRole("textbox", { name: "Ana · Support" }), "1,5");
+    expect(onChange).toHaveBeenCalledWith("s1", "u1", 1.5);
+  });
+
+  it("pins the person and the totals/status columns while scrolling", () => {
+    setup();
+    const pinned = (el: Element | null) =>
+      expect(el?.className).toContain("sticky");
+    pinned(screen.getByText("capacity:matrix.person"));
+    pinned(screen.getByText("Ana"));
+    pinned(screen.getByText("capacity:matrix.status"));
+    pinned(document.querySelector('[data-total="row"]'));
+  });
 });

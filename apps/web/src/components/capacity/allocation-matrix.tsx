@@ -14,6 +14,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { hoursInputProps } from "@/lib/hours-input";
 import { streamColor } from "./light";
 import {
   cellValue,
@@ -28,6 +29,17 @@ import type {
   Allocation,
   PersonResult,
 } from "./types";
+
+// With many streams the grid scrolls sideways inside its container; the person
+// column and the totals/status columns stay pinned so nothing is cut off.
+const STICKY = "sticky z-10 bg-background";
+const LEFT = `${STICKY} left-0`;
+const RIGHT = {
+  assigned: `${STICKY} right-72 w-20 min-w-20`,
+  reserve: `${STICKY} right-52 w-20 min-w-20`,
+  free: `${STICKY} right-32 w-20 min-w-20`,
+  status: `${STICKY} right-0 w-32 min-w-32`,
+};
 
 type AllocationMatrixProps = {
   members: AccountMember[];
@@ -54,7 +66,7 @@ export function AllocationMatrix({
     <Table aria-label={t("capacity:matrix.title")}>
       <TableHeader>
         <TableRow>
-          <TableHead>{t("capacity:matrix.person")}</TableHead>
+          <TableHead className={LEFT}>{t("capacity:matrix.person")}</TableHead>
           {streams.map((s) => (
             <TableHead key={s.id} className="min-w-24">
               <span className="flex items-center gap-1.5">
@@ -67,16 +79,18 @@ export function AllocationMatrix({
               </span>
             </TableHead>
           ))}
-          <TableHead className="text-right">
+          <TableHead className={`${RIGHT.assigned} text-right`}>
             {t("capacity:matrix.assigned")}
           </TableHead>
-          <TableHead className="text-right">
+          <TableHead className={`${RIGHT.reserve} text-right`}>
             {t("capacity:matrix.reserve")}
           </TableHead>
-          <TableHead className="text-right">
+          <TableHead className={`${RIGHT.free} text-right`}>
             {t("capacity:matrix.free")}
           </TableHead>
-          <TableHead>{t("capacity:matrix.status")}</TableHead>
+          <TableHead className={RIGHT.status}>
+            {t("capacity:matrix.status")}
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -86,7 +100,7 @@ export function AllocationMatrix({
           const free = r ? Math.max(0, r.jornada - r.reserveH - assigned) : 0;
           return (
             <TableRow key={m.userId} data-person={m.userId}>
-              <TableCell className="font-medium">{m.name}</TableCell>
+              <TableCell className={`${LEFT} font-medium`}>{m.name}</TableCell>
               {streams.map((s) => {
                 const hours = cellValue(allocations, s.id, m.userId);
                 const share = r && r.jornada > 0 ? hours / r.jornada : 0;
@@ -121,6 +135,7 @@ export function AllocationMatrix({
                       <NumberFieldGroup>
                         <NumberFieldInput
                           className="min-w-14 text-center"
+                          {...hoursInputProps(i18n.resolvedLanguage)}
                           aria-label={`${m.name} · ${s.name}`}
                           onKeyDown={(e) =>
                             e.key === "Enter" && e.currentTarget.blur()
@@ -131,16 +146,19 @@ export function AllocationMatrix({
                   </TableCell>
                 );
               })}
-              <TableCell className="text-right tabular-nums" data-total="row">
+              <TableCell
+                className={`${RIGHT.assigned} text-right tabular-nums`}
+                data-total="row"
+              >
                 {formatHours(assigned)}
               </TableCell>
-              <TableCell className="text-right tabular-nums">
+              <TableCell className={`${RIGHT.reserve} text-right tabular-nums`}>
                 {formatHours(r?.reserveH ?? 0)}
               </TableCell>
-              <TableCell className="text-right tabular-nums">
+              <TableCell className={`${RIGHT.free} text-right tabular-nums`}>
                 {formatHours(free)}
               </TableCell>
-              <TableCell>
+              <TableCell className={RIGHT.status}>
                 <span className="flex flex-wrap gap-1">
                   {r && r.overloadH > 0.005 ? (
                     <Badge variant="error" data-alert="overload">
@@ -162,7 +180,9 @@ export function AllocationMatrix({
       </TableBody>
       <TableFooter>
         <TableRow>
-          <TableCell>{t("capacity:matrix.streamTotal")}</TableCell>
+          <TableCell className={LEFT}>
+            {t("capacity:matrix.streamTotal")}
+          </TableCell>
           {streams.map((s) => (
             <TableCell
               key={s.id}
@@ -172,10 +192,15 @@ export function AllocationMatrix({
               {formatHours(columnTotal(allocations, s.id))}
             </TableCell>
           ))}
-          <TableCell className="text-right tabular-nums" data-total="grand">
+          <TableCell
+            className={`${RIGHT.assigned} text-right tabular-nums`}
+            data-total="grand"
+          >
             {formatHours(grandTotal(allocations))}
           </TableCell>
-          <TableCell colSpan={3} />
+          <TableCell className={RIGHT.reserve} />
+          <TableCell className={RIGHT.free} />
+          <TableCell className={RIGHT.status} />
         </TableRow>
       </TableFooter>
     </Table>

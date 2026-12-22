@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { columnTotal, grandTotal, rowTotal } from "./matrix-totals";
-import { barScale, unitHours } from "./summary-model";
+import { barScale, unitHours, utilizationLabel } from "./summary-model";
 import type { AccountStream, PersonResult, StreamResult } from "./types";
 
 const allocations = [
@@ -59,5 +59,14 @@ describe("barScale", () => {
     expect(barScale([person(6, 5, 2), person(8, 4, 1)])).toBe(8);
     expect(barScale([person(6, 5, 2)])).toBe(7);
     expect(barScale([])).toBe(1);
+  });
+});
+
+describe("utilizationLabel", () => {
+  it("caps big numbers and handles empty", () => {
+    expect(utilizationLabel(0.834)).toBe("83%");
+    expect(utilizationLabel(2)).toBe("200%");
+    expect(utilizationLabel(5.83)).toBe(">200%");
+    expect(utilizationLabel(null)).toBe("-");
   });
 });

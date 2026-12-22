@@ -5724,6 +5724,7 @@
 			"free": "Free",
 			"overload": "Over-allocated",
 			"utilization": "Utilization",
+			"utilizationBase": "Of the hours available for projects in the cycle",
 			"teamDay": "Team day by type",
 			"people": "People",
 			"peopleHint": "Each bar is one workday. The line marks the hours agreed.",
