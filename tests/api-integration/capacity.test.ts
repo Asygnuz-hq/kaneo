@@ -468,6 +468,64 @@ describe("streams, members and allocations", () => {
     expect(text).not.toContain("SECRETO");
   });
 
+  it("board capacity: a member without manage_settings only gets an aggregated other total", async () => {
+    const { app, ws, path, ana, project, columns, stream } = await withTeam();
+    await seedTask(project.id, columns.todo.id, [ana.id]);
+    const other = await (
+      await send(app, "POST", `/workspace/${ws}/accounts`, {
+        name: "OTRA-CUENTA-SECRETA",
+        clientLabel: "CLIENTE-SECRETO",
+      })
+    ).json();
+    await send(
+      app,
+      "PUT",
+      `/workspace/${ws}/accounts/${other.id}/members/${ana.id}`,
+      {},
+    );
+    const otherStream = await (
+      await send(app, "POST", `/workspace/${ws}/accounts/${other.id}/streams`, {
+        name: "FRENTE-SECRETO",
+        kind: "service",
+        apps: "APP-SECRETA",
+      })
+    ).json();
+    await send(
+      app,
+      "PUT",
+      `/workspace/${ws}/accounts/${other.id}/streams/${otherStream.id}/allocations/${ana.id}`,
+      { hoursPerDay: 1 },
+    );
+    await send(
+      app,
+      "PUT",
+      `${path}/streams/${stream.id}/allocations/${ana.id}`,
+      { hoursPerDay: 2 },
+    );
+
+    const plain = await addMember(ws, "member", "Miembro");
+    mockAuthenticatedSession(plain);
+    expect((await send(app, "GET", `${path}`)).status).toBe(403);
+    const res = await send(app, "GET", `/project/${project.id}?weeks=2`);
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    const row = body.people.find(
+      (p: { userId: string }) => p.userId === ana.id,
+    );
+    expect(row.otherH).toBe(body.horizon.workingDays);
+    expect(Object.keys(row).sort()).toEqual([
+      "assignedH",
+      "name",
+      "otherH",
+      "pendingH",
+      "userId",
+    ]);
+    const text = JSON.stringify(body);
+    for (const secret of ["SECRET", "Cuenta demo"]) {
+      expect(text).not.toContain(secret);
+    }
+  });
+
   it("board capacity: unlinked project is reported, restricted members are denied", async () => {
     const { owner, app, ws, project } = await withTeam();
     const { project: lonely } = await createProjectFixture({ workspaceId: ws });

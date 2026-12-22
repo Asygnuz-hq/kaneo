@@ -152,6 +152,9 @@ export function computeAccount(input: AccountInput): AccountResult {
     input.streams.map((s) => [s.id, { quotaH: 0, coveredH: 0, extraH: 0 }]),
   );
 
+  let loadExtra = 0;
+  let loadPending = 0;
+  let loadQuota = 0;
   const people: PersonResult[] = input.members.map((m) => {
     const segments = input.streams
       .map((s) => ({
@@ -169,6 +172,8 @@ export function computeAccount(input: AccountInput): AccountResult {
     const pf = withAbsences(cal.factor, m.absences);
     let occupied = 0;
     let extraTotal = 0;
+    let quotaTotal = 0;
+    let pendingTotal = 0;
     // A stream with pending work but no allocation for this person is all extra.
     const streamIds = new Set([
       ...segments.map((x) => x.streamId),
@@ -195,7 +200,12 @@ export function computeAccount(input: AccountInput): AccountResult {
       // and any excess count as occupied.
       occupied += (s.kind === "project" ? quota : 0) + extra;
       extraTotal += extra;
+      quotaTotal += quota;
+      pendingTotal += pendingOf(m.userId, sid);
     }
+    loadExtra += extraTotal;
+    loadPending += pendingTotal;
+    loadQuota += quotaTotal;
     const netCycleH = day.freeH * sumFactor(pf, cycleStart, cycleEnd);
     const util = utilization(occupied, netCycleH);
     return {
@@ -206,7 +216,12 @@ export function computeAccount(input: AccountInput): AccountResult {
       occupiedCycleH: occupied,
       extraCycleH: extraTotal,
       util,
-      light: trafficLight(util, day.overloadH > 1e-6),
+      // Live task load against what was agreed; a day split beyond the
+      // jornada is overloadH, reported apart.
+      light: trafficLight(
+        utilization(pendingTotal, quotaTotal),
+        extraTotal > 1e-6,
+      ),
     };
   });
 
@@ -305,8 +320,8 @@ export function computeAccount(input: AccountInput): AccountResult {
       byKind,
       util: totalsUtil,
       light: trafficLight(
-        totalsUtil,
-        people.some((p) => p.overloadH > 1e-6),
+        utilization(loadPending, loadQuota),
+        loadExtra > 1e-6,
       ),
     },
     pending,

@@ -16,6 +16,7 @@ import type {
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
+    i18n: { resolvedLanguage: "en-US" },
     t: (key: string, opts?: { hours?: string }) =>
       opts?.hours ? `${key}:${opts.hours}` : key,
   }),
@@ -79,6 +80,20 @@ describe("AllocationMatrix", () => {
     expect(alerts).toHaveLength(1);
     expect(alerts[0].closest("tr")).toHaveTextContent("Beto");
     expect(alerts[0]).toHaveTextContent("capacity:matrix.overload:0.5");
+  });
+
+  it("never shows the live-load light: a day within the jornada is not over", () => {
+    render(
+      <AllocationMatrix
+        members={members}
+        streams={streams}
+        allocations={allocations}
+        people={[{ ...person("u1", 8, 0), light: "red" }, person("u2", 8, 0)]}
+        onChange={vi.fn()}
+      />,
+    );
+    expect(screen.queryByText("capacity:light.red")).toBeNull();
+    expect(screen.getAllByText("capacity:matrix.withinDay")).toHaveLength(2);
   });
 
   const edit = (cell: HTMLElement, value: string) => {

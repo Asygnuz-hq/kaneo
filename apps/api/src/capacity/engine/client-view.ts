@@ -17,7 +17,6 @@ export type ClientCapacityView = {
     reserveH: number;
     assignedH: number;
     freeH: number;
-    overH: number;
     segments: { stream: number; kind: StreamKind; hours: number }[];
   }[];
   streams: {
@@ -44,7 +43,7 @@ export type ClientCapacityView = {
   }[];
   /** Milestone tasks of the linked projects: title and date only. */
   milestones: { stream: number; title: string; date: string }[];
-  totals: { dayH: number; reserveH: number; freeH: number; overH: number };
+  totals: { dayH: number; reserveH: number; freeH: number };
   pending: { code: PendingCode; subjects: string[]; hours?: number }[];
 };
 
@@ -131,7 +130,6 @@ export function toClientCapacityView(
       reserveH: p.reserveH,
       assignedH: p.assignedH,
       freeH: Math.max(0, p.freeH - p.projectH),
-      overH: p.overloadH,
       segments: p.segments
         .filter((g) => streamIdx.has(g.streamId))
         .map((g) => ({
@@ -157,7 +155,6 @@ export function toClientCapacityView(
       dayH: result.totals.capacityH,
       reserveH: result.totals.reserveH,
       freeH: result.totals.freeH,
-      overH: result.totals.overloadH,
     },
     pending: result.pending
       .filter((p) => p.audience === "client")

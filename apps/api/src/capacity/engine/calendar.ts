@@ -3,6 +3,8 @@ import { addDays, eachDay, isWeekend, parseIso, toIso } from "./dates";
 export type CalendarEntry = {
   date: string;
   name: string;
+  /** Stable key of a built-in holiday, so the UI can translate its name. */
+  code?: string;
   kind: "holiday" | "eve";
   // Only for kind "eve"; falls back to the account's eve factor.
   factor?: number | null;
@@ -36,6 +38,29 @@ const toMonday = (iso: string) => {
   return addDays(iso, (8 - dow) % 7);
 };
 
+const CODE: Record<string, string> = {
+  "Año Nuevo": "new_year",
+  "Día de los Reyes Magos": "epiphany",
+  "Día de San José": "st_joseph",
+  "Jueves Santo": "holy_thursday",
+  "Viernes Santo": "good_friday",
+  "Día del Trabajo": "labour_day",
+  "Ascensión del Señor": "ascension",
+  "Corpus Christi": "corpus_christi",
+  "Sagrado Corazón de Jesús": "sacred_heart",
+  "San Pedro y San Pablo": "st_peter_paul",
+  "Día de la Independencia": "independence",
+  "Batalla de Boyacá": "boyaca",
+  "Asunción de la Virgen": "assumption",
+  "Día de la Raza": "columbus",
+  "Día de Todos los Santos": "all_saints",
+  "Independencia de Cartagena": "cartagena",
+  "Inmaculada Concepción": "immaculate",
+  Navidad: "christmas",
+  "Víspera de Navidad": "christmas_eve",
+  "Fin de año": "new_years_eve",
+};
+
 /**
  * Official Colombian holidays (Ley 51 de 1983) plus the "eve" days of
  * 24 and 31 December when they fall on a working day.
@@ -43,7 +68,7 @@ const toMonday = (iso: string) => {
 export function colombiaHolidays(year: number): CalendarEntry[] {
   const out: CalendarEntry[] = [];
   const holiday = (date: string, name: string) =>
-    out.push({ date, name, kind: "holiday" });
+    out.push({ date, name, code: CODE[name], kind: "holiday" });
   const fixed = (m: number, d: number, name: string) =>
     holiday(utc(year, m, d), name);
   const moved = (m: number, d: number, name: string) =>
@@ -75,7 +100,8 @@ export function colombiaHolidays(year: number): CalendarEntry[] {
     [12, 31, "Fin de año"],
   ] as const) {
     const date = utc(year, m, d);
-    if (!isWeekend(date)) out.push({ date, name, kind: "eve" });
+    if (!isWeekend(date))
+      out.push({ date, name, code: CODE[name], kind: "eve" });
   }
   return out.sort((a, b) => a.date.localeCompare(b.date));
 }
@@ -84,6 +110,7 @@ export type Calendar = {
   /** Working-day weight: 0 weekend/holiday, eve factor on eves, else 1. */
   factor: (iso: string) => number;
   holidayName: (iso: string) => string | null;
+  holidayCode: (iso: string) => string | null;
 };
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
@@ -115,6 +142,7 @@ export function buildCalendar(opts: {
       return clamp01(e.factor ?? eveFactor);
     },
     holidayName: (iso) => byDate.get(iso)?.name ?? null,
+    holidayCode: (iso) => byDate.get(iso)?.code ?? null,
   };
 }
 

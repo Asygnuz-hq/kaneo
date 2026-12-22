@@ -147,7 +147,12 @@ export const liveAccountSchema = z
     calculated: calculatedSchema,
     // Holidays and eves inside the cycle (weekends are implied).
     calendarDays: z.array(
-      z.object({ date: z.string(), name: z.string(), factor: z.number() }),
+      z.object({
+        date: z.string(),
+        name: z.string(),
+        code: z.string().nullable(),
+        factor: z.number(),
+      }),
     ),
     // Internal only: logged time per person inside the cycle.
     actualHours: z.array(z.object({ userId: z.string(), hours: z.number() })),
@@ -172,7 +177,6 @@ export const clientViewSchema = z
         reserveH: z.number(),
         assignedH: z.number(),
         freeH: z.number(),
-        overH: z.number(),
         segments: z.array(
           z.object({ stream: z.number(), kind, hours: z.number() }),
         ),
@@ -219,7 +223,6 @@ export const clientViewSchema = z
       dayH: z.number(),
       reserveH: z.number(),
       freeH: z.number(),
-      overH: z.number(),
     }),
     pending: z.array(
       z.object({

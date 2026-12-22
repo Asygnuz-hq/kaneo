@@ -22,6 +22,17 @@ describe("nonWorkingDays", () => {
       eveFactor: 0.5,
       extras: [{ date: "2026-03-04", name: "Cierre", kind: "holiday" }],
     });
-    expect(days).toEqual([{ date: "2026-03-04", name: "Cierre", factor: 0 }]);
+    expect(days).toEqual([
+      { date: "2026-03-04", name: "Cierre", code: null, factor: 0 },
+    ]);
+  });
+
+  it("carries a stable code for built-in holidays", () => {
+    const days = nonWorkingDays({
+      start: "2026-12-21",
+      end: "2026-12-25",
+      eveFactor: 0.5,
+    });
+    expect(days.map((d) => d.code)).toEqual(["christmas_eve", "christmas"]);
   });
 });

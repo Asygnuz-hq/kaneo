@@ -219,16 +219,33 @@ describe("computeAccount", () => {
     input.streams[0].businessUnits = [];
     const r = computeAccount(input);
     expect(r.people[0].overloadH).toBeGreaterThan(0);
-    expect(r.people[0].light).toBe("red");
     const byCode = (c: string) => r.pending.filter((p) => p.code === c);
     expect(byCode("provisional_allocation")[0].subjects).toEqual(["Ana"]);
     expect(byCode("over_allocated")).toHaveLength(1);
+    expect(byCode("over_allocated")[0].audience).toBe("internal");
+    expect(byCode("capacity_to_confirm")).toEqual([
+      {
+        code: "capacity_to_confirm",
+        audience: "client",
+        subjects: [],
+        hours: undefined,
+      },
+    ]);
     expect(byCode("missing_dates")[0].subjects).toEqual(["Proyecto X"]);
     expect(byCode("missing_unit")[0].subjects).toEqual(["Soporte"]);
     expect(byCode("manual").map((p) => p.subjects[0])).toEqual([
       "Confirmar acceso",
       "Validar alcance",
     ]);
+  });
+
+  it("does not turn a person red for a daily split over the jornada alone", () => {
+    const input = base({});
+    input.tasks = [];
+    input.allocations[0].hoursPerDay = 9;
+    const r = computeAccount(input);
+    expect(r.people[0].overloadH).toBeGreaterThan(0);
+    expect(r.people[0].light).toBe("green");
   });
 
   it("computes stream progress from estimates", () => {

@@ -125,7 +125,6 @@ describe("toClientCapacityView", () => {
         "freeH",
         "hoursEstimated",
         "name",
-        "overH",
         "reserveH",
         "roleLabel",
         "segments",
@@ -148,6 +147,18 @@ describe("toClientCapacityView", () => {
         "team",
       ].sort(),
     );
+  });
+
+  it("does not name over-allocated people nor show an over KPI", () => {
+    const over = structuredClone(input);
+    over.allocations[0].hoursPerDay = 9;
+    const v = toClientCapacityView(over, computeAccount(over));
+    expect(v.totals).toEqual({ dayH: 8, reserveH: 1.6, freeH: 0 });
+    expect(v.pending.map((p) => p.code)).toContain("capacity_to_confirm");
+    expect(v.pending.map((p) => p.code)).not.toContain("over_allocated");
+    expect(
+      v.pending.find((p) => p.code === "capacity_to_confirm")?.subjects,
+    ).toEqual([]);
   });
 
   it("exposes milestones by stream position, title and date only", () => {

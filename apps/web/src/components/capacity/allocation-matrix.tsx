@@ -14,7 +14,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { LIGHT_BADGE, streamColor } from "./light";
+import { streamColor } from "./light";
 import {
   cellValue,
   columnTotal,
@@ -47,7 +47,7 @@ export function AllocationMatrix({
   disabled,
   onChange,
 }: AllocationMatrixProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const result = new Map(people.map((p) => [p.userId, p]));
 
   return (
@@ -110,6 +110,7 @@ export function AllocationMatrix({
                       max={24}
                       step={0.25}
                       smallStep={0.25}
+                      locale={i18n.resolvedLanguage}
                       defaultValue={hours > 0 ? hours : undefined}
                       disabled={disabled}
                       onValueCommitted={(value) => {
@@ -121,6 +122,9 @@ export function AllocationMatrix({
                         <NumberFieldInput
                           className="min-w-14 text-center"
                           aria-label={`${m.name} · ${s.name}`}
+                          onKeyDown={(e) =>
+                            e.key === "Enter" && e.currentTarget.blur()
+                          }
                         />
                       </NumberFieldGroup>
                     </NumberField>
@@ -145,9 +149,9 @@ export function AllocationMatrix({
                       })}
                     </Badge>
                   ) : null}
-                  {r ? (
-                    <Badge variant={LIGHT_BADGE[r.light]}>
-                      {t(`capacity:light.${r.light}`)}
+                  {r && r.overloadH <= 0.005 ? (
+                    <Badge variant="success">
+                      {t("capacity:matrix.withinDay")}
                     </Badge>
                   ) : null}
                 </span>

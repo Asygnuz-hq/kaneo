@@ -3,6 +3,7 @@ import type { StreamKind } from "./types";
 export type PendingCode =
   | "provisional_allocation"
   | "over_allocated"
+  | "capacity_to_confirm"
   | "stream_without_people"
   | "missing_dates"
   | "partial_dates"
@@ -51,9 +52,18 @@ export function buildPendingItems(input: {
     (p) => p.allocationTbc && p.segmentCount > 0,
   );
   for (const p of prov) client("provisional_allocation", [p.name]);
-  for (const p of input.people.filter((p) => p.overloadH > 0.05)) {
-    client("over_allocated", [p.name], p.overloadH);
+  // Names of over-allocated people stay internal; the client only hears that
+  // the split is being confirmed.
+  const over = input.people.filter((p) => p.overloadH > 0.05);
+  for (const p of over) {
+    out.push({
+      code: "over_allocated",
+      audience: "internal",
+      subjects: [p.name],
+      hours: p.overloadH,
+    });
   }
+  if (over.length) client("capacity_to_confirm", []);
   const empty = input.streams.filter((s) => s.hoursPerDay <= 0.005);
   for (const s of empty) client("stream_without_people", [s.name]);
 

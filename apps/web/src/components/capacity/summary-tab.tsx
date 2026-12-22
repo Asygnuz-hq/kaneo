@@ -14,7 +14,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { KIND_COLOR, LIGHT_BADGE, streamColor } from "./light";
+import { teamDaySegments } from "./day-segments";
+import { KIND_COLOR, LIGHT_BADGE, RESERVE_COLOR, UNIT_COLOR } from "./light";
 import { formatHours } from "./matrix-totals";
 import { barScale, unitHours } from "./summary-model";
 import type { LiveAccount } from "./types";
@@ -51,7 +52,6 @@ export function SummaryTab({ live }: { live: LiveAccount }) {
   const { calculated } = live;
   const { totals } = calculated;
   const nameOf = new Map(live.members.map((m) => [m.userId, m.name]));
-  const streamIndex = new Map(live.streams.map((s, i) => [s.id, i]));
   const streamOf = new Map(live.streams.map((s) => [s.id, s]));
   const resultOf = new Map(calculated.streams.map((r) => [r.id, r]));
   const blocked = new Map(live.blockedTasks.map((b) => [b.streamId, b.count]));
@@ -63,20 +63,12 @@ export function SummaryTab({ live }: { live: LiveAccount }) {
       ? (u.unit ?? "")
       : t(`capacity:summary.unit.${u.scope}`);
 
-  const daySegments: BarSegment[] = [
-    ...(["service", "management", "project"] as const).map((k) => ({
-      key: k,
-      hours: totals.byKind[k],
-      color: KIND_COLOR[k],
-      label: t(`capacity:kind.${k}`),
-    })),
-    {
-      key: "reserve",
-      hours: totals.reserveH,
-      className: "bg-muted-foreground/40",
-      label: t("capacity:summary.reserve"),
-    },
-  ];
+  const daySegments = teamDaySegments(
+    t,
+    totals.byKind,
+    totals.reserveH,
+    totals.freeH,
+  );
 
   return (
     <div className="space-y-8">
@@ -125,7 +117,7 @@ export function SummaryTab({ live }: { live: LiveAccount }) {
           {daySegments.map((s) => (
             <li key={s.key} className="flex items-center gap-1.5">
               <span
-                className={`size-2 rounded-full ${s.className ?? ""}`}
+                className="size-2 rounded-full"
                 style={{ backgroundColor: s.color }}
               />
               {s.label} {formatHours(s.hours)}
@@ -148,16 +140,13 @@ export function SummaryTab({ live }: { live: LiveAccount }) {
             ...p.segments.map((g) => ({
               key: g.streamId,
               hours: g.hours,
-              color: streamColor(
-                streamOf.get(g.streamId)?.color ?? null,
-                streamIndex.get(g.streamId) ?? 0,
-              ),
+              color: KIND_COLOR[g.kind],
               label: streamOf.get(g.streamId)?.name ?? "",
             })),
             {
               key: "reserve",
               hours: p.reserveH,
-              className: "bg-muted-foreground/40",
+              color: RESERVE_COLOR,
               label: t("capacity:summary.reserve"),
             },
           ];
@@ -177,10 +166,25 @@ export function SummaryTab({ live }: { live: LiveAccount }) {
                   }),
                 }}
               />
-              <Badge variant={LIGHT_BADGE[p.light]}>
-                {formatHours(p.assignedH)}/{formatHours(p.jornada)}{" "}
-                {t("capacity:perDay")}
-              </Badge>
+              <span className="flex flex-wrap gap-1">
+                {p.overloadH > 0.005 ? (
+                  <Badge variant="error" data-alert="overallocated">
+                    {t("capacity:matrix.overload", {
+                      hours: formatHours(p.overloadH),
+                    })}
+                  </Badge>
+                ) : (
+                  <Badge variant="outline">
+                    {formatHours(p.assignedH)}/{formatHours(p.jornada)}{" "}
+                    {t("capacity:perDay")}
+                  </Badge>
+                )}
+                {p.light === "red" ? (
+                  <Badge variant="error" data-alert="load">
+                    {t("capacity:light.red")}
+                  </Badge>
+                ) : null}
+              </span>
             </div>
           );
         })}
@@ -199,7 +203,7 @@ export function SummaryTab({ live }: { live: LiveAccount }) {
                 {
                   key: "h",
                   hours: u.hours,
-                  color: "#2563eb",
+                  color: UNIT_COLOR,
                   label: unitLabel(u),
                 },
               ]}
