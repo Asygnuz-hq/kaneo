@@ -21,8 +21,11 @@ export function ProjectScopeToggle({
   const viewMode = useUserPreferencesStore((state) => state.viewMode);
   const onBacklog = currentView === "backlog";
   const onMetrics = currentView === "metrics";
+  const onCapacity = currentView === "capacity";
   const tasksView =
-    onBacklog || onMetrics ? tasksViewFor(taskLayout, viewMode) : currentView;
+    onBacklog || onMetrics || onCapacity
+      ? tasksViewFor(taskLayout, viewMode)
+      : currentView;
 
   return (
     <nav
@@ -33,7 +36,7 @@ export function ProjectScopeToggle({
         view={tasksView}
         workspaceId={workspaceId}
         projectId={projectId}
-        active={!onBacklog && !onMetrics}
+        active={!onBacklog && !onMetrics && !onCapacity}
         onSelect={onSelect}
       >
         {t("tasks:title")}
@@ -55,6 +58,15 @@ export function ProjectScopeToggle({
         onSelect={onSelect}
       >
         {t("navigation:page.projectMetrics")}
+      </ProjectScopeLink>
+      <ProjectScopeLink
+        view="capacity"
+        workspaceId={workspaceId}
+        projectId={projectId}
+        active={onCapacity}
+        onSelect={onSelect}
+      >
+        {t("navigation:page.projectCapacity")}
       </ProjectScopeLink>
     </nav>
   );

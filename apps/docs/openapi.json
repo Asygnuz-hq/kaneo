@@ -271,6 +271,13 @@
             "type": "boolean",
             "description": "Renders as a diamond marker at dueDate in the Gantt view instead of a bar."
           },
+          "estimatedHours": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "ASYGNUZ: estimated effort in hours; capacity reads it live. Null when not estimated."
+          },
           "position": {
             "type": [
               "number",
@@ -1752,6 +1759,13 @@
           },
           "isMilestone": {
             "type": "boolean"
+          },
+          "estimatedHours": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "ASYGNUZ: estimated effort in hours; capacity reads it live. Null when not estimated."
           },
           "createdAt": {
             "type": "string",
@@ -5395,6 +5409,84 @@
           "unratedCostSeconds",
           "unratedBillSeconds",
           "projectedBilledCents"
+        ]
+      },
+      "CapacityProjectView": {
+        "type": "object",
+        "properties": {
+          "linked": {
+            "type": "boolean",
+            "description": "False when no capacity account links this project."
+          },
+          "horizon": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "type": "string"
+              },
+              "end": {
+                "type": "string"
+              },
+              "weeks": {
+                "type": "number"
+              },
+              "workingDays": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "start",
+              "end",
+              "weeks",
+              "workingDays"
+            ]
+          },
+          "people": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "assignedH": {
+                  "type": "number",
+                  "description": "Hours agreed for this project over the horizon."
+                },
+                "pendingH": {
+                  "type": "number",
+                  "description": "Estimated hours still open in this project."
+                },
+                "otherH": {
+                  "type": "number",
+                  "description": "Hours the person gives to other streams in the horizon, aggregated."
+                }
+              },
+              "required": [
+                "userId",
+                "name",
+                "assignedH",
+                "pendingH",
+                "otherH"
+              ]
+            }
+          },
+          "unassignedPendingH": {
+            "type": "number"
+          },
+          "tasksWithoutEstimate": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "linked",
+          "horizon",
+          "people",
+          "unassignedPendingH",
+          "tasksWithoutEstimate"
         ]
       },
       "CapacityAccount": {
@@ -29362,6 +29454,82 @@
           },
           "403": {
             "description": "No workspace access, or missing workspace:manage_settings permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/capacity/project/{projectId}": {
+      "get": {
+        "operationId": "getProjectCapacity",
+        "tags": [
+          "Capacity"
+        ],
+        "summary": "Capacity of a board",
+        "description": "Estimated load against agreed hours per person for the project's linked stream over the next weeks. Only this project is itemised; hours given to other streams come back aggregated. No rates or account names. Requires access to the project.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 26,
+              "default": 6
+            },
+            "required": false,
+            "name": "weeks",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The board's capacity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapacityProjectView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project",
             "content": {
               "application/json": {
                 "schema": {

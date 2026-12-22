@@ -78,7 +78,9 @@ export default function ProjectLayout({
           ? "gantt"
           : location.pathname.includes("/metrics")
             ? "metrics"
-            : "board");
+            : location.pathname.includes("/capacity")
+              ? "capacity"
+              : "board");
   const currentView = resolveProjectView(resolvedRoute, viewMode);
   const showViews = showViewSwitcher && !unavailableReason;
 

@@ -410,6 +410,83 @@ describe("streams, members and allocations", () => {
     expect(stream.id).toBe(body.streams[0].id);
   });
 
+  it("board capacity: /n load, agreed hours, others aggregated and no names", async () => {
+    const { app, ws, path, ana, beto, project, columns, stream } =
+      await withTeam();
+    await seedTask(project.id, columns.todo.id, [ana.id, beto.id]);
+    await send(
+      app,
+      "PUT",
+      `${path}/streams/${stream.id}/allocations/${ana.id}`,
+      {
+        hoursPerDay: 2,
+      },
+    );
+    const other = await (
+      await send(app, "POST", `/workspace/${ws}/accounts`, {
+        name: "OTRA-CUENTA-SECRETA",
+      })
+    ).json();
+    await send(
+      app,
+      "PUT",
+      `/workspace/${ws}/accounts/${other.id}/members/${ana.id}`,
+      {},
+    );
+    const otherStream = await (
+      await send(app, "POST", `/workspace/${ws}/accounts/${other.id}/streams`, {
+        name: "FRENTE-SECRETO",
+        kind: "service",
+      })
+    ).json();
+    await send(
+      app,
+      "PUT",
+      `/workspace/${ws}/accounts/${other.id}/streams/${otherStream.id}/allocations/${ana.id}`,
+      { hoursPerDay: 1 },
+    );
+
+    const res = await send(app, "GET", `/project/${project.id}?weeks=2`);
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    const days = body.horizon.workingDays;
+    expect(days).toBeGreaterThan(0);
+    const anaRow = body.people.find(
+      (p: { userId: string }) => p.userId === ana.id,
+    );
+    const betoRow = body.people.find(
+      (p: { userId: string }) => p.userId === beto.id,
+    );
+    expect(anaRow).toMatchObject({
+      pendingH: 5,
+      assignedH: days * 2,
+      otherH: days,
+    });
+    expect(betoRow).toMatchObject({ pendingH: 5, assignedH: 0, otherH: 0 });
+    const text = JSON.stringify(body);
+    expect(text).not.toContain("SECRETA");
+    expect(text).not.toContain("SECRETO");
+  });
+
+  it("board capacity: unlinked project is reported, restricted members are denied", async () => {
+    const { owner, app, ws, project } = await withTeam();
+    const { project: lonely } = await createProjectFixture({ workspaceId: ws });
+    const empty = await (
+      await send(app, "GET", `/project/${lonely.id}`)
+    ).json();
+    expect(empty).toMatchObject({ linked: false, people: [] });
+
+    const restricted = await addMember(ws, "member", "Restringido");
+    await db.insert(schema.workspaceMemberAccessTable).values({
+      workspaceId: owner.workspace.id,
+      userId: restricted.id,
+      projectAccess: "selected",
+    });
+    mockAuthenticatedSession(restricted);
+    const denied = await send(app, "GET", `/project/${project.id}`);
+    expect(denied.status).toBe(403);
+  });
+
   it("previews the client view without sensitive fields", async () => {
     const { app, path, ana, stream, project, columns } = await withTeam();
     await db
@@ -475,8 +552,20 @@ describe("task estimate", () => {
     const ok = await put({ estimatedHours: 6.5 });
     expect(ok.status).toBe(200);
     expect(await ok.json()).toEqual({ id: task.id, estimatedHours: 6.5 });
+    const read = async () => {
+      const res = await app.request(`/api/task/${task.id}`);
+      return (await res.json()).estimatedHours;
+    };
+    expect(await read()).toBe(6.5);
+    const board = await app.request(`/api/task/tasks/${project.id}`);
+    const boardBody = await board.json();
+    const listed = boardBody.data.columns
+      .flatMap((c: { tasks: { id: string }[] }) => c.tasks)
+      .find((t: { id: string }) => t.id === task.id);
+    expect(listed.estimatedHours).toBe(6.5);
     expect((await put({ estimatedHours: -1 })).status).toBe(400);
     expect((await put({ estimatedHours: null })).status).toBe(200);
+    expect(await read()).toBeNull();
   });
 });
 

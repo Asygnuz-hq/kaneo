@@ -3106,7 +3106,8 @@
 			"settingsTitle": "Settings",
 			"backToWorkspace": "Back to Workspace",
 			"settingsWorkspaceTab": "Workspace",
-			"projectMetrics": "Metrics"
+			"projectMetrics": "Metrics",
+			"projectCapacity": "Capacity"
 		},
 		"projectSettings": {
 			"projectLabel": "Project"
@@ -3646,7 +3647,10 @@
 			"blockedBadge": "Blocked",
 			"milestone": "Milestone",
 			"milestoneHint": "Mark as a milestone -- shows as a diamond on the Gantt instead of a bar",
-			"milestoneError": "Failed to update the milestone flag"
+			"milestoneError": "Failed to update the milestone flag",
+			"estimate": "Estimate",
+			"estimatePlaceholder": "hours",
+			"estimateError": "Could not save the estimate"
 		},
 		"move": {
 			"title": "Move task",
@@ -5538,7 +5542,7 @@
 			"avgDeviation": "avg. days off schedule"
 		},
 		"forecast": {
-			"title": "Capacity forecast",
+			"title": "Pace forecast",
 			"description": "Can the team take what is due in the next {{days}} days? Compares open and overdue tasks with how many each person closes per week.",
 			"empty": "Nothing due in this window.",
 			"team": "Whole team",
@@ -5770,6 +5774,24 @@
 			"late": "late",
 			"matrix": "Allocation (h/day)",
 			"pending": "To confirm"
+		},
+		"board": {
+			"pageTitle": "Capacity · {{name}}",
+			"loadError": "Could not load the capacity of this board.",
+			"emptyTitle": "This project is not part of a capacity account",
+			"emptyDescription": "Link it to a stream of a capacity account to compare the estimated work with the hours agreed for it.",
+			"emptyDescriptionNoAccess": "Ask someone who manages workspace settings to link it to a capacity account.",
+			"link": "Open capacity accounts",
+			"horizon": "Next {{weeks}} weeks ({{start}} to {{end}}), {{days}} working days.",
+			"noPeople": "Nobody is allocated to this project and no open task has an assignee.",
+			"load": "Load vs agreed",
+			"pending": "Open estimate (h)",
+			"assigned": "Agreed (h)",
+			"other": "Other streams (h)",
+			"unassigned": "{{hours}} h of open tasks have no assignee.",
+			"withoutEstimate_one": "{{count}} open task has no estimate.",
+			"withoutEstimate_other": "{{count}} open tasks have no estimate.",
+			"hint": "Open estimate is the estimated hours left on open tasks, split among assignees. Agreed is what the capacity account gives this project over the horizon. Other streams is what the same people give to everything else, summed."
 		}
 	}
 }

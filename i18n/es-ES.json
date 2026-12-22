@@ -3155,7 +3155,8 @@
 			"settingsTitle": "Ajustes",
 			"backToWorkspace": "Volver al espacio de trabajo",
 			"settingsWorkspaceTab": "Espacio de trabajo",
-			"projectMetrics": "Métricas"
+			"projectMetrics": "Métricas",
+			"projectCapacity": "Capacidad"
 		},
 		"projectSettings": {
 			"projectLabel": "Proyecto"
@@ -3713,7 +3714,10 @@
 			"blockedBadge": "Bloqueada",
 			"milestone": "Milestone",
 			"milestoneError": "Failed to update the milestone flag",
-			"milestoneHint": "Mark as a milestone -- shows as a diamond on the Gantt instead of a bar"
+			"milestoneHint": "Mark as a milestone -- shows as a diamond on the Gantt instead of a bar",
+			"estimate": "Estimación",
+			"estimatePlaceholder": "horas",
+			"estimateError": "No se pudo guardar la estimación"
 		},
 		"popover": {
 			"assignee": {
@@ -5634,7 +5638,7 @@
 			"avgDeviation": "días de desviación promedio"
 		},
 		"forecast": {
-			"title": "Pronóstico de capacidad",
+			"title": "Pronóstico de ritmo",
 			"description": "¿Puede el equipo con lo que vence en los próximos {{days}} días? Compara las tareas abiertas y atrasadas con cuántas cierra cada persona por semana.",
 			"empty": "No vence nada en este periodo.",
 			"team": "Todo el equipo",
@@ -5867,6 +5871,25 @@
 			"late": "atrasado",
 			"matrix": "Reparto (h/día)",
 			"pending": "Por confirmar"
+		},
+		"board": {
+			"pageTitle": "Capacidad · {{name}}",
+			"loadError": "No se pudo cargar la capacidad de este tablero.",
+			"emptyTitle": "Este proyecto no forma parte de una cuenta de capacidad",
+			"emptyDescription": "Enlázalo a un frente de una cuenta de capacidad para comparar el trabajo estimado con las horas acordadas.",
+			"emptyDescriptionNoAccess": "Pide a quien gestiona los ajustes del workspace que lo enlace a una cuenta de capacidad.",
+			"link": "Abrir cuentas de capacidad",
+			"horizon": "Próximas {{weeks}} semanas ({{start}} al {{end}}), {{days}} días hábiles.",
+			"noPeople": "Nadie tiene horas asignadas a este proyecto y ninguna tarea abierta tiene responsable.",
+			"load": "Carga vs acordado",
+			"pending": "Estimado abierto (h)",
+			"assigned": "Acordado (h)",
+			"other": "Otros frentes (h)",
+			"unassigned": "{{hours}} h de tareas abiertas no tienen responsable.",
+			"withoutEstimate_one": "{{count}} tarea abierta no tiene estimación.",
+			"withoutEstimate_other": "{{count}} tareas abiertas no tienen estimación.",
+			"withoutEstimate_many": "{{count}} tareas abiertas no tienen estimación.",
+			"hint": "El estimado abierto son las horas estimadas que faltan en las tareas abiertas, repartidas entre sus responsables. Acordado es lo que la cuenta de capacidad da a este proyecto en el horizonte. Otros frentes es lo que esas mismas personas dan a todo lo demás, sumado."
 		}
 	}
 }

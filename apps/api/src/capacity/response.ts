@@ -261,3 +261,35 @@ export const absenceListSchema = z.array(absenceSchema);
 export const removedSchema = z
   .object({ id: z.string() })
   .openapi("CapacityRemoved");
+
+export const projectCapacitySchema = z
+  .object({
+    linked: z.boolean().openapi({
+      description: "False when no capacity account links this project.",
+    }),
+    horizon: z.object({
+      start: z.string(),
+      end: z.string(),
+      weeks: z.number(),
+      workingDays: z.number(),
+    }),
+    people: z.array(
+      z.object({
+        userId: z.string(),
+        name: z.string(),
+        assignedH: z.number().openapi({
+          description: "Hours agreed for this project over the horizon.",
+        }),
+        pendingH: z.number().openapi({
+          description: "Estimated hours still open in this project.",
+        }),
+        otherH: z.number().openapi({
+          description:
+            "Hours the person gives to other streams in the horizon, aggregated.",
+        }),
+      }),
+    ),
+    unassignedPendingH: z.number(),
+    tasksWithoutEstimate: z.number(),
+  })
+  .openapi("CapacityProjectView");

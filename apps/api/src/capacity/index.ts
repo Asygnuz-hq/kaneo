@@ -24,6 +24,7 @@ import {
   updateAccount,
 } from "./controllers/accounts";
 import { getClientView, getLiveAccount } from "./controllers/get-account";
+import { getProjectCapacity } from "./controllers/project-capacity";
 import { removeMember, upsertMember } from "./controllers/members";
 import {
   createStream,
@@ -39,6 +40,7 @@ import {
   clientViewSchema,
   liveAccountSchema,
   memberResultSchema,
+  projectCapacitySchema,
   removedSchema,
   streamResultSchema,
 } from "./response";
@@ -53,6 +55,8 @@ import {
   createStreamBody,
   memberBody,
   memberParam,
+  projectCapacityParam,
+  projectCapacityQuery,
   streamParam,
   updateAccountBody,
   updateStreamBody,
@@ -338,7 +342,37 @@ const deleteAbsenceRoute = createRoute({
   },
 });
 
+const projectCapacityRoute = createRoute({
+  method: "get",
+  operationId: "getProjectCapacity",
+  path: "/project/{projectId}",
+  tags: ["Capacity"],
+  summary: "Capacity of a board",
+  description:
+    "Estimated load against agreed hours per person for the project's linked stream over the next weeks. Only this project is itemised; hours given to other streams come back aggregated. No rates or account names. Requires access to the project.",
+  middleware: [workspaceAccess.fromProject("projectId")] as const,
+  request: { params: projectCapacityParam, query: projectCapacityQuery },
+  responses: {
+    200: jsonResponse("The board's capacity", projectCapacitySchema),
+    400: errorResponse("Unknown project"),
+    403: errorResponse("No access to the project"),
+  },
+});
+
 const capacity = apiRouter()
+  .openapi(projectCapacityRoute, async (c) => {
+    const { projectId } = c.req.valid("param");
+    const { weeks } = c.req.valid("query");
+    return c.json(
+      await getProjectCapacity(
+        c.get("workspaceId"),
+        projectId,
+        c.get("userId"),
+        weeks,
+      ),
+      200,
+    );
+  })
   .openapi(listAccountsRoute, async (c) =>
     c.json(await listAccounts(c.req.valid("param").workspaceId), 200),
   )

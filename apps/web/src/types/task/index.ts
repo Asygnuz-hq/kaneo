@@ -73,6 +73,8 @@ type Task = {
   // ASYGNUZ: the task is blocked, waiting on something external.
   isBlocked?: boolean;
   isMilestone?: boolean;
+  // ASYGNUZ: estimated effort in hours; capacity reads it live.
+  estimatedHours?: number | null;
   position: number | null;
   createdAt: string;
   updatedAt?: string;

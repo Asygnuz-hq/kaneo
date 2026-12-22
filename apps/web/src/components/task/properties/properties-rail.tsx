@@ -8,6 +8,7 @@ import { getPriorityLabel } from "@/lib/i18n/domain";
 import { getPriorityIcon } from "@/lib/priority";
 import { summarizeAssignees } from "../assignee-summary";
 import { TaskBlockedToggle } from "../task-blocked-toggle";
+import { TaskEstimateField } from "../task-estimate-field";
 import { TaskMilestoneToggle } from "../task-milestone-toggle";
 import { TaskCustomFieldRows } from "../custom-fields/task-custom-field-rows";
 import TaskAssigneePopover from "../task-assignee-popover";
@@ -112,6 +113,10 @@ export function PropertiesRail({
               </span>
             </PropertyValue>
           </TaskAssigneePopover>
+        </PropertyRow>
+
+        <PropertyRow label={t("tasks:properties.estimate")}>
+          <TaskEstimateField task={task} />
         </PropertyRow>
 
         <PropertyRow label={t("tasks:properties.labels")} align="start">

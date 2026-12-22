@@ -14,8 +14,8 @@ import {
 } from "../database/schema";
 import { projectAccessCondition } from "../project-access/project-access-condition";
 import { taskAssignment } from "../project-metrics/task-assignment";
+import { teamDayEntries } from "./calendar-extras";
 import { addDays } from "./engine/dates";
-import type { CalendarEntry } from "./engine/calendar";
 import type { AccountInput } from "./engine/compute-account";
 import { type OpenTask, progressFromColumn } from "./engine/pending-hours";
 import type { capacityAccountTable } from "../database/schema";
@@ -150,27 +150,12 @@ export async function loadAccountInput(account: Account, viewerId: string) {
     })),
     allocations,
     tasks: live.tasks,
-    // Team-wide days. A team-wide "absence" has no factor and no meaning for
-    // the calendar, so only holidays and eves are passed on.
-    calendarExtras: absences
-      .filter((a) => a.userId === null && a.kind !== "absence")
-      .flatMap((a) => {
-        const out: CalendarEntry[] = [];
-        for (let d = a.startDate; d <= a.endDate; d = addDays(d, 1)) {
-          out.push({
-            date: d,
-            name: a.name ?? "",
-            kind: a.kind === "eve" ? "eve" : "holiday",
-            factor: a.factor,
-          });
-        }
-        return out;
-      }),
+    calendarExtras: teamDayEntries(absences),
   };
   return { input, members, streams, allocations, ...live };
 }
 
-async function loadLive(
+export async function loadLive(
   projectIds: string[],
   streams: { stream: typeof capacityStreamTable.$inferSelect }[],
   cycleStart: string,

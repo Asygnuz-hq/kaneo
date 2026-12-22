@@ -112,3 +112,8 @@ export const createAbsenceBody = z.object({
   factor: z.number().min(0).max(1).nullable().optional(),
   name: z.string().max(200).nullable().optional(),
 });
+
+export const projectCapacityParam = z.object({ projectId: z.string() });
+export const projectCapacityQuery = z.object({
+  weeks: z.coerce.number().int().min(1).max(26).default(6),
+});

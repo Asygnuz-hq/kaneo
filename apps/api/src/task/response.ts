@@ -50,6 +50,10 @@ export const taskSchema = z
       .optional()
       .openapi({ description: executedPctDescription }),
     isMilestone: z.boolean(),
+    estimatedHours: z.number().nullable().optional().openapi({
+      description:
+        "ASYGNUZ: estimated effort in hours; capacity reads it live. Null when not estimated.",
+    }),
     createdAt: responseTimestamp,
     customFields: z
       .array(z.object({ fieldId: z.string(), value: z.string() }))
@@ -159,6 +163,10 @@ export const boardTaskSchema = z
     isMilestone: z.boolean().openapi({
       description:
         "Renders as a diamond marker at dueDate in the Gantt view instead of a bar.",
+    }),
+    estimatedHours: z.number().nullable().optional().openapi({
+      description:
+        "ASYGNUZ: estimated effort in hours; capacity reads it live. Null when not estimated.",
     }),
     position: z.number().nullable(),
     createdAt: responseTimestamp,

@@ -41,6 +41,7 @@ async function getTask(taskId: string, board = false, userId?: string) {
       isBlocked: taskTable.isBlocked,
       spec: taskTable.spec,
       isMilestone: taskTable.isMilestone,
+      estimatedHours: taskTable.estimatedHours,
       position: taskTable.position,
       createdAt: taskTable.createdAt,
       userId: taskTable.userId,

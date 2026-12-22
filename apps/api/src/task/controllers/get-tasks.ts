@@ -225,6 +225,7 @@ async function getTasksPage(
     recurrence: taskTable.recurrence,
     isBlocked: taskTable.isBlocked,
     isMilestone: taskTable.isMilestone,
+    estimatedHours: taskTable.estimatedHours,
     position: taskTable.position,
     createdAt: taskTable.createdAt,
     userId: taskTable.userId,

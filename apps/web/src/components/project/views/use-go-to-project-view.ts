@@ -24,7 +24,8 @@ export function useGoToProjectView({
   return useCallback(
     (view: ProjectView) => {
       if (view === "board" || view === "list") setViewMode(view);
-      if (view !== "backlog" && view !== "metrics") setTaskLayout(view);
+      if (view !== "backlog" && view !== "metrics" && view !== "capacity")
+        setTaskLayout(view);
       const route = routeForView(view);
       if (route === currentRoute) return;
       navigate({
