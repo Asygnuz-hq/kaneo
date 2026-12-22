@@ -27,9 +27,13 @@ async function createComment(
   options?: {
     external?: { userName: string; source: string };
     workspaceId?: string;
+    // Team comments are internal unless flagged: the client portal only shows
+    // its own comments plus team comments with this flag (kept in eventData,
+    // so no schema change).
+    visibleToClient?: boolean;
   },
 ) {
-  const { external, workspaceId } = options ?? {};
+  const { external, workspaceId, visibleToClient } = options ?? {};
   const { task, activity, user } = await db.transaction(async (tx) => {
     if (workspaceId && userId) {
       await lockTaskUpdateAccess(tx, workspaceId, userId);
@@ -68,6 +72,9 @@ async function createComment(
         type: "comment",
         userId,
         content,
+        ...(visibleToClient && userId
+          ? { eventData: { visibleToClient: true } }
+          : {}),
         ...(external
           ? {
               externalUserName: external.userName,

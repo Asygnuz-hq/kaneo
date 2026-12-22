@@ -131,6 +131,55 @@ describe("API integration: client portal", () => {
     expect(detail.comments[0].fromTeam).toBe(false);
   });
 
+  it("hides internal team comments from the client", async () => {
+    const member = await createWorkspaceMember();
+    const { project } = await createProjectFixture({
+      workspaceId: member.workspace.id,
+    });
+    const client = await seedClient("a@example.com", [project.id]);
+    const created = await request(client.cookie, "/tickets", {
+      method: "POST",
+      body: { projectId: project.id, title: "Help" },
+    });
+    const ticket = await created.json();
+    await request(client.cookie, `/tickets/${ticket.id}/comments`, {
+      method: "POST",
+      body: { content: "client says hi" },
+    });
+    await db.insert(schema.activityTable).values([
+      {
+        taskId: ticket.id,
+        type: "comment",
+        userId: member.user.id,
+        content: "internal: customer is difficult",
+      },
+      {
+        taskId: ticket.id,
+        type: "comment",
+        userId: member.user.id,
+        content: "team reply for the client",
+        eventData: { visibleToClient: true },
+      },
+      {
+        taskId: ticket.id,
+        type: "comment",
+        content: "synced from github",
+        externalUserName: "octocat",
+        externalSource: "github",
+        externalUrl: "https://example.com/1",
+      },
+    ]);
+
+    const response = await request(client.cookie, `/tickets/${ticket.id}`);
+    const detail = await response.json();
+    expect(detail.comments.map((c: { content: string }) => c.content)).toEqual([
+      "client says hi",
+      "team reply for the client",
+    ]);
+    expect(JSON.stringify(detail)).not.toContain("internal:");
+    expect(JSON.stringify(detail)).not.toContain("github");
+  });
+
   it("sends WebSocket signals only for the client's own tickets", async () => {
     const member = await createWorkspaceMember();
     const { project } = await createProjectFixture({

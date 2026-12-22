@@ -124,7 +124,8 @@ const comment = apiRouter<BaseVariables & { workspaceId: string }>()
   )
   .openapi(createTaskCommentRoute, async (c) => {
     const { taskId } = c.req.valid("param");
-    const { content, externalUserName, externalSource } = c.req.valid("json");
+    const { content, externalUserName, externalSource, visibleToClient } =
+      c.req.valid("json");
     if (
       externalUserName &&
       externalSource &&
@@ -144,6 +145,7 @@ const comment = apiRouter<BaseVariables & { workspaceId: string }>()
     return c.json(
       await createComment(taskId, c.get("userId"), content, {
         external,
+        visibleToClient,
         workspaceId: c.get("workspaceId"),
       }),
       200,

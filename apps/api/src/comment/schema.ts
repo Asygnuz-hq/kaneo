@@ -6,6 +6,10 @@ export const commentParam = z.object({ id: z.string() });
 
 export const createCommentBody = z.object({
   content: z.string().min(1).max(10_000),
+  visibleToClient: z.boolean().optional().openapi({
+    description:
+      "Show this team comment to the client who requested the task in the Service Desk portal. Comments are internal by default.",
+  }),
   // Both or neither: a name without a source would render as an unattributed
   // impersonation of a real account.
   externalUserName: z.string().max(120).optional().openapi({

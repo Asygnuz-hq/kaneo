@@ -1,4 +1,4 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, or, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db, { schema } from "../../database";
 
@@ -49,6 +49,16 @@ async function getTicket(clientAccountId: string, taskId: string) {
       and(
         eq(schema.activityTable.taskId, taskId),
         eq(schema.activityTable.type, "comment"),
+        // Internal team comments (and comments synced from other tools) stay
+        // hidden: only the client's own comments and team comments flagged
+        // visibleToClient reach the portal.
+        or(
+          eq(schema.activityTable.externalSource, "client-portal"),
+          and(
+            sql`${schema.activityTable.userId} is not null`,
+            sql`${schema.activityTable.eventData}->>'visibleToClient' = 'true'`,
+          ),
+        ),
       ),
     )
     .orderBy(asc(schema.activityTable.createdAt));

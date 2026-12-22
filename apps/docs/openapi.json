@@ -19498,6 +19498,10 @@
                     "minLength": 1,
                     "maxLength": 10000
                   },
+                  "visibleToClient": {
+                    "type": "boolean",
+                    "description": "Show this team comment to the client who requested the task in the Service Desk portal. Comments are internal by default."
+                  },
                   "externalUserName": {
                     "type": "string",
                     "maxLength": 120,
