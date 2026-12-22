@@ -192,6 +192,14 @@ export const updatePriorityBody = z.object({ priority });
 
 export const updateBlockedBody = z.object({ isBlocked: z.boolean() });
 export const updateMilestoneBody = z.object({ isMilestone: z.boolean() });
+export const updateEstimateBody = z.object({
+  estimatedHours: z
+    .number()
+    .min(0)
+    .max(10000)
+    .nullable()
+    .openapi({ description: "Estimated effort in hours. Null clears it." }),
+});
 export const updateIssueTypeBody = z.object({ issueType });
 export const updateAssigneeBody = z.object({
   userId: z.string().nullable().openapi({ description: "Null unassigns." }),

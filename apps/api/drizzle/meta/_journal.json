@@ -736,6 +736,13 @@
       "when": 1795887239171,
       "tag": "0104_asygnuz_adopt_upstream_access",
       "breakpoints": true
+    },
+    {
+      "idx": 105,
+      "version": "7",
+      "when": 1795887239172,
+      "tag": "0105_capacity_base",
+      "breakpoints": true
     }
   ]
 }

@@ -55,6 +55,11 @@ import {
 import { resolveDatabaseConfig } from "./resolve-database-url";
 import {
   // ASYGNUZ
+  capacityAccountMemberTable,
+  capacityAccountTable,
+  capacityAllocationTable,
+  capacityStreamTable,
+  workspaceAbsenceTable,
   activityReactionTable,
   automationRuleTable,
   clientAccountTable,
@@ -134,6 +139,11 @@ config();
 
 export const schema = {
   // ASYGNUZ
+  capacityAccountMemberTable,
+  capacityAccountTable,
+  capacityAllocationTable,
+  capacityStreamTable,
+  workspaceAbsenceTable,
   activityReactionTable,
   automationRuleTable,
   clientAccountTable,

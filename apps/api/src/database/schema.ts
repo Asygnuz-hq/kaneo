@@ -2,13 +2,16 @@ import { createId } from "@paralleldrive/cuid2";
 import { relations, sql } from "drizzle-orm";
 import {
   boolean,
+  check,
   customType,
+  date,
   foreignKey,
   index,
   integer,
   jsonb,
   pgTable,
   primaryKey,
+  real,
   text,
   timestamp,
   unique,
@@ -348,6 +351,8 @@ export const workspaceUserTable = pgTable(
     hourlyRateCents: integer("hourly_rate_cents"),
     // ASYGNUZ: client-billing rate (cents) of this member in this workspace.
     billRateCents: integer("bill_rate_cents"),
+    // ASYGNUZ: person's total hours per day available to the workspace.
+    dailyHours: real("daily_hours"),
   },
   (table) => [
     index("workspace_member_workspaceId_idx").on(table.workspaceId),
@@ -739,6 +744,8 @@ export const taskTable = pgTable(
     isMilestone: boolean("is_milestone").default(false).notNull(),
     // ASYGNUZ: blocked flag, independent of status.
     isBlocked: boolean("is_blocked").default(false).notNull(),
+    // ASYGNUZ: estimated effort in hours; null = not estimated.
+    estimatedHours: real("estimated_hours"),
     // ASYGNUZ: last time the task entered an isFinal column (recomputed, not accumulated).
     completedAt: timestamp("completed_at", { mode: "date" }),
     // ASYGNUZ: structured fields per issueType; null for task/bug/epic.
@@ -2438,5 +2445,197 @@ export const docPageTable = pgTable(
     })
       .onDelete("set null")
       .onUpdate("cascade"),
+  ],
+);
+
+// ASYGNUZ: capacity module. Only configuration is stored; operational data
+// (tasks, assignees, estimates, columns, real hours) is read live from the
+// linked projects.
+export const workspaceAbsenceTable = pgTable(
+  "workspace_absence",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, { onDelete: "cascade" }),
+    // Null applies to the whole team (extra holidays, eves).
+    userId: text("user_id").references(() => userTable.id, {
+      onDelete: "cascade",
+    }),
+    startDate: date("start_date", { mode: "string" }).notNull(),
+    endDate: date("end_date", { mode: "string" }).notNull(),
+    kind: text("kind", { enum: ["absence", "holiday", "eve"] })
+      .notNull()
+      .default("absence"),
+    factor: real("factor"),
+    name: text("name"),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { mode: "date" })
+      .default(utcNow)
+      .notNull(),
+  },
+  (table) => [
+    index("workspace_absence_workspace_start_idx").on(
+      table.workspaceId,
+      table.startDate,
+    ),
+    check(
+      "workspace_absence_kind_check",
+      sql`${table.kind} in ('absence', 'holiday', 'eve')`,
+    ),
+    check(
+      "workspace_absence_range_check",
+      sql`${table.endDate} >= ${table.startDate}`,
+    ),
+    check(
+      "workspace_absence_factor_check",
+      sql`${table.factor} is null or (${table.factor} >= 0 and ${table.factor} <= 1)`,
+    ),
+  ],
+);
+
+export const capacityAccountTable = pgTable(
+  "capacity_account",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    clientLabel: text("client_label"),
+    hoursPerDay: real("hours_per_day").notNull().default(8),
+    reservePct: real("reserve_pct").notNull().default(20),
+    eveFactor: real("eve_factor").notNull().default(0.5),
+    cycleStart: date("cycle_start", { mode: "string" }),
+    cycleEnd: date("cycle_end", { mode: "string" }),
+    // Shown to the client; internalNotes never is.
+    clientPending: text("client_pending"),
+    internalNotes: text("internal_notes"),
+    visibleToClient: boolean("visible_to_client").notNull().default(false),
+    // Optimistic concurrency: bumped by every change to the account or its parts.
+    version: integer("version").notNull().default(1),
+    archivedAt: timestamp("archived_at", { mode: "date" }),
+    createdAt: timestamp("created_at", { mode: "date" })
+      .default(utcNow)
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" })
+      .default(utcNow)
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("capacity_account_workspaceId_idx").on(table.workspaceId),
+    check(
+      "capacity_account_hours_check",
+      sql`${table.hoursPerDay} > 0 and ${table.hoursPerDay} <= 24`,
+    ),
+    check(
+      "capacity_account_reserve_check",
+      sql`${table.reservePct} >= 0 and ${table.reservePct} <= 100`,
+    ),
+    check(
+      "capacity_account_eve_check",
+      sql`${table.eveFactor} >= 0 and ${table.eveFactor} <= 1`,
+    ),
+  ],
+);
+
+export const capacityStreamTable = pgTable(
+  "capacity_stream",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    accountId: text("account_id")
+      .notNull()
+      .references(() => capacityAccountTable.id, { onDelete: "cascade" }),
+    projectId: text("project_id").references(() => projectTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    name: text("name").notNull(),
+    kind: text("kind", { enum: ["service", "management", "project"] })
+      .notNull()
+      .default("service"),
+    businessUnits: text("business_units")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    apps: text("apps"),
+    startDate: date("start_date", { mode: "string" }),
+    endDate: date("end_date", { mode: "string" }),
+    projectedEnd: date("projected_end", { mode: "string" }),
+    projectedEndNote: text("projected_end_note"),
+    color: text("color"),
+    position: integer("position").notNull().default(0),
+  },
+  (table) => [
+    index("capacity_stream_accountId_idx").on(table.accountId),
+    index("capacity_stream_projectId_idx").on(table.projectId),
+    // One stream per project in an account: its tasks would count twice.
+    uniqueIndex("capacity_stream_account_project_unique")
+      .on(table.accountId, table.projectId)
+      .where(sql`${table.projectId} is not null`),
+    check(
+      "capacity_stream_kind_check",
+      sql`${table.kind} in ('service', 'management', 'project')`,
+    ),
+  ],
+);
+
+export const capacityAccountMemberTable = pgTable(
+  "capacity_account_member",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    accountId: text("account_id")
+      .notNull()
+      .references(() => capacityAccountTable.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => userTable.id, { onDelete: "cascade" }),
+    roleLabel: text("role_label"),
+    dailyHours: real("daily_hours"),
+    hoursTbc: boolean("hours_tbc").notNull().default(false),
+    allocationTbc: boolean("allocation_tbc").notNull().default(false),
+    noReserve: boolean("no_reserve").notNull().default(false),
+    // Internal only.
+    note: text("note"),
+  },
+  (table) => [
+    unique("capacity_account_member_unique").on(table.accountId, table.userId),
+    index("capacity_account_member_userId_idx").on(table.userId),
+    check(
+      "capacity_account_member_hours_check",
+      sql`${table.dailyHours} is null or (${table.dailyHours} >= 0 and ${table.dailyHours} <= 24)`,
+    ),
+  ],
+);
+
+export const capacityAllocationTable = pgTable(
+  "capacity_allocation",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    streamId: text("stream_id")
+      .notNull()
+      .references(() => capacityStreamTable.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => userTable.id, { onDelete: "cascade" }),
+    hoursPerDay: real("hours_per_day").notNull(),
+  },
+  (table) => [
+    unique("capacity_allocation_unique").on(table.streamId, table.userId),
+    index("capacity_allocation_userId_idx").on(table.userId),
+    check("capacity_allocation_hours_check", sql`${table.hoursPerDay} > 0`),
   ],
 );

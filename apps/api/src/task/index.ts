@@ -68,6 +68,7 @@ import updateTaskAssignee from "./controllers/update-task-assignee";
 import updateTaskBlocked from "./controllers/update-task-blocked";
 import updateTaskDescription from "./controllers/update-task-description";
 import updateTaskDueDate from "./controllers/update-task-due-date";
+import updateTaskEstimate from "./controllers/update-task-estimate";
 import updateTaskMilestone from "./controllers/update-task-milestone";
 import updateTaskPriority from "./controllers/update-task-priority";
 import updateTaskRecurrence from "./controllers/update-task-recurrence";
@@ -96,6 +97,7 @@ import {
   taskSchema,
   taskWithAssigneeSchema,
   workspaceRequirementListSchema,
+  taskEstimateSchema,
 } from "./response";
 import {
   assignedTasksQuery,
@@ -123,6 +125,7 @@ import {
   updateBlockedBody,
   updateDescriptionBody,
   updateDueDateBody,
+  updateEstimateBody,
   updateMilestoneBody,
   updatePriorityBody,
   updateRecurrenceBody,
@@ -683,6 +686,35 @@ const updateTaskBlockedRoute = createRoute({
   },
   responses: {
     200: jsonResponse("The updated task", taskSchema),
+    403: errorResponse(
+      "No workspace access, or missing task:update permission",
+    ),
+    404: errorResponse("Unknown task"),
+  },
+});
+
+// ASYGNUZ: estimated hours of a task, read live by the capacity module.
+const updateTaskEstimateRoute = createRoute({
+  method: "put",
+  operationId: "updateTaskEstimate",
+  path: "/estimated-hours/{id}",
+  tags: ["Tasks"],
+  summary: "Update task estimated hours",
+  description:
+    "Set the estimated effort of a task in hours, or clear it with null.",
+  middleware: [
+    workspaceAccess.fromTask(),
+    requireWorkspacePermission({ task: ["update"] }),
+  ] as const,
+  request: {
+    params: taskParam,
+    body: {
+      required: true,
+      content: { "application/json": { schema: updateEstimateBody } },
+    },
+  },
+  responses: {
+    200: jsonResponse("The task's estimate", taskEstimateSchema),
     403: errorResponse(
       "No workspace access, or missing task:update permission",
     ),
@@ -1451,6 +1483,16 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
     });
 
     return c.json(task, 200);
+  })
+  .openapi(updateTaskEstimateRoute, async (c) => {
+    const { id } = c.req.valid("param");
+    const { estimatedHours } = c.req.valid("json");
+    const result = await updateTaskEstimate({
+      id,
+      estimatedHours,
+      currentUserId: c.get("userId"),
+    });
+    return c.json(result, 200);
   })
   .openapi(updateTaskMilestoneRoute, async (c) => {
     const { id } = c.req.valid("param");

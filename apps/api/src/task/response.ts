@@ -439,3 +439,7 @@ export const assignedTasksSchema = z
     }),
   })
   .openapi("AssignedTasks");
+
+export const taskEstimateSchema = z
+  .object({ id: z.string(), estimatedHours: z.number().nullable() })
+  .openapi("TaskEstimate");
