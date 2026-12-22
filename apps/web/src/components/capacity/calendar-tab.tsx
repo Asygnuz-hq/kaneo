@@ -25,6 +25,7 @@ import {
 } from "@/hooks/mutations/capacity/use-absence-mutations";
 import { useAbsences } from "@/hooks/queries/capacity/use-absences";
 import { toast } from "@/lib/toast";
+import { formatDay } from "./format-day";
 import { LabeledField } from "./labeled-field";
 import type { LiveAccount } from "./types";
 
@@ -48,6 +49,7 @@ export function CalendarTab({
   const [from, setFrom] = useState(start);
   const [to, setTo] = useState(start);
   const [name, setName] = useState("");
+  const tbd = t("capacity:tbd");
   const personName = (id: string | null) =>
     id === null
       ? t("capacity:calendar.team")
@@ -73,8 +75,8 @@ export function CalendarTab({
           <ul className="grid gap-1 text-sm sm:grid-cols-2">
             {live.calendarDays.map((d) => (
               <li key={d.date} className="flex items-center gap-2">
-                <span className="tabular-nums">{d.date}</span>
-                <span>{d.name}</span>
+                <span className="tabular-nums">{formatDay(d.date, tbd)}</span>
+                <span>{d.code ? t(`capacity:holiday.${d.code}`) : d.name}</span>
                 <Badge variant={d.factor === 0 ? "secondary" : "warning"}>
                   {d.factor === 0
                     ? t("capacity:calendar.holiday")
@@ -102,6 +104,10 @@ export function CalendarTab({
                 endDate: to < from ? from : to,
                 name: name.trim() || null,
               });
+              setWho(TEAM);
+              setKind("absence");
+              setFrom(start);
+              setTo(start);
               setName("");
             } catch (error) {
               toast.error(
@@ -200,8 +206,12 @@ export function CalendarTab({
                   <TableCell>
                     {t(`capacity:calendar.kinds.${a.kind}`)}
                   </TableCell>
-                  <TableCell className="tabular-nums">{a.startDate}</TableCell>
-                  <TableCell className="tabular-nums">{a.endDate}</TableCell>
+                  <TableCell className="tabular-nums">
+                    {formatDay(a.startDate, tbd)}
+                  </TableCell>
+                  <TableCell className="tabular-nums">
+                    {formatDay(a.endDate, tbd)}
+                  </TableCell>
                   <TableCell>{a.name ?? ""}</TableCell>
                   <TableCell>
                     <Button

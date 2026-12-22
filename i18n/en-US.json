@@ -3650,6 +3650,7 @@
 			"milestoneError": "Failed to update the milestone flag",
 			"estimate": "Estimate",
 			"estimatePlaceholder": "hours",
+			"estimateUnit": "h",
 			"estimateError": "Could not save the estimate"
 		},
 		"move": {
@@ -5602,7 +5603,7 @@
 		"light": {
 			"green": "On track",
 			"amber": "Tight",
-			"red": "Over"
+			"red": "Load above agreed"
 		},
 		"conflict": {
 			"title": "The account changed elsewhere",
@@ -5618,7 +5619,9 @@
 			"archiveNamed": "Archive {{name}}",
 			"archiveTitle": "Archive {{name}}?",
 			"archiveDescription": "The account disappears from this list. Its configuration is kept.",
-			"archive": "Archive"
+			"archive": "Archive",
+			"title": "Installed capacity",
+			"description": "Plan how many hours each person gives to every service and project of a client, and share a live view with them."
 		},
 		"params": {
 			"name": "Account name",
@@ -5680,14 +5683,17 @@
 		"matrix": {
 			"title": "Allocation (hours per day)",
 			"hint": "Hours each person gives to each stream per day. Leave empty for none.",
-			"empty": "Add people and streams to allocate hours.",
 			"person": "Person",
 			"assigned": "Assigned",
 			"reserve": "Reserve",
 			"free": "Free",
 			"status": "Status",
 			"streamTotal": "Stream total",
-			"overload": "Over by {{hours}} h"
+			"overload": "Over-allocated by {{hours}} h",
+			"emptyBoth": "Add people in the Team tab and streams above to allocate hours.",
+			"emptyPeople": "Add people in the Team tab to allocate hours.",
+			"emptyStreams": "Add a stream above to allocate hours.",
+			"withinDay": "Within the workday"
 		},
 		"calendar": {
 			"computed": "Holidays and eves in the cycle",
@@ -5716,7 +5722,7 @@
 			"capacity": "Team day",
 			"reserve": "Reserve",
 			"free": "Free",
-			"overload": "Overload",
+			"overload": "Over-allocated",
 			"utilization": "Utilization",
 			"teamDay": "Team day by type",
 			"people": "People",
@@ -5751,7 +5757,8 @@
 			"missing_unit": "Business unit to define: {{subjects}}",
 			"manual": "{{subjects}}",
 			"tasks_without_estimate": "{{subjects}}: {{hours}} open tasks without an estimate",
-			"tasks_unassigned": "{{subjects}}: {{hours}} h of open tasks without an assignee"
+			"tasks_unassigned": "{{subjects}}: {{hours}} h of open tasks without an assignee",
+			"capacity_to_confirm": "Team allocation to be confirmed"
 		},
 		"client": {
 			"visible": "The client can see this view.",
@@ -5761,8 +5768,7 @@
 			"kpi": {
 				"dayH": "Team day (h)",
 				"reserveH": "Reserve (h)",
-				"freeH": "Free (h)",
-				"overH": "Over (h)"
+				"freeH": "Free for new needs (h)"
 			},
 			"teamDay": "Team day",
 			"people": "Team",
@@ -5796,6 +5802,32 @@
 			"withoutEstimate_one": "{{count}} open task has no estimate.",
 			"withoutEstimate_other": "{{count}} open tasks have no estimate.",
 			"hint": "Open estimate is the estimated hours left on open tasks, split among assignees. Agreed is what the capacity account gives this project over the horizon. Other streams is what the same people give to everything else, summed."
+		},
+		"holiday": {
+			"new_year": "New Year's Day",
+			"epiphany": "Epiphany",
+			"st_joseph": "Saint Joseph's Day",
+			"holy_thursday": "Maundy Thursday",
+			"good_friday": "Good Friday",
+			"labour_day": "Labour Day",
+			"ascension": "Ascension Day",
+			"corpus_christi": "Corpus Christi",
+			"sacred_heart": "Sacred Heart",
+			"st_peter_paul": "Saints Peter and Paul",
+			"independence": "Independence Day",
+			"boyaca": "Battle of Boyacá",
+			"assumption": "Assumption of Mary",
+			"columbus": "Columbus Day",
+			"all_saints": "All Saints' Day",
+			"cartagena": "Independence of Cartagena",
+			"immaculate": "Immaculate Conception",
+			"christmas": "Christmas Day",
+			"christmas_eve": "Christmas Eve",
+			"new_years_eve": "New Year's Eve"
+		},
+		"tbd": "TBD",
+		"account": {
+			"back": "All accounts"
 		}
 	}
 }

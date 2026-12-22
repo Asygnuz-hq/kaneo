@@ -24,6 +24,7 @@ import {
 } from "@/hooks/mutations/capacity/use-capacity-accounts";
 import { useCapacityAccounts } from "@/hooks/queries/capacity/use-capacity-queries";
 import { toast } from "@/lib/toast";
+import { formatDay } from "./format-day";
 
 export function AccountsList({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation();
@@ -41,6 +42,12 @@ export function AccountsList({ workspaceId }: { workspaceId: string }) {
 
   return (
     <div className="space-y-6">
+      <header className="space-y-1">
+        <h1 className="font-semibold text-xl">{t("capacity:list.title")}</h1>
+        <p className="max-w-2xl text-muted-foreground text-sm">
+          {t("capacity:list.description")}
+        </p>
+      </header>
       <form
         className="flex max-w-md items-center gap-2"
         onSubmit={async (e) => {
@@ -113,7 +120,8 @@ export function AccountsList({ workspaceId }: { workspaceId: string }) {
                 <CardDescription className="space-y-1">
                   <span className="block">{a.clientLabel ?? "-"}</span>
                   <span className="block tabular-nums">
-                    {a.cycleStart ?? "?"} → {a.cycleEnd ?? "?"}
+                    {formatDay(a.cycleStart, t("capacity:tbd"))} →{" "}
+                    {formatDay(a.cycleEnd, t("capacity:tbd"))}
                   </span>
                   {a.visibleToClient ? (
                     <Badge variant="info">{t("capacity:list.visible")}</Badge>

@@ -12,8 +12,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { formatDay } from "./format-day";
 import { AllocationMatrix } from "./allocation-matrix";
-import { streamColor } from "./light";
+import { STREAM_PALETTE, streamColor } from "./light";
 import { StreamDialog, type StreamForm } from "./stream-dialog";
 import type { AccountStream, CapacityEditor, LiveAccount } from "./types";
 
@@ -79,8 +80,11 @@ export function StreamsTab({ live, projects, editor }: StreamsTabProps) {
                   <TableCell>{s.projectName ?? "-"}</TableCell>
                   <TableCell>{s.businessUnits.join(", ") || "-"}</TableCell>
                   <TableCell className="tabular-nums">
-                    {s.startDate ?? "?"} → {s.endDate ?? "?"}
-                    {s.projectedEnd ? ` (${s.projectedEnd})` : ""}
+                    {formatDay(s.startDate, t("capacity:tbd"))} →{" "}
+                    {formatDay(s.endDate, t("capacity:tbd"))}
+                    {s.projectedEnd
+                      ? ` (${formatDay(s.projectedEnd, t("capacity:tbd"))})`
+                      : ""}
                   </TableCell>
                   <TableCell className="text-right">
                     <Button
@@ -120,7 +124,13 @@ export function StreamsTab({ live, projects, editor }: StreamsTabProps) {
         </div>
         {live.members.length === 0 || live.streams.length === 0 ? (
           <p className="text-muted-foreground text-sm">
-            {t("capacity:matrix.empty")}
+            {t(
+              live.members.length === 0 && live.streams.length === 0
+                ? "capacity:matrix.emptyBoth"
+                : live.members.length === 0
+                  ? "capacity:matrix.emptyPeople"
+                  : "capacity:matrix.emptyStreams",
+            )}
           </p>
         ) : (
           <div className="overflow-x-auto">
@@ -141,6 +151,14 @@ export function StreamsTab({ live, projects, editor }: StreamsTabProps) {
         onOpenChange={(open) => !open && setEditing(null)}
         stream={editing && editing !== "new" ? editing : undefined}
         projects={projects}
+        defaultColor={
+          editing && editing !== "new"
+            ? streamColor(
+                editing.color,
+                live.streams.findIndex((s) => s.id === editing.id),
+              )
+            : STREAM_PALETTE[live.streams.length % STREAM_PALETTE.length]
+        }
         onSubmit={submit}
       />
       <ConfirmDialog

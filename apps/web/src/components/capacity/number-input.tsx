@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import {
   NumberField,
   NumberFieldGroup,
@@ -33,6 +34,7 @@ export function NumberInput({
   disabled,
   className,
 }: NumberInputProps) {
+  const { i18n } = useTranslation();
   return (
     <NumberField
       id={id}
@@ -40,13 +42,18 @@ export function NumberInput({
       min={min}
       max={max}
       step={step}
+      locale={i18n.resolvedLanguage}
       {...(onCommit
         ? { defaultValue: value ?? undefined, onValueCommitted: onCommit }
         : { value, onValueChange: onChange })}
       disabled={disabled}
     >
       <NumberFieldGroup>
-        <NumberFieldInput aria-label={label} placeholder={placeholder} />
+        <NumberFieldInput
+          aria-label={label}
+          placeholder={placeholder}
+          className="text-left"
+        />
       </NumberFieldGroup>
     </NumberField>
   );

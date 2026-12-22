@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import {
   afterEach,
   beforeEach,
@@ -11,10 +17,17 @@ import type Task from "@/types/task";
 import { TaskEstimateField } from "./task-estimate-field";
 
 const mutate = vi.hoisted(() => vi.fn());
-const perm = vi.hoisted(() => ({ canUpdate: true }));
+const perm = vi.hoisted(() => ({ canUpdate: true, lang: "en-US" }));
 
 vi.mock("react-i18next", () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({
+    t: (key: string) => key,
+    i18n: {
+      get resolvedLanguage() {
+        return perm.lang;
+      },
+    },
+  }),
 }));
 vi.mock("@/hooks/mutations/task/use-update-task-estimate", () => ({
   useUpdateTaskEstimate: () => ({ mutate, isPending: false }),
@@ -26,6 +39,7 @@ vi.mock("@/hooks/use-workspace-permission", () => ({
 beforeEach(() => {
   mutate.mockClear();
   perm.canUpdate = true;
+  perm.lang = "en-US";
 });
 afterEach(cleanup);
 
@@ -56,6 +70,26 @@ describe("TaskEstimateField", () => {
       { taskId: "t1", projectId: "p1", estimatedHours: 4 },
       expect.anything(),
     );
+  });
+
+  it("saves with Enter and reads a decimal comma in es-ES", () => {
+    perm.lang = "es-ES";
+    render(<TaskEstimateField task={task(null)} />);
+    const input = screen.getByRole("textbox", {
+      name: "tasks:properties.estimate",
+    });
+    act(() => input.focus());
+    fireEvent.change(input, { target: { value: "7,5" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(mutate).toHaveBeenCalledWith(
+      expect.objectContaining({ estimatedHours: 7.5 }),
+      expect.anything(),
+    );
+  });
+
+  it("shows the hours unit", () => {
+    render(<TaskEstimateField task={task(null)} />);
+    expect(screen.getByText("tasks:properties.estimateUnit")).toBeTruthy();
   });
 
   it("clears the estimate with an empty field", () => {

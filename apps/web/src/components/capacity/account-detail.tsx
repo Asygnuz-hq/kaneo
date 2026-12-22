@@ -1,3 +1,6 @@
+import { Link } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
   Alert,
@@ -40,6 +43,7 @@ export function AccountDetail({
     isLoading,
     error,
   } = useLiveAccount(workspaceId, accountId);
+  const queryClient = useQueryClient();
   const editor = useCapacityEditor(workspaceId, accountId);
   const { data: projects } = useGetProjects({ workspaceId });
   const { data: workspace } = useGetFullWorkspace({ workspaceId });
@@ -62,6 +66,21 @@ export function AccountDetail({
 
   return (
     <div className="space-y-4">
+      <div className="space-y-1">
+        <Button
+          variant="ghost"
+          size="xs"
+          render={
+            <Link
+              to="/dashboard/workspace/$workspaceId/capacity"
+              params={{ workspaceId }}
+            />
+          }
+        >
+          <ArrowLeft /> {t("capacity:account.back")}
+        </Button>
+        <h1 className="font-semibold text-xl">{live.account.name}</h1>
+      </div>
       {editor.conflict ? (
         <Alert variant="warning" role="alert">
           <AlertTitle>{t("capacity:conflict.title")}</AlertTitle>
@@ -79,7 +98,13 @@ export function AccountDetail({
           </AlertAction>
         </Alert>
       ) : null}
-      <Tabs defaultValue="params">
+      <Tabs
+        defaultValue="params"
+        // Results are live; reopen a tab on fresh numbers.
+        onValueChange={() =>
+          queryClient.invalidateQueries({ queryKey: ["capacity"] })
+        }
+      >
         <TabsList>
           {TABS.map((tab) => (
             <TabsTab key={tab} value={tab}>

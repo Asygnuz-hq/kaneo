@@ -3609,7 +3609,8 @@
 			"milestoneHint": "Mark as a milestone -- shows as a diamond on the Gantt instead of a bar",
 			"estimate": "Estimate",
 			"estimateError": "Could not save the estimate",
-			"estimatePlaceholder": "hours"
+			"estimatePlaceholder": "hours",
+			"estimateUnit": "h"
 		},
 		"move": {
 			"title": "Pindahkan tugas",
@@ -5512,7 +5513,6 @@
 			"kpi": {
 				"dayH": "Team day (h)",
 				"freeH": "Free (h)",
-				"overH": "Over (h)",
 				"reserveH": "Reserve (h)"
 			},
 			"late": "late",
@@ -5557,13 +5557,14 @@
 			"emptyDescription": "An account groups the projects and services you run for one client and the people allocated to them.",
 			"emptyTitle": "No capacity accounts yet",
 			"newName": "New account name",
-			"visible": "Visible to client"
+			"visible": "Visible to client",
+			"description": "Plan how many hours each person gives to every service and project of a client, and share a live view with them.",
+			"title": "Installed capacity"
 		},
 		"loadError": "Could not load the capacity account.",
 		"loading": "Loading...",
 		"matrix": {
 			"assigned": "Assigned",
-			"empty": "Add people and streams to allocate hours.",
 			"free": "Free",
 			"hint": "Hours each person gives to each stream per day. Leave empty for none.",
 			"overload": "Over by {{hours}} h",
@@ -5571,7 +5572,11 @@
 			"reserve": "Reserve",
 			"status": "Status",
 			"streamTotal": "Stream total",
-			"title": "Allocation (hours per day)"
+			"title": "Allocation (hours per day)",
+			"emptyBoth": "Add people in the Team tab and streams above to allocate hours.",
+			"emptyPeople": "Add people in the Team tab to allocate hours.",
+			"emptyStreams": "Add a stream above to allocate hours.",
+			"withinDay": "Within the workday"
 		},
 		"pageTitle": "Capacity",
 		"params": {
@@ -5601,7 +5606,8 @@
 			"provisional_allocation": "Allocation to confirm: {{subjects}}",
 			"stream_without_people": "Stream without people: {{subjects}}",
 			"tasks_unassigned": "{{subjects}}: {{hours}} h of open tasks without an assignee",
-			"tasks_without_estimate": "{{subjects}}: {{hours}} open tasks without an estimate"
+			"tasks_without_estimate": "{{subjects}}: {{hours}} open tasks without an estimate",
+			"capacity_to_confirm": "Team allocation to be confirmed"
 		},
 		"perDay": "h/day",
 		"save": "Save",
@@ -5698,6 +5704,32 @@
 			"pending": "Open estimate (h)",
 			"unassigned": "{{hours}} h of open tasks have no assignee.",
 			"withoutEstimate_other": "{{count}} open tasks have no estimate."
-		}
+		},
+		"account": {
+			"back": "All accounts"
+		},
+		"holiday": {
+			"all_saints": "All Saints' Day",
+			"ascension": "Ascension Day",
+			"assumption": "Assumption of Mary",
+			"boyaca": "Battle of Boyacá",
+			"cartagena": "Independence of Cartagena",
+			"christmas": "Christmas Day",
+			"christmas_eve": "Christmas Eve",
+			"columbus": "Columbus Day",
+			"corpus_christi": "Corpus Christi",
+			"epiphany": "Epiphany",
+			"good_friday": "Good Friday",
+			"holy_thursday": "Maundy Thursday",
+			"immaculate": "Immaculate Conception",
+			"independence": "Independence Day",
+			"labour_day": "Labour Day",
+			"new_year": "New Year's Day",
+			"new_years_eve": "New Year's Eve",
+			"sacred_heart": "Sacred Heart",
+			"st_joseph": "Saint Joseph's Day",
+			"st_peter_paul": "Saints Peter and Paul"
+		},
+		"tbd": "TBD"
 	}
 }

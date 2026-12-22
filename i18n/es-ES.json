@@ -3717,6 +3717,7 @@
 			"milestoneHint": "Mark as a milestone -- shows as a diamond on the Gantt instead of a bar",
 			"estimate": "Estimación",
 			"estimatePlaceholder": "horas",
+			"estimateUnit": "h",
 			"estimateError": "No se pudo guardar la estimación"
 		},
 		"popover": {
@@ -5699,7 +5700,7 @@
 		"light": {
 			"green": "En orden",
 			"amber": "Justo",
-			"red": "Excedido"
+			"red": "Carga por encima de lo acordado"
 		},
 		"conflict": {
 			"title": "La cuenta cambió en otro lado",
@@ -5715,7 +5716,9 @@
 			"archiveNamed": "Archivar {{name}}",
 			"archiveTitle": "¿Archivar {{name}}?",
 			"archiveDescription": "La cuenta desaparece de esta lista. Su configuración se conserva.",
-			"archive": "Archivar"
+			"archive": "Archivar",
+			"title": "Capacidad instalada",
+			"description": "Planifica cuántas horas da cada persona a cada servicio y proyecto de un cliente y comparte con él una vista en vivo."
 		},
 		"params": {
 			"name": "Nombre de la cuenta",
@@ -5777,14 +5780,17 @@
 		"matrix": {
 			"title": "Reparto (horas por día)",
 			"hint": "Horas por día que cada persona da a cada frente. Déjalo vacío si no aplica.",
-			"empty": "Agrega personas y frentes para repartir horas.",
 			"person": "Persona",
 			"assigned": "Asignado",
 			"reserve": "Reserva",
 			"free": "Libre",
 			"status": "Estado",
 			"streamTotal": "Total del frente",
-			"overload": "Excede {{hours}} h"
+			"overload": "Sobreasignado por {{hours}} h",
+			"emptyBoth": "Agrega personas en la pestaña Equipo y frentes arriba para repartir horas.",
+			"emptyPeople": "Agrega personas en la pestaña Equipo para repartir horas.",
+			"emptyStreams": "Agrega un frente arriba para repartir horas.",
+			"withinDay": "Dentro de la jornada"
 		},
 		"calendar": {
 			"computed": "Festivos y vísperas del ciclo",
@@ -5813,7 +5819,7 @@
 			"capacity": "Día del equipo",
 			"reserve": "Reserva",
 			"free": "Libre",
-			"overload": "Sobrecarga",
+			"overload": "Sobreasignado",
 			"utilization": "Utilización",
 			"teamDay": "Día del equipo por tipo",
 			"people": "Personas",
@@ -5848,7 +5854,8 @@
 			"missing_unit": "Unidad de negocio por definir: {{subjects}}",
 			"manual": "{{subjects}}",
 			"tasks_without_estimate": "{{subjects}}: {{hours}} tareas abiertas sin estimación",
-			"tasks_unassigned": "{{subjects}}: {{hours}} h de tareas abiertas sin responsable"
+			"tasks_unassigned": "{{subjects}}: {{hours}} h de tareas abiertas sin responsable",
+			"capacity_to_confirm": "Reparto del equipo por confirmar"
 		},
 		"client": {
 			"visible": "El cliente puede ver esta vista.",
@@ -5858,8 +5865,7 @@
 			"kpi": {
 				"dayH": "Día del equipo (h)",
 				"reserveH": "Reserva (h)",
-				"freeH": "Libre (h)",
-				"overH": "Exceso (h)"
+				"freeH": "Libre para nuevas necesidades (h)"
 			},
 			"teamDay": "Día del equipo",
 			"people": "Equipo",
@@ -5894,6 +5900,32 @@
 			"withoutEstimate_other": "{{count}} tareas abiertas no tienen estimación.",
 			"withoutEstimate_many": "{{count}} tareas abiertas no tienen estimación.",
 			"hint": "El estimado abierto son las horas estimadas que faltan en las tareas abiertas, repartidas entre sus responsables. Acordado es lo que la cuenta de capacidad da a este proyecto en el horizonte. Otros frentes es lo que esas mismas personas dan a todo lo demás, sumado."
+		},
+		"holiday": {
+			"new_year": "Año Nuevo",
+			"epiphany": "Reyes Magos",
+			"st_joseph": "Día de San José",
+			"holy_thursday": "Jueves Santo",
+			"good_friday": "Viernes Santo",
+			"labour_day": "Día del Trabajo",
+			"ascension": "Ascensión del Señor",
+			"corpus_christi": "Corpus Christi",
+			"sacred_heart": "Sagrado Corazón de Jesús",
+			"st_peter_paul": "San Pedro y San Pablo",
+			"independence": "Día de la Independencia",
+			"boyaca": "Batalla de Boyacá",
+			"assumption": "Asunción de la Virgen",
+			"columbus": "Día de la Raza",
+			"all_saints": "Día de Todos los Santos",
+			"cartagena": "Independencia de Cartagena",
+			"immaculate": "Inmaculada Concepción",
+			"christmas": "Navidad",
+			"christmas_eve": "Víspera de Navidad",
+			"new_years_eve": "Fin de año"
+		},
+		"tbd": "Por definir",
+		"account": {
+			"back": "Todas las cuentas"
 		}
 	}
 }
