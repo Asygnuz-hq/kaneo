@@ -39,6 +39,9 @@ const PRINT_CSS = `
   .capacity-print-root tr, .capacity-print-root .break-inside-avoid {
     break-inside: avoid;
   }
+  .capacity-print-root > section:last-child, .capacity-print-root p {
+    break-before: avoid;
+  }
 }`;
 
 function Section({
