@@ -129,7 +129,9 @@ export function AccountsList({ workspaceId }: { workspaceId: string }) {
                     {formatDay(a.cycleEnd, t("capacity:tbd"))}
                   </span>
                   {a.visibleToClient ? (
-                    <Badge variant="info">{t("capacity:list.visible")}</Badge>
+                    <Badge variant="info" className="pointer-events-none">
+                      {t("capacity:list.visible")}
+                    </Badge>
                   ) : null}
                 </CardDescription>
               </CardHeader>
