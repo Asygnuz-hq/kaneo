@@ -53,6 +53,18 @@ describe("ClientGantt", () => {
     expect(container.querySelector("[data-today]")).not.toBeNull();
   });
 
+  it("draws no bar for a non-service stream without dates, but keeps its row", () => {
+    const { container } = render(
+      <ClientGantt
+        today={today}
+        view={view([stream({ name: "Sin fechas" })])}
+      />,
+    );
+    const row = container.querySelector('[data-stream-row="0"]') as HTMLElement;
+    expect(row.textContent).toContain("Sin fechas");
+    expect(row.querySelector("[data-bar]")).toBeNull();
+  });
+
   it("places milestones in their stream row with title and date only", () => {
     const { container } = render(
       <ClientGantt
