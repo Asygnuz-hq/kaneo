@@ -267,6 +267,10 @@
             "type": "boolean",
             "description": "ASYGNUZ: the task is blocked, waiting on something external."
           },
+          "isMilestone": {
+            "type": "boolean",
+            "description": "Renders as a diamond marker at dueDate in the Gantt view instead of a bar."
+          },
           "position": {
             "type": [
               "number",
@@ -370,6 +374,25 @@
             "items": {
               "$ref": "#/components/schemas/TaskExternalLink"
             }
+          },
+          "requestedByClientId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Set only when the task originated as a Service Desk ticket from the client portal."
+          },
+          "requestedByClientName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "requestedByClientEmail": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -384,6 +407,7 @@
           "startDate",
           "dueDate",
           "recurrence",
+          "isMilestone",
           "position",
           "createdAt",
           "userId",
@@ -393,7 +417,10 @@
           "projectId",
           "subtaskCounts",
           "labels",
-          "externalLinks"
+          "externalLinks",
+          "requestedByClientId",
+          "requestedByClientName",
+          "requestedByClientEmail"
         ]
       },
       "TaskRecurrence": {
@@ -1154,6 +1181,81 @@
           "createdAt"
         ]
       },
+      "ClientAccess": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "clientAccountId": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "active"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "clientAccountId",
+          "email",
+          "name",
+          "status",
+          "createdAt"
+        ]
+      },
+      "InvitedClient": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ClientAccess"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "inviteLink": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "inviteLink"
+            ]
+          }
+        ]
+      },
+      "RemovedClientAccess": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string"
+          },
+          "clientAccountId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectId",
+          "clientAccountId"
+        ]
+      },
       "Sprint": {
         "type": "object",
         "properties": {
@@ -1648,6 +1750,9 @@
             ],
             "description": "Requirement tasks only: % of child stories in a final column. Null when there are no children yet, or the task is not a requirement."
           },
+          "isMilestone": {
+            "type": "boolean"
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -1685,6 +1790,7 @@
           "sprintId",
           "startDate",
           "dueDate",
+          "isMilestone",
           "createdAt"
         ]
       },
@@ -2497,7 +2603,7 @@
           },
           "type": {
             "type": "string",
-            "description": "One of: info, task_created, workspace_created, task_status_changed, task_assignee_changed, time_entry_created, due_date_reminder, task_overdue, task_mention, task_comment."
+            "description": "One of: info, task_created, workspace_created, task_status_changed, task_assignee_changed, time_entry_created, due_date_reminder, task_overdue, task_mention, task_comment, task_updated."
           },
           "eventData": {
             "description": "Type-specific payload, e.g. { taskTitle, oldStatus, newStatus, projectId, workspaceId }."
@@ -5777,6 +5883,68 @@
           "updatedAt"
         ]
       },
+      "AutomationRule": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "triggerType": {
+            "type": "string"
+          },
+          "triggerConfig": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "actionType": {
+            "type": "string"
+          },
+          "actionConfig": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "projectId",
+          "name",
+          "isActive",
+          "triggerType",
+          "triggerConfig",
+          "actionType",
+          "actionConfig",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "RemovedAutomationRule": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
       "PendingInvitation": {
         "type": "object",
         "properties": {
@@ -6711,6 +6879,83 @@
         },
         "required": [
           "authorizeUrl"
+        ]
+      },
+      "ScopedApiKey": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "key": {
+            "type": "string",
+            "description": "The raw key value. Returned only once, at creation."
+          },
+          "prefix": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "start": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "permissions": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "expiresAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string",
+                "format": "date-time"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "key",
+          "prefix",
+          "start",
+          "permissions",
+          "expiresAt",
+          "createdAt"
         ]
       },
       "CurrentUser": {
@@ -13555,6 +13800,243 @@
         }
       }
     },
+    "/client-access/{projectId}": {
+      "get": {
+        "operationId": "listProjectClients",
+        "tags": [
+          "Client Access"
+        ],
+        "summary": "List a project's client portal accounts",
+        "description": "List the external clients with Service Desk access to a project.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Client accounts with access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ClientAccess"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown project, or its workspace could not be determined",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No workspace access, or missing manage_settings permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      },
+      "post": {
+        "operationId": "inviteProjectClient",
+        "tags": [
+          "Client Access"
+        ],
+        "summary": "Invite a client to a project's portal",
+        "description": "Grants an external client account access to this project's Service Desk portal, creating the account if it doesn't exist yet. Sends an invite email when SMTP is configured; otherwise the response includes a setup link to share manually.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  }
+                },
+                "required": [
+                  "email"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Client invited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitedClient"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body or unknown project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No workspace access, or missing manage_settings permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/client-access/{projectId}/{clientAccountId}": {
+      "delete": {
+        "operationId": "removeProjectClient",
+        "tags": [
+          "Client Access"
+        ],
+        "summary": "Revoke a client's access to a project",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "clientAccountId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Client access removed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemovedClientAccess"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown project, or its workspace could not be determined",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No workspace access, or missing manage_settings permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Client did not have access to this project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
     "/sprint/project/{projectId}": {
       "get": {
         "operationId": "listSprints",
@@ -15699,6 +16181,9 @@
                   },
                   "userId": {
                     "type": "string"
+                  },
+                  "isMilestone": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -16498,6 +16983,89 @@
                 },
                 "required": [
                   "isBlocked"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated task",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Task"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No workspace access, or missing task:update permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown task",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/task/milestone/{id}": {
+      "put": {
+        "operationId": "updateTaskMilestone",
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "Update task milestone flag",
+        "description": "Mark or unmark a task as a Gantt milestone. Marking it forces startDate to equal dueDate, if the task already has a dueDate.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "isMilestone": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "isMilestone"
                 ]
               }
             }
@@ -29439,6 +30007,328 @@
         }
       }
     },
+    "/automation/project/{projectId}": {
+      "get": {
+        "operationId": "listAutomationRules",
+        "tags": [
+          "Automation Rules"
+        ],
+        "summary": "List automation rules",
+        "description": "Get every automation rule for a project -- 'when this happens to a task, do that'.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of automation rules",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AutomationRule"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown project, or its workspace could not be determined",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project's workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/automation": {
+      "post": {
+        "operationId": "createAutomationRule",
+        "tags": [
+          "Automation Rules"
+        ],
+        "summary": "Create automation rule",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "projectId": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "triggerType": {
+                    "type": "string"
+                  },
+                  "triggerConfig": {
+                    "type": "object",
+                    "additionalProperties": {},
+                    "default": {}
+                  },
+                  "actionType": {
+                    "type": "string"
+                  },
+                  "actionConfig": {
+                    "type": "object",
+                    "additionalProperties": {},
+                    "default": {}
+                  }
+                },
+                "required": [
+                  "projectId",
+                  "name",
+                  "triggerType",
+                  "actionType"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The created rule",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomationRule"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid trigger/action type or config, or unknown project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No workspace access, or missing project:update permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/automation/{id}": {
+      "put": {
+        "operationId": "updateAutomationRule",
+        "tags": [
+          "Automation Rules"
+        ],
+        "summary": "Update automation rule",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "isActive": {
+                    "type": "boolean"
+                  },
+                  "triggerType": {
+                    "type": "string"
+                  },
+                  "triggerConfig": {
+                    "type": "object",
+                    "additionalProperties": {}
+                  },
+                  "actionType": {
+                    "type": "string"
+                  },
+                  "actionConfig": {
+                    "type": "object",
+                    "additionalProperties": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated rule",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomationRule"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid trigger/action type or config, or unknown rule",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No workspace access, or missing project:update permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteAutomationRule",
+        "tags": [
+          "Automation Rules"
+        ],
+        "summary": "Delete automation rule",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The deleted rule",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemovedAutomationRule"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown rule",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No workspace access, or missing project:update permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
     "/invitation/pending": {
       "get": {
         "operationId": "getUserPendingInvitations",
@@ -31330,6 +32220,99 @@
           },
           "404": {
             "description": "Workspace or import not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/user/api-key": {
+      "post": {
+        "operationId": "createScopedApiKey",
+        "tags": [
+          "User"
+        ],
+        "summary": "Create an API key with a narrowed permission scope",
+        "description": "Like the generic Better Auth API key creation, but lets you also set `permissions` to narrow what this specific key can do (e.g. only read/update tasks), useful for handing a key to an external integration without giving it full account access. A key can never exceed the workspace role of the user who created it; this only narrows further. The raw key is returned once, in this response. Requires a user session; API keys are rejected.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "expiresIn": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "exclusiveMinimum": 0,
+                    "description": "Seconds until expiration, or null for a key that never expires."
+                  },
+                  "permissions": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "description": "Narrows what this key can do, e.g. { task: [\"read\", \"update\"] }. The key can never do more than the workspace role of the user who created it already allows; this only narrows further. Omit for a key with no extra restriction."
+                  }
+                },
+                "required": [
+                  "name",
+                  "expiresIn"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The created API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScopedApiKey"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated with an API key",
             "content": {
               "application/json": {
                 "schema": {
