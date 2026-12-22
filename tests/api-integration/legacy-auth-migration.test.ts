@@ -10,7 +10,7 @@ import {
 
 const repair = readFileSync(
   new URL(
-    "../../apps/api/drizzle/0047_repair_legacy_auth_ownership.sql",
+    "../../apps/api/drizzle/0069_repair_legacy_auth_ownership.sql",
     import.meta.url,
   ),
   "utf8",

@@ -6,7 +6,7 @@ import { resetTestDatabase } from "./helpers/database";
 import { createWorkspaceMember } from "./helpers/fixtures";
 
 const migration = readFileSync(
-  new URL("../../apps/api/drizzle/0077_auth_lifetimes.sql", import.meta.url),
+  new URL("../../apps/api/drizzle/0099_auth_lifetimes.sql", import.meta.url),
   "utf8",
 );
 

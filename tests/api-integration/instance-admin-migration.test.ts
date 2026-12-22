@@ -6,7 +6,7 @@ import { resetTestDatabase } from "./helpers/database";
 
 const migration = readFileSync(
   new URL(
-    "../../apps/api/drizzle/0054_backfill_instance_admin.sql",
+    "../../apps/api/drizzle/0076_backfill_instance_admin.sql",
     import.meta.url,
   ),
   "utf8",

@@ -16,7 +16,7 @@ import { resetTestDatabase } from "./helpers/database";
 
 const repairMigration = readFileSync(
   new URL(
-    "../../apps/api/drizzle/0074_repair_legacy_credential_accounts.sql",
+    "../../apps/api/drizzle/0096_repair_legacy_credential_accounts.sql",
     import.meta.url,
   ),
   "utf8",

@@ -31,7 +31,7 @@ vi.mock("../../apps/api/src/plugins/gitea/utils/gitea-api", () => ({
 }));
 const repair = readFileSync(
   new URL(
-    "../../apps/api/drizzle/0046_repair_task_number_counters.sql",
+    "../../apps/api/drizzle/0068_repair_task_number_counters.sql",
     import.meta.url,
   ),
   "utf8",
