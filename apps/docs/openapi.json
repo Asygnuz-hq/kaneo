@@ -5953,6 +5953,12 @@
                 "name": {
                   "type": "string"
                 },
+                "code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "factor": {
                   "type": "number"
                 }
@@ -5960,6 +5966,7 @@
               "required": [
                 "date",
                 "name",
+                "code",
                 "factor"
               ]
             }
@@ -6221,9 +6228,6 @@
                 "freeH": {
                   "type": "number"
                 },
-                "overH": {
-                  "type": "number"
-                },
                 "segments": {
                   "type": "array",
                   "items": {
@@ -6261,7 +6265,6 @@
                 "reserveH",
                 "assignedH",
                 "freeH",
-                "overH",
                 "segments"
               ]
             }
@@ -6461,16 +6464,12 @@
               },
               "freeH": {
                 "type": "number"
-              },
-              "overH": {
-                "type": "number"
               }
             },
             "required": [
               "dayH",
               "reserveH",
-              "freeH",
-              "overH"
+              "freeH"
             ]
           },
           "pending": {
